@@ -392,7 +392,10 @@ export class CampusUI {
       meta.tags && Object.keys(meta.tags).length > 0
         ? Object.entries(meta.tags)
             .filter(([k]) => k !== 'campusMeta')
-            .map(([k, v]) => `<div class="kv-row"><span class="kv-key">${k}</span><span class="kv-val">${String(v)}</span></div>`)
+            .map(([k, v]) => {
+              const formatted = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
+              return `<div class="kv-row"><span class="kv-key">${k}</span><span class="kv-val">${formatted}</span></div>`;
+            })
             .join('')
         : '<div class="sub-hint">无额外标签</div>';
 

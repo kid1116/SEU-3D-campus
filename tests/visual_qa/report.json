@@ -1,0 +1,68 @@
+{
+  "metrics": {
+    "fps": 4,
+    "drawCalls": 855,
+    "triangles": 23016,
+    "loadTimeMs": 110,
+    "objectCount": 826
+  },
+  "loadedTexturesCount": 17,
+  "loadedTextures": [
+    "pbr/asphalt_road/clean_asphalt_arm_1k.jpg",
+    "pbr/asphalt_road/clean_asphalt_diff_1k.jpg",
+    "pbr/asphalt_road/clean_asphalt_nor_gl_1k.jpg",
+    "pbr/campus_lawn_grass/grass005_ao_1k.jpg",
+    "pbr/campus_lawn_grass/grass005_diff_1k.jpg",
+    "pbr/campus_lawn_grass/grass005_nor_gl_1k.jpg",
+    "pbr/campus_lawn_grass/grass005_rough_1k.jpg",
+    "pbr/dark_metal_aluminum/metal046a_diff_1k.jpg",
+    "pbr/dark_metal_aluminum/metal046a_metal_1k.jpg",
+    "pbr/dark_metal_aluminum/metal046a_nor_gl_1k.jpg",
+    "pbr/dark_metal_aluminum/metal046a_rough_1k.jpg",
+    "pbr/fair_faced_concrete_wall/concrete_wall_009_arm_1k.jpg",
+    "pbr/fair_faced_concrete_wall/concrete_wall_009_diff_1k.jpg",
+    "pbr/fair_faced_concrete_wall/concrete_wall_009_nor_gl_1k.jpg",
+    "pbr/light_stone_facade/stone_tile_wall_arm_1k.jpg",
+    "pbr/light_stone_facade/stone_tile_wall_diff_1k.jpg",
+    "pbr/light_stone_facade/stone_tile_wall_nor_gl_1k.jpg"
+  ],
+  "consoleErrors": [],
+  "failedRequests": [
+    {
+      "url": "192062.9",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "192062.10",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "192062.11",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "192062.7",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "192062.8",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:37095/data/processed/seu_jiulonghu_core/campus_scene.glb",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:37095/data/processed/seu_jiulonghu_core/campus_scene.json",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:37095/data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:37095/data/processed/seu_jiulonghu_core/campus_scene.json",
+      "status": 404
+    }
+  ]
+}

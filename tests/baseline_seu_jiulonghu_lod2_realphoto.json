@@ -1,0 +1,25 @@
+{
+  "metric_schema_version": "0.1",
+  "dataset_id": "seu_jiulonghu_full",
+  "label": "lod2_realphoto",
+  "repeats": 5,
+  "timestamp_utc": "2026-12-20T14:27:42.041617+00:00",
+  "metrics": {
+    "scene_json_bytes": 1100868,
+    "scene_load_ms": 200.0033,
+    "glb_bytes": 3067888,
+    "glb_validate_ms": 1143.1612,
+    "obj_bytes": 4608237,
+    "obj_validate_ms": 31330.7901,
+    "peak_tracemalloc_mb": 10.0914,
+    "process_max_rss_mb": 68.78,
+    "vertex_count": 66762,
+    "triangle_count": 22254,
+    "node_count": 832
+  },
+  "validation": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": true
+  }
+}

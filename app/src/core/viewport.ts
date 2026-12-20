@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import type { PerformanceMetrics } from '../types/scene';
 import { LightingManager } from './lighting';
-import { applyPbrSetToMaterial, ensureMetricUVs, pbrTextureLibrary } from './textures';
+import { ensureMetricUVs, pbrTextureLibrary } from './textures';
 
 export type CameraViewPreset = 'perspective' | 'top' | 'south' | 'north' | 'east' | 'west';
 
@@ -97,17 +97,14 @@ export class CampusViewport {
     groundGeo.rotateX(-Math.PI / 2);
     groundGeo.deleteAttribute('uv');
     ensureMetricUVs(groundGeo);
+    const paving = pbrTextureLibrary.getSet('plaza_stone_paving');
     const groundMat = new THREE.MeshStandardMaterial({
-      color: 0xe6e9ee,
-      roughness: 0.96,
+      color: 0xdce2e8,
+      normalMap: paving.normalMap,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+      roughness: 0.98,
       metalness: 0.0,
-    });
-    applyPbrSetToMaterial(groundMat, 'plaza_stone_paving', {
-      preserveTint: true,
-      tintStrength: 0.55,
-      roughness: 0.96,
-      metalness: 0.0,
-      envMapIntensity: 0.45,
+      envMapIntensity: 0.22,
     });
     this.groundPlane = new THREE.Mesh(groundGeo, groundMat);
     this.groundPlane.position.y = -0.08;
