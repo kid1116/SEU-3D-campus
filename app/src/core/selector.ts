@@ -14,7 +14,7 @@ export class SelectionManager {
   private pointerDownPos = { x: 0, y: 0 };
 
   private selectedMesh: THREE.Mesh | null = null;
-  private highlightOutline: THREE.LineSegments | null = null;
+  private highlightOutlines: THREE.LineSegments[] = [];
 
   constructor(
     camera: THREE.Camera,
@@ -50,20 +50,24 @@ export class SelectionManager {
       return;
     }
 
-    // 线框高亮反馈
-    const edges = new THREE.EdgesGeometry(mesh.geometry, 25);
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x2563eb, linewidth: 2 });
-    const outline = new THREE.LineSegments(edges, lineMat);
-    outline.name = '__selection_outline__';
-    outline.renderOrder = 999;
-    mesh.add(outline);
-    this.highlightOutline = outline;
-
     const meta = (mesh.userData?.campusMeta as FeatureMetadata | undefined) ?? {
       id: mesh.name || '未命名对象',
       name: mesh.name || '未命名对象',
       category: 'buildings',
     };
+    const siblingMeshes = this.sceneManager.getMeshesByFeatureId(meta.id);
+    const targetMeshes = siblingMeshes.length > 0 ? siblingMeshes : [mesh];
+
+    // 线框高亮反馈（兼容 LOD2 多子网格整栋联动）
+    for (const part of targetMeshes) {
+      const edges = new THREE.EdgesGeometry(part.geometry, 28);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x2563eb, linewidth: 2 });
+      const outline = new THREE.LineSegments(edges, lineMat);
+      outline.name = '__selection_outline__';
+      outline.renderOrder = 999;
+      part.add(outline);
+      this.highlightOutlines.push(outline);
+    }
     this.onSelect(mesh, meta);
   }
 
@@ -75,7 +79,10 @@ export class SelectionManager {
 
     const safeHeight = Math.max(1, Math.min(300, newHeight));
     const baseHeight = meta.baseHeight && meta.baseHeight > 0 ? meta.baseHeight : safeHeight;
-    mesh.scale.y = safeHeight / baseHeight;
+    const parts = this.sceneManager.getMeshesByFeatureId(meta.id);
+    for (const part of parts.length > 0 ? parts : [mesh]) {
+      part.scale.y = safeHeight / baseHeight;
+    }
     meta.height = Number(safeHeight.toFixed(2));
 
     // 同步回当前 campus_scene.json 便于导出编辑结果
@@ -103,17 +110,21 @@ export class SelectionManager {
 
   public setSelectedVisible(visible: boolean): void {
     if (this.selectedMesh) {
-      this.selectedMesh.visible = visible;
+      const meta = this.selectedMesh.userData?.campusMeta as FeatureMetadata | undefined;
+      const parts = meta ? this.sceneManager.getMeshesByFeatureId(meta.id) : [];
+      for (const part of parts.length > 0 ? parts : [this.selectedMesh]) {
+        part.visible = visible;
+      }
     }
   }
 
   private removeHighlight(): void {
-    if (this.highlightOutline && this.highlightOutline.parent) {
-      this.highlightOutline.parent.remove(this.highlightOutline);
-      this.highlightOutline.geometry.dispose();
-      (this.highlightOutline.material as THREE.Material).dispose();
+    for (const outline of this.highlightOutlines) {
+      outline.removeFromParent();
+      outline.geometry.dispose();
+      (outline.material as THREE.Material).dispose();
     }
-    this.highlightOutline = null;
+    this.highlightOutlines = [];
   }
 
   private readonly handlePointerDown = (e: PointerEvent): void => {

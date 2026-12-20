@@ -336,7 +336,7 @@
         ]
       ],
       "holes": [],
-      "height": 22.0,
+      "height": 26.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -350,7 +350,19 @@
         "landmark_category": "gym",
         "landmark_priority": "1",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_gym",
+        "roof": "dome",
+        "facade": "glass_curtain",
+        "palette": {
+          "wall": "#E8DEC9",
+          "glass": "#2E577A",
+          "roof": "#C2C9D4"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300030310",
@@ -414,7 +426,7 @@
         ]
       ],
       "holes": [],
-      "height": 28.0,
+      "height": 30.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -426,7 +438,19 @@
         "landmark_category": "library",
         "landmark_priority": "1",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_library",
+        "roof": "stepped",
+        "facade": "glass_curtain",
+        "palette": {
+          "wall": "#D6C7AD",
+          "glass": "#2E577A",
+          "roof": "#383D45"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300020021",

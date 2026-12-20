@@ -10,6 +10,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.geometry.polygon import orient
 from shapely.validation import make_valid
 
+from .landmarks_mesh import LOD2_BUILDERS
 from .scene import MeshItem, SceneMeshes
 
 
@@ -86,6 +87,36 @@ def _build_building(item: dict[str, Any], defaults: dict[str, Any]) -> MeshItem 
     height = _resolve_building_height(item, defaults)
     min_h = float(item.get("min_height") or 0.0)
     extrude_h = max(height - min_h, 0.5)
+
+    # LOD2 multi-material procedural landmark path
+    style = item.get("style") or {}
+    preset = style.get("preset") if item.get("lod") == "lod2" else None
+    if preset and preset in LOD2_BUILDERS and polys:
+        main_poly = max(polys, key=lambda p: p.area)
+        parts = LOD2_BUILDERS[preset](main_poly, height)
+        if parts:
+            props = {
+                "id": item["id"],
+                "name": item.get("name"),
+                "category": "buildings",
+                "height": round(height, 2),
+                "levels": item.get("levels"),
+                "min_height": round(min_h, 2),
+                "roof": style.get("roof", item.get("roof", "flat")),
+                "lod": "lod2",
+                "style": style,
+                "is_landmark": True,
+                "landmark_role": item.get("tags", {}).get("landmark_role"),
+            }
+            return MeshItem(
+                id=item["id"],
+                category="buildings",
+                vertices=parts[0][1],
+                faces=parts[0][2],
+                name=item.get("name"),
+                properties=props,
+                parts=parts,
+            )
 
     meshes: list[trimesh.Trimesh] = []
     for poly in polys:

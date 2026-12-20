@@ -159,3 +159,24 @@ extra_roads:
     line:
       - [886.835, 748.523]
       - [904.015, 748.302]
+
+# LOD2 地标真实外观配置（对齐 docs/v1.2-landmark-modeling.md）
+lod2_landmarks:
+  "osm:way/300030310":
+    preset: "seu_library"
+    height: 30.0
+    roof: "stepped"
+    facade: "glass_curtain"
+    palette:
+      wall: "#D6C7AD"
+      glass: "#2E577A"
+      roof: "#383D45"
+  "osm:way/630686644":
+    preset: "seu_gym"
+    height: 26.0
+    roof: "dome"
+    facade: "glass_curtain"
+    palette:
+      wall: "#E8DEC9"
+      glass: "#2E577A"
+      roof: "#C2C9D4"

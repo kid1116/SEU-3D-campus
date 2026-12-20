@@ -652,6 +652,23 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 if isinstance(b.get("tags"), dict) and "name" in b["tags"]:
                     b["tags"]["name"] = new_nm
 
+    # Apply LOD2 landmark style & height metadata (v1.2 contract)
+    lod2_cfg: dict[str, Any] = cfg.get("lod2_landmarks") or {}
+    if lod2_cfg:
+        for b in buildings:
+            if b["id"] in lod2_cfg:
+                lcfg = lod2_cfg[b["id"]]
+                b["lod"] = "lod2"
+                if lcfg.get("height"):
+                    b["height"] = float(lcfg["height"])
+                b["style"] = {
+                    "preset": lcfg.get("preset"),
+                    "roof": lcfg.get("roof", "flat"),
+                    "facade": lcfg.get("facade", "standard"),
+                    "palette": lcfg.get("palette") or {},
+                }
+                b["custom_asset"] = lcfg.get("custom_asset")
+
     # Add configured POI landmarks (e.g. nearby metro stations), linking to existing OSM building if present
     for poi in cfg.get("poi_landmarks") or []:
         plon, plat = float(poi["lon"]), float(poi["lat"])

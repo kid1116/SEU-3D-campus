@@ -52,6 +52,10 @@ export class CampusSceneManager {
     parentScene.add(this.root);
   }
 
+  public getMeshesByFeatureId(id: string): THREE.Mesh[] {
+    return this.pickableMeshes.filter((m) => (m.userData?.campusMeta as FeatureMetadata | undefined)?.id === id);
+  }
+
   public getPickableMeshes(): THREE.Mesh[] {
     return this.pickableMeshes;
   }
@@ -249,12 +253,20 @@ export class CampusSceneManager {
       if (!(obj instanceof THREE.Mesh)) return;
 
       const category = this.resolveCategoryFromObject(obj);
-      const extras = (obj.userData ?? {}) as Record<string, unknown>;
-      const id = (typeof extras.id === 'string' && extras.id) || obj.name || `${category}_${counts[category] + 1}`;
+      const mergedExtras = this.collectFeatureExtras(obj);
+      const id =
+        (typeof mergedExtras.parent_id === 'string' && mergedExtras.parent_id) ||
+        (typeof mergedExtras.id === 'string' && mergedExtras.id) ||
+        (typeof mergedExtras.building_id === 'string' && mergedExtras.building_id) ||
+        this.resolveParentFeatureName(obj) ||
+        obj.name ||
+        `${category}_${counts[category] + 1}`;
       const displayName =
-        (typeof extras.name === 'string' && extras.name) ||
+        (typeof mergedExtras.name === 'string' && mergedExtras.name) ||
+        this.resolveParentFeatureName(obj) ||
         obj.name ||
         `${LAYER_LABELS[category]} #${counts[category] + 1}`;
+      const extras = mergedExtras;
 
       // 计算包围盒高度供属性面板显示
       obj.geometry.computeBoundingBox();
@@ -298,11 +310,11 @@ export class CampusSceneManager {
         mesh.receiveShadow = true;
       }
 
-      // 克隆独立材质，避免修改单个对象材质时误影响其它对象
+      // 克隆独立材质并针对 LOD2 玻璃幕墙/金属屋面做 PBR 环境反射微调
       if (mesh.material instanceof THREE.Material) {
-        mesh.material = mesh.material.clone();
+        mesh.material = this.enhancePbrMaterial(mesh.material.clone(), mesh.name);
       } else if (Array.isArray(mesh.material)) {
-        mesh.material = mesh.material.map((m) => m.clone());
+        mesh.material = mesh.material.map((m) => this.enhancePbrMaterial(m.clone(), mesh.name));
       } else {
         mesh.material = createMaterialFromPreset(DEFAULT_CATEGORY_PRESET[category]);
       }
@@ -323,6 +335,59 @@ export class CampusSceneManager {
       totalObjects,
       loadTimeMs: performance.now() - startTime,
     };
+  }
+
+  private collectFeatureExtras(obj: THREE.Object3D): Record<string, unknown> {
+    const merged: Record<string, unknown> = {};
+    const chain: THREE.Object3D[] = [];
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      const lower = (cur.name || '').toLowerCase();
+      if (['buildings', 'roads', 'water', 'green', 'boundary', 'scene'].includes(lower)) break;
+      chain.push(cur);
+      cur = cur.parent;
+    }
+    for (let i = chain.length - 1; i >= 0; i -= 1) {
+      const ud = chain[i].userData as Record<string, unknown> | undefined;
+      if (ud) Object.assign(merged, ud);
+    }
+    return merged;
+  }
+
+  private resolveParentFeatureName(obj: THREE.Object3D): string | null {
+    let cur: THREE.Object3D | null = obj.parent;
+    while (cur) {
+      const name = (cur.name || '').trim();
+      const lower = name.toLowerCase();
+      if (!name || ['buildings', 'roads', 'water', 'green', 'boundary', 'scene'].includes(lower)) {
+        break;
+      }
+      if (name.startsWith('osm:') || name.startsWith('bldg:') || cur.userData?.id) {
+        return (typeof cur.userData?.id === 'string' && cur.userData.id) || name;
+      }
+      cur = cur.parent;
+    }
+    return null;
+  }
+
+  private enhancePbrMaterial(mat: THREE.Material, meshName: string): THREE.Material {
+    if (mat instanceof THREE.MeshStandardMaterial) {
+      const hint = `${mat.name || ''} ${meshName || ''}`.toLowerCase();
+      if (hint.includes('glass') || hint.includes('curtain') || hint.includes('window') || hint.includes('玻璃')) {
+        mat.roughness = Math.min(mat.roughness, 0.16);
+        mat.metalness = Math.max(mat.metalness, 0.28);
+        mat.envMapIntensity = 1.45;
+      } else if (hint.includes('silver') || hint.includes('steel') || hint.includes('rib') || hint.includes('metal') || hint.includes('dome')) {
+        mat.roughness = Math.min(mat.roughness, 0.28);
+        mat.metalness = Math.max(mat.metalness, 0.55);
+        mat.envMapIntensity = 1.35;
+      } else if (hint.includes('roof') || hint.includes('slate') || hint.includes('arch') || hint.includes('屋顶')) {
+        mat.envMapIntensity = 1.0;
+      } else {
+        mat.envMapIntensity = 0.72;
+      }
+    }
+    return mat;
   }
 
   private resolveCategoryFromObject(obj: THREE.Object3D): LayerCategory {

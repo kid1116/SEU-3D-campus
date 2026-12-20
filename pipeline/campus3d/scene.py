@@ -21,6 +21,7 @@ class MeshItem:
     faces: np.ndarray  # (M, 3) int32
     name: str | None = None
     properties: dict[str, Any] = field(default_factory=dict)
+    parts: list[tuple[str, np.ndarray, np.ndarray]] = field(default_factory=list)
 
 
 @dataclass

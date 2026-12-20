@@ -135,6 +135,9 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 | `min_height` | number | 否 | 底部离地高度，默认 0 |
 | `roof` | string | 否 | 屋顶样式，MVP 固定 `flat` |
 | `tags` | object | 否 | 保留的原始属性 |
+| `lod` | string | 否 | 细节层次：`lod1`（默认平顶挤出）或 `lod2`（精细外观建模） |
+| `style` | object \| null | 否 | LOD2 外观样式配置（`preset`、`roof`、`facade`、`palette`） |
+| `custom_asset` | string \| null | 否 | 可选外部精细 `.glb` 资产路径（存在时替换程序化网格） |
 
 **roads**
 
@@ -307,3 +310,4 @@ def validate_scene(scene: dict) -> list[str]:
 | 2026-12-19 | 升级至 schema_version 0.2 | 新增 `campus_boundary`、`landmarks` 地标标注字段，统一 `data/processed/<scene_id>/` 与 `active_scene.json` 路径约定 |
 | 2026-12-19 | 升级至 schema_version 0.3 | 新增 `routing_graph` 路网拓扑契约，约定地图式平移/Ctrl+旋转交互与前端导航规范 |
 | 2026-12-19 | 补充交通接驳地标约定 | `landmarks.category` 新增 `transit` 及可选 `meta`（线路/色标），支持校外地铁站接入导航路网 |
+| 2026-12-20 | 补充 LOD2 地标外观字段 | `buildings[]` 新增可选 `lod`、`style`、`custom_asset`，向后兼容 schema 0.3 |

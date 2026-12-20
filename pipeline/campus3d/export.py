@@ -52,6 +52,73 @@ CATEGORY_MATERIALS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Curated architectural PBR materials for LOD2 flagship landmarks
+LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
+    "stone_wall": {
+        "name": "mat_stone_wall",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.84, 0.78, 0.68, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.78,
+        },
+        "doubleSided": False,
+    },
+    "plinth_granite": {
+        "name": "mat_plinth_granite",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.64, 0.63, 0.60, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
+    "glass_curtain": {
+        "name": "mat_glass_curtain",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.16, 0.34, 0.50, 1.0],
+            "metallicFactor": 0.35,
+            "roughnessFactor": 0.14,
+        },
+        "doubleSided": False,
+    },
+    "roof_slate": {
+        "name": "mat_roof_slate",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.20, 0.22, 0.26, 1.0],
+            "metallicFactor": 0.18,
+            "roughnessFactor": 0.55,
+        },
+        "doubleSided": False,
+    },
+    "roof_silver": {
+        "name": "mat_roof_silver",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.76, 0.79, 0.84, 1.0],
+            "metallicFactor": 0.55,
+            "roughnessFactor": 0.30,
+        },
+        "doubleSided": False,
+    },
+    "rib_steel": {
+        "name": "mat_rib_steel",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.34, 0.38, 0.44, 1.0],
+            "metallicFactor": 0.65,
+            "roughnessFactor": 0.36,
+        },
+        "doubleSided": False,
+    },
+    "colonnade_cream": {
+        "name": "mat_colonnade_cream",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.91, 0.87, 0.79, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.68,
+        },
+        "doubleSided": False,
+    },
+}
+
 
 def enu_to_yup(vertices: np.ndarray) -> np.ndarray:
     """Convert ENU Z-up coordinates to glTF Y-up right-handed coordinates.
@@ -113,8 +180,93 @@ def _build_gltf_payload(
     buffer_views: list[dict[str, Any]] = []
     accessors: list[dict[str, Any]] = []
     gltf_meshes: list[dict[str, Any]] = []
-    materials = [CATEGORY_MATERIALS[c] for c in CATEGORIES]
-    mat_index = {c: i for i, c in enumerate(CATEGORIES)}
+    materials: list[dict[str, Any]] = [CATEGORY_MATERIALS[c] for c in CATEGORIES]
+    mat_index: dict[str, int] = {c: i for i, c in enumerate(CATEGORIES)}
+
+    def get_material_idx(mat_key: str, fallback_cat: str) -> int:
+        if mat_key in mat_index:
+            return mat_index[mat_key]
+        if mat_key in LANDMARK_MATERIALS:
+            idx = len(materials)
+            materials.append(LANDMARK_MATERIALS[mat_key])
+            mat_index[mat_key] = idx
+            return idx
+        return mat_index[fallback_cat]
+
+    def append_mesh_primitive(
+        mesh_name: str,
+        vertices: np.ndarray,
+        faces: np.ndarray,
+        material_idx: int,
+    ) -> int | None:
+        positions, normals, indices = _prepare_flat_shaded(vertices, faces, up_axis)
+        if len(positions) == 0 or len(indices) == 0:
+            return None
+
+        pos_off, pos_len = append_bytes(positions.tobytes())
+        pos_bv = len(buffer_views)
+        buffer_views.append(
+            {"buffer": 0, "byteOffset": pos_off, "byteLength": pos_len, "target": 34962}
+        )
+        pos_acc = len(accessors)
+        accessors.append(
+            {
+                "bufferView": pos_bv,
+                "componentType": 5126,
+                "count": int(len(positions)),
+                "type": "VEC3",
+                "min": [float(x) for x in positions.min(axis=0)],
+                "max": [float(x) for x in positions.max(axis=0)],
+            }
+        )
+
+        nrm_off, nrm_len = append_bytes(normals.tobytes())
+        nrm_bv = len(buffer_views)
+        buffer_views.append(
+            {"buffer": 0, "byteOffset": nrm_off, "byteLength": nrm_len, "target": 34962}
+        )
+        nrm_acc = len(accessors)
+        accessors.append(
+            {
+                "bufferView": nrm_bv,
+                "componentType": 5126,
+                "count": int(len(normals)),
+                "type": "VEC3",
+            }
+        )
+
+        use_u16 = len(positions) <= 65535
+        idx_arr = indices.astype(np.uint16) if use_u16 else indices.astype(np.uint32)
+        idx_off, idx_len = append_bytes(idx_arr.tobytes())
+        idx_bv = len(buffer_views)
+        buffer_views.append(
+            {"buffer": 0, "byteOffset": idx_off, "byteLength": idx_len, "target": 34963}
+        )
+        idx_acc = len(accessors)
+        accessors.append(
+            {
+                "bufferView": idx_bv,
+                "componentType": 5123 if use_u16 else 5125,
+                "count": int(len(idx_arr)),
+                "type": "SCALAR",
+            }
+        )
+
+        mesh_idx = len(gltf_meshes)
+        gltf_meshes.append(
+            {
+                "name": mesh_name,
+                "primitives": [
+                    {
+                        "attributes": {"POSITION": pos_acc, "NORMAL": nrm_acc},
+                        "indices": idx_acc,
+                        "material": material_idx,
+                        "mode": 4,
+                    }
+                ],
+            }
+        )
+        return mesh_idx
 
     # Reserve nodes 0..3 for category group parents
     nodes: list[dict[str, Any]] = [{"name": cat, "children": []} for cat in CATEGORIES]
@@ -123,107 +275,53 @@ def _build_gltf_payload(
     by_cat = meshes.by_category()
     for cat in CATEGORIES:
         for item in by_cat[cat]:
-            positions, normals, indices = _prepare_flat_shaded(item.vertices, item.faces, up_axis)
-            if len(positions) == 0 or len(indices) == 0:
-                continue
-
-            # POSITION
-            pos_bytes = positions.tobytes()
-            pos_off, pos_len = append_bytes(pos_bytes)
-            pos_bv = len(buffer_views)
-            buffer_views.append(
-                {
-                    "buffer": 0,
-                    "byteOffset": pos_off,
-                    "byteLength": pos_len,
-                    "target": 34962,  # ARRAY_BUFFER
-                }
-            )
-            pos_acc = len(accessors)
-            accessors.append(
-                {
-                    "bufferView": pos_bv,
-                    "componentType": 5126,  # FLOAT
-                    "count": int(len(positions)),
-                    "type": "VEC3",
-                    "min": [float(x) for x in positions.min(axis=0)],
-                    "max": [float(x) for x in positions.max(axis=0)],
-                }
-            )
-
-            # NORMAL
-            nrm_bytes = normals.tobytes()
-            nrm_off, nrm_len = append_bytes(nrm_bytes)
-            nrm_bv = len(buffer_views)
-            buffer_views.append(
-                {
-                    "buffer": 0,
-                    "byteOffset": nrm_off,
-                    "byteLength": nrm_len,
-                    "target": 34962,
-                }
-            )
-            nrm_acc = len(accessors)
-            accessors.append(
-                {
-                    "bufferView": nrm_bv,
-                    "componentType": 5126,
-                    "count": int(len(normals)),
-                    "type": "VEC3",
-                }
-            )
-
-            # INDICES
-            use_u16 = len(positions) <= 65535
-            idx_arr = indices.astype(np.uint16) if use_u16 else indices.astype(np.uint32)
-            idx_bytes = idx_arr.tobytes()
-            idx_off, idx_len = append_bytes(idx_bytes)
-            idx_bv = len(buffer_views)
-            buffer_views.append(
-                {
-                    "buffer": 0,
-                    "byteOffset": idx_off,
-                    "byteLength": idx_len,
-                    "target": 34963,  # ELEMENT_ARRAY_BUFFER
-                }
-            )
-            idx_acc = len(accessors)
-            accessors.append(
-                {
-                    "bufferView": idx_bv,
-                    "componentType": 5123 if use_u16 else 5125,
-                    "count": int(len(idx_arr)),
-                    "type": "SCALAR",
-                }
-            )
-
-            mesh_idx = len(gltf_meshes)
-            gltf_meshes.append(
-                {
-                    "name": item.id,
-                    "primitives": [
+            if item.parts:
+                # LOD2 multi-material landmark: parent node = item.id, children = per-material sub-meshes
+                child_indices: list[int] = []
+                for mat_key, pv, pf in item.parts:
+                    m_idx = append_mesh_primitive(
+                        f"{item.id}__{mat_key}", pv, pf, get_material_idx(mat_key, cat)
+                    )
+                    if m_idx is None:
+                        continue
+                    c_node_idx = len(nodes)
+                    c_extras = dict(item.properties)
+                    c_extras["part"] = mat_key
+                    c_extras["parent_id"] = item.id
+                    nodes.append(
                         {
-                            "attributes": {"POSITION": pos_acc, "NORMAL": nrm_acc},
-                            "indices": idx_acc,
-                            "material": mat_index[cat],
-                            "mode": 4,  # TRIANGLES
+                            "name": f"{item.id}__{mat_key}",
+                            "mesh": m_idx,
+                            "extras": c_extras,
                         }
-                    ],
-                }
-            )
+                    )
+                    child_indices.append(c_node_idx)
+                if not child_indices:
+                    continue
+                parent_idx = len(nodes)
+                nodes.append(
+                    {
+                        "name": item.id,
+                        "children": child_indices,
+                        "extras": dict(item.properties),
+                    }
+                )
+                nodes[cat_node_idx[cat]]["children"].append(parent_idx)
+            else:
+                m_idx = append_mesh_primitive(item.id, item.vertices, item.faces, mat_index[cat])
+                if m_idx is None:
+                    continue
+                node_idx = len(nodes)
+                nodes.append(
+                    {
+                        "name": item.id,
+                        "mesh": m_idx,
+                        "extras": dict(item.properties),
+                    }
+                )
+                nodes[cat_node_idx[cat]]["children"].append(node_idx)
 
-            node_idx = len(nodes)
-            extras = dict(item.properties)
-            nodes.append(
-                {
-                    "name": item.id,
-                    "mesh": mesh_idx,
-                    "extras": extras,
-                }
-            )
-            nodes[cat_node_idx[cat]]["children"].append(node_idx)
-
-    # Remove empty "children" lists to keep glTF strictly valid (glTF 2.0 disallows empty children arrays)
+    # Remove empty "children" lists to keep glTF strictly valid
     for node in nodes:
         if "children" in node and not node["children"]:
             del node["children"]
@@ -284,15 +382,16 @@ def _write_obj(meshes: SceneMeshes, out_dir: Path, up_axis: str = "z", stem: str
     obj_path = out_dir / f"{stem}.obj"
     mtl_path = out_dir / f"{stem}.mtl"
 
-    # Write MTL
+    # Write MTL (category + landmark materials)
     mtl_lines = ["# campus3d MTL material library\n"]
-    for cat in CATEGORIES:
-        rgba = CATEGORY_MATERIALS[cat]["pbrMetallicRoughness"]["baseColorFactor"]
-        mtl_lines.append(f"newmtl mat_{cat}\n")
+    all_mats = {**{f"mat_{c}": CATEGORY_MATERIALS[c] for c in CATEGORIES}, **{f"mat_{k}": v for k, v in LANDMARK_MATERIALS.items()}}
+    for mname, mdef in all_mats.items():
+        rgba = mdef["pbrMetallicRoughness"]["baseColorFactor"]
+        mtl_lines.append(f"newmtl {mname}\n")
         mtl_lines.append(f"Kd {rgba[0]:.4f} {rgba[1]:.4f} {rgba[2]:.4f}\n")
         mtl_lines.append("Ka 0.1000 0.1000 0.1000\n")
-        mtl_lines.append("Ks 0.0500 0.0500 0.0500\n")
-        mtl_lines.append("Ns 10.0\n\n")
+        mtl_lines.append("Ks 0.0800 0.0800 0.0800\n")
+        mtl_lines.append("Ns 20.0\n\n")
     with open(mtl_path, "w", encoding="utf-8") as f:
         f.writelines(mtl_lines)
 
@@ -306,63 +405,66 @@ def _write_obj(meshes: SceneMeshes, out_dir: Path, up_axis: str = "z", stem: str
     by_cat = meshes.by_category()
     for cat in CATEGORIES:
         obj_lines.append(f"g {cat}\n")
-        obj_lines.append(f"usemtl mat_{cat}\n")
         for item in by_cat[cat]:
-            positions, normals, indices = _prepare_flat_shaded(item.vertices, item.faces, up_axis)
-            if len(positions) == 0:
-                continue
-            obj_lines.append(f"o {cat}/{item.id}\n")
-            for x, y, z in positions:
-                obj_lines.append(f"v {x:.4f} {y:.4f} {z:.4f}\n")
-            for nx, ny, nz in normals:
-                obj_lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}\n")
-            tris = indices.reshape(-1, 3)
-            for a, b, c in tris:
-                va, vb, vc = int(a) + v_offset, int(b) + v_offset, int(c) + v_offset
-                na, nb, nc = int(a) + n_offset, int(b) + n_offset, int(c) + n_offset
-                obj_lines.append(f"f {va}//{na} {vb}//{nb} {vc}//{nc}\n")
-            v_offset += len(positions)
-            n_offset += len(normals)
+            sub_items = item.parts if item.parts else [(cat, item.vertices, item.faces)]
+            for mat_key, pv, pf in sub_items:
+                positions, normals, indices = _prepare_flat_shaded(pv, pf, up_axis)
+                if len(positions) == 0:
+                    continue
+                obj_lines.append(f"o {cat}/{item.id}__{mat_key}\n" if item.parts else f"o {cat}/{item.id}\n")
+                obj_lines.append(f"usemtl mat_{mat_key}\n")
+                for x, y, z in positions:
+                    obj_lines.append(f"v {x:.4f} {y:.4f} {z:.4f}\n")
+                for nx, ny, nz in normals:
+                    obj_lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}\n")
+                tris = indices.reshape(-1, 3)
+                for a, b, c in tris:
+                    ia, ib, ic = int(a) + v_offset, int(b) + v_offset, int(c) + v_offset
+                    na, nb, nc = int(a) + n_offset, int(b) + n_offset, int(c) + n_offset
+                    obj_lines.append(f"f {ia}//{na} {ib}//{nb} {ic}//{nc}\n")
+                v_offset += len(positions)
+                n_offset += len(normals)
 
     with open(obj_path, "w", encoding="utf-8") as f:
         f.writelines(obj_lines)
+
     return [str(obj_path), str(mtl_path)]
 
 
 def export(
     meshes: SceneMeshes,
-    out_dir: str,
+    out_dir: str | Path,
     fmt: str = "glb",
     up_axis: str | None = None,
     stem: str | None = None,
 ) -> list[str]:
-    """Export SceneMeshes to glb, gltf, or obj (+mtl). Returns list of written file paths."""
+    """Export SceneMeshes to glb, gltf, obj, or all. Returns written file paths."""
     out_path_dir = Path(out_dir).resolve()
     out_path_dir.mkdir(parents=True, exist_ok=True)
-    fmt = fmt.lower().strip()
+    stem = stem or meshes.scene_name
+    outputs: list[str] = []
 
-    if fmt == "glb":
+    if fmt in ("glb", "all"):
         axis = up_axis or "y"
-        gltf, bin_data = _build_gltf_payload(meshes, up_axis=axis, bin_uri=None)
-        glb_path = out_path_dir / f"{stem or meshes.scene_name}.glb"
+        gltf, bin_data = _build_gltf_payload(meshes, up_axis=axis)
+        glb_path = out_path_dir / f"{stem}.glb"
         _write_glb(gltf, bin_data, glb_path)
-        return [str(glb_path)]
+        outputs.append(str(glb_path))
 
     if fmt == "gltf":
         axis = up_axis or "y"
-        file_stem = stem or meshes.scene_name
-        bin_name = f"{file_stem}.bin"
+        bin_name = f"{stem}.bin"
         gltf, bin_data = _build_gltf_payload(meshes, up_axis=axis, bin_uri=bin_name)
-        gltf_path = out_path_dir / f"{file_stem}.gltf"
+        gltf_path = out_path_dir / f"{stem}.gltf"
         bin_path = out_path_dir / bin_name
         with open(gltf_path, "w", encoding="utf-8") as f:
             json.dump(gltf, f, ensure_ascii=False, indent=2)
         with open(bin_path, "wb") as f:
             f.write(bin_data)
-        return [str(gltf_path), str(bin_path)]
+        outputs.extend([str(gltf_path), str(bin_path)])
 
-    if fmt == "obj":
+    if fmt in ("obj", "all"):
         axis = up_axis or "z"
-        return _write_obj(meshes, out_path_dir, up_axis=axis, stem=stem)
+        outputs.extend(_write_obj(meshes, out_path_dir, up_axis=axis, stem=stem))
 
-    raise ValueError(f"Unsupported export format: {fmt!r} (expected glb, gltf, or obj)")
+    return outputs
