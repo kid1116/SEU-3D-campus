@@ -66,6 +66,17 @@ export class CampusViewport {
     this.controls.minDistance = 8;
     this.controls.maxDistance = 4500;
     this.controls.screenSpacePanning = false;
+    // 主流地图交互：默认左键拖动平移，按住 Ctrl + 左键拖动旋转视角（右键亦可旋转）
+    this.controls.mouseButtons = {
+      LEFT: THREE.MOUSE.PAN,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE,
+    };
+    this.renderer.domElement.style.cursor = 'grab';
+    window.addEventListener('keydown', this.handleKeyChange);
+    window.addEventListener('keyup', this.handleKeyChange);
+    window.addEventListener('blur', this.handleWindowBlur);
+    this.renderer.domElement.addEventListener('pointerdown', this.handleCanvasPointerDown, true);
 
     this.lighting = new LightingManager(this.scene);
 
@@ -142,6 +153,21 @@ export class CampusViewport {
     this.controls.update();
   }
 
+  public fitToPoints(points: THREE.Vector3[]): void {
+    if (points.length === 0) return;
+    const box = new THREE.Box3();
+    for (const pt of points) box.expandByPoint(pt);
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const dist = Math.max(sphere.radius * 2.1, 140);
+    this.controls.target.copy(sphere.center);
+    this.camera.position.set(
+      sphere.center.x + dist * 0.55,
+      sphere.center.y + dist * 0.85,
+      sphere.center.z + dist * 0.65
+    );
+    this.controls.update();
+  }
+
   public focusPoint(point: THREE.Vector3, dist = 120): void {
     this.controls.target.copy(point);
     this.camera.position.set(point.x + dist * 0.65, point.y + dist * 0.72, point.z + dist * 0.68);
@@ -188,6 +214,23 @@ export class CampusViewport {
     };
   }
 
+  private setRotateMode(rotating: boolean): void {
+    this.controls.mouseButtons.LEFT = rotating ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+    this.renderer.domElement.style.cursor = rotating ? 'move' : 'grab';
+  }
+
+  private readonly handleKeyChange = (e: KeyboardEvent): void => {
+    this.setRotateMode(e.ctrlKey);
+  };
+
+  private readonly handleWindowBlur = (): void => {
+    this.setRotateMode(false);
+  };
+
+  private readonly handleCanvasPointerDown = (e: PointerEvent): void => {
+    this.setRotateMode(e.ctrlKey);
+  };
+
   private readonly handleResize = (): void => {
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
@@ -216,6 +259,10 @@ export class CampusViewport {
   public dispose(): void {
     cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('keydown', this.handleKeyChange);
+    window.removeEventListener('keyup', this.handleKeyChange);
+    window.removeEventListener('blur', this.handleWindowBlur);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handleCanvasPointerDown, true);
     this.controls.dispose();
     this.renderer.dispose();
   }

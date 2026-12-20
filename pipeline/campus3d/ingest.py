@@ -679,7 +679,7 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         bounds = {"min_x": 0.0, "min_y": 0.0, "max_x": 0.0, "max_y": 0.0}
 
     scene: dict[str, Any] = {
-        "schema_version": "0.2",
+        "schema_version": "0.3",
         "name": scene_name,
         "crs": {
             "input": "EPSG:4326",
@@ -696,9 +696,13 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         "green": green,
         "campus_boundary": campus_boundary,
         "landmarks": landmarks,
+        "routing_graph": None,
         "terrain": None,
         "sources": [source_info],
     }
+
+    from .nav_graph import build_routing_graph
+    scene["routing_graph"] = build_routing_graph(scene, snap_tol_m=1.0)
 
     errs = validate_scene(scene)
     if errs:
@@ -710,7 +714,6 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         json.dump(scene, f, ensure_ascii=False, indent=2)
     _write_debug_geojson(scene, out_path_dir / "features.geojson")
 
-    # Write active_scene.json pointer per v0.2 contract
     stem = cfg.get("output_stem") or scene_name
     with open(out_path_dir / "active_scene.json", "w", encoding="utf-8") as f:
         json.dump(

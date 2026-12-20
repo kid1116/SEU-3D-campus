@@ -34,6 +34,25 @@
           </section>
 
           <section class="panel-card">
+            <div class="panel-title">校园路径导航</div>
+            <div class="form-row">
+              <label for="nav-start">起点</label>
+              <input id="nav-start" class="text-input" list="nav-place-options" placeholder="输入或选择起点（如：南门）" />
+            </div>
+            <div class="form-row">
+              <label for="nav-end">终点</label>
+              <input id="nav-end" class="text-input" list="nav-place-options" placeholder="输入或选择终点（如：李文正图书馆）" />
+            </div>
+            <datalist id="nav-place-options"></datalist>
+            <div class="nav-btn-row">
+              <button id="btn-nav-go" class="btn btn-primary btn-sm">规划路径</button>
+              <button id="btn-nav-swap" class="btn btn-sm" title="交换起点与终点">⇅ 交换</button>
+              <button id="btn-nav-clear" class="btn btn-sm">清除</button>
+            </div>
+            <div id="nav-result" class="nav-result"></div>
+          </section>
+
+          <section class="panel-card">
             <div class="panel-title">地标建筑标注</div>
             <div class="form-row">
               <label for="landmark-mode">3D 标注显示</label>
@@ -91,7 +110,7 @@
         </aside>
 
         <section id="viewport-container" class="viewport-container">
-          <div class="compass-badge">北 ↑ (-Z) · 东 → (+X)</div>
+          <div class="compass-badge">北 ↑ (-Z) · 东 → (+X) ｜ 左键拖动平移 · Ctrl+拖动旋转</div>
         </section>
 
         <aside class="sidebar sidebar-right">

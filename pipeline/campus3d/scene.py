@@ -91,7 +91,7 @@ def validate_scene(scene: dict[str, Any]) -> list[str]:
         if key not in scene:
             errors.append(f"missing required top-level field: {key}")
 
-    if scene.get("schema_version") not in ("0.1", "0.2"):
+    if scene.get("schema_version") not in ("0.1", "0.2", "0.3"):
         errors.append(f"unsupported schema_version: {scene.get('schema_version')!r}")
 
     crs = scene.get("crs")

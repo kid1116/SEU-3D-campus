@@ -206,5 +206,53 @@ class TestContractV02(unittest.TestCase):
             r_bad = validate_active_scene_pointer(pdir)
             self.assertFalse(r_bad.ok)
 
+
+
+class TestRoutingGraphV03(unittest.TestCase):
+    def _sample_scene_with_graph(self) -> dict:
+        scene = json.loads(FIXTURE_SCENE.read_text(encoding="utf-8"))
+        scene["schema_version"] = "0.3"
+        scene["routing_graph"] = {
+            "nodes": [
+                {"id": "n0", "pos": [-120.0, 85.0]},
+                {"id": "n1", "pos": [0.0, 0.0]},
+                {"id": "n2", "pos": [0.0, -155.0]},
+                {"id": "n3", "pos": [-80.0, -155.0]},
+            ],
+            "edges": [
+                {"id": "e0", "from": "n0", "to": "n1", "length": 147.054, "road_type": "primary", "bidirectional": True, "coords": [[-120.0, 85.0], [0.0, 0.0]]},
+                {"id": "e1", "from": "n1", "to": "n2", "length": 155.0, "road_type": "secondary", "bidirectional": True, "coords": [[0.0, 0.0], [0.0, -155.0]]},
+                {"id": "e2", "from": "n2", "to": "n3", "length": 80.0, "road_type": "footway", "bidirectional": True, "coords": [[0.0, -155.0], [-80.0, -155.0]]},
+            ],
+        }
+        return scene
+
+    def test_valid_routing_graph_and_shortest_path(self) -> None:
+        from validators.routing_validator import shortest_path, validate_routing_graph
+
+        scene = self._sample_scene_with_graph()
+        rep = validate_routing_graph(scene)
+        self.assertTrue(rep.ok, f"Unexpected routing errors: {rep.errors}")
+        self.assertEqual(rep.metrics["component_count"], 1)
+        self.assertEqual(rep.metrics["landmark_pairs_reachable"], rep.metrics["landmark_pairs_total"])
+
+        sp = shortest_path(scene["routing_graph"], "n0", "n3")
+        self.assertIsNotNone(sp)
+        dist, path = sp
+        self.assertEqual(path, ["n0", "n1", "n2", "n3"])
+        self.assertAlmostEqual(dist, 147.054 + 155.0 + 80.0, places=2)
+
+    def test_detects_disconnected_graph_and_length_mismatch(self) -> None:
+        from validators.routing_validator import validate_routing_graph
+
+        scene = self._sample_scene_with_graph()
+        scene["routing_graph"]["edges"][0]["length"] = 999.0
+        scene["routing_graph"]["edges"].pop()  # disconnect n3 (lm-lake)
+        rep = validate_routing_graph(scene)
+        self.assertFalse(rep.ok)
+        self.assertEqual(rep.metrics["length_mismatches"], 1)
+        self.assertEqual(rep.metrics["component_count"], 2)
+        self.assertLess(rep.metrics["landmark_pairs_reachable"], rep.metrics["landmark_pairs_total"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

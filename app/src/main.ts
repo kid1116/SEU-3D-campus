@@ -3,6 +3,7 @@ import { CampusViewport } from './core/viewport';
 import { CampusSceneManager } from './core/sceneLoader';
 import { SelectionManager } from './core/selector';
 import { LandmarkManager, type LandmarkItem } from './core/landmarks';
+import { CampusNavigationManager, type RouteResult } from './core/navigation';
 import { exportSceneJson, exportSceneToGlb, exportSceneToObj } from './core/exporter';
 import { CampusUI } from './ui/panel';
 import type { ActiveScenePointer, CampusSceneData, ExtensionPanel, PerformanceMetrics } from './types/scene';
@@ -55,6 +56,7 @@ function bootstrap(): void {
   };
 
   const landmarks = new LandmarkManager(viewport.scene, focusLandmark);
+  const navigation = new CampusNavigationManager(viewport.scene);
 
   const refreshAfterLoad = (summary: ReturnType<CampusSceneManager['loadSceneJson']>): void => {
     viewport.setMetricsContext(summary.loadTimeMs, summary.totalObjects);
@@ -66,6 +68,9 @@ function bootstrap(): void {
     );
     ui.updateSceneSummary(summary);
     ui.updateLandmarks(items);
+    const navPlaces = navigation.loadFromSceneData(sceneManager.currentSceneData);
+    ui.updateNavPlaces(navPlaces);
+    ui.renderRouteResult(null);
   };
 
   const loadUrlWithFeedback = async (
@@ -217,6 +222,20 @@ function bootstrap(): void {
       landmarks.applyMode(mode);
     },
     onFocusLandmark: focusLandmark,
+    onPlanRoute: (start, end) => {
+      try {
+        const route = navigation.planRoute(start, end);
+        ui.renderRouteResult(route);
+        viewport.fitToPoints(route.pointsYUp);
+        ui.showToast(`路径已规划：${route.start.name} → ${route.end.name}（约 ${route.totalDistanceM} 米）`);
+      } catch (err) {
+        ui.showToast(err instanceof Error ? err.message : '路径规划失败', 'error');
+      }
+    },
+    onClearRoute: () => {
+      navigation.clearRoute();
+      ui.showToast('已清除导航路径');
+    },
   });
 
   const api = {
@@ -226,6 +245,16 @@ function bootstrap(): void {
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),
     loadUrl: (url: string, companionJson?: string): Promise<boolean> =>
       loadUrlWithFeedback(url, false, companionJson),
+    planRoute: (start: string, end: string): RouteResult => {
+      const route = navigation.planRoute(start, end);
+      ui.renderRouteResult(route);
+      viewport.fitToPoints(route.pointsYUp);
+      return route;
+    },
+    clearRoute: (): void => {
+      navigation.clearRoute();
+      ui.renderRouteResult(null);
+    },
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
 

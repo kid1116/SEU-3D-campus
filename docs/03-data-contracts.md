@@ -66,7 +66,7 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 
 ```json
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "name": "sample-campus",
   "crs": {
     "input": "EPSG:4326",
@@ -99,7 +99,7 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `schema_version` | string | 是 | 结构版本，当前 `"0.2"`（向后兼容 `"0.1"`）；不兼容变更时递增 |
+| `schema_version` | string | 是 | 结构版本，当前 `"0.3"`（向后兼容 `"0.1"` / `"0.2"`）；不兼容变更时递增 |
 | `name` | string | 是 | 场景名称（来自配置） |
 | `crs` | object | 是 | 坐标系说明，见上 |
 | `origin` | object | 是 | 原点经纬度 `lon`、`lat`，可选高程 `alt` |
@@ -176,6 +176,45 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 | `priority` | integer | 否 | 显示优先级：`1` 核心地标（默认常显），`2` 次级地标（按需/缩放显示），默认 `1` |
 | `description` | string \| null | 否 | 简短中文说明 |
 
+**road_graph.json（v0.3 新增，独立导航路网文件，由 `active_scene.json` 的 `road_graph` 字段指向）**
+
+将导航路网独立为 `road_graph.json`（避免膨胀 `campus_scene.json`），由 Python 管线对 `roads` 做交叉口打断、端点吸附与主连通分量标注后导出，前端直接加载运行 A* / Dijkstra（零后端依赖）：
+
+```json
+{
+  "schema_version": "0.2",
+  "scene_name": "seu-jiulonghu-campus",
+  "crs": { "input": "EPSG:4326", "local": "ENU", "up_axis": "z", "unit": "meter" },
+  "walk_speed_mps": 1.35,
+  "nodes": [
+    { "id": 0, "x": 947.177, "y": -645.417, "in_main": true }
+  ],
+  "edges": [
+    {
+      "id": 0,
+      "u": 0,
+      "v": 1,
+      "length_m": 1048.229,
+      "road_type": "secondary",
+      "name": "东南大学路",
+      "walkable": true,
+      "drivable": true,
+      "geometry": [[947.177, -645.417], [570.704, -656.866]]
+    }
+  ],
+  "landmark_nodes": {
+    "lm:1": { "landmark_id": "lm:1", "name": "九龙湖", "node_id": 215, "access_distance_m": 50.41 }
+  },
+  "stats": { "node_count": 840 }
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `walk_speed_mps` | number | 否 | 默认步行速度（m/s，如 `1.35`），用于计算预计耗时 |
+| `nodes[]` | array | 是 | `{ id: int, x: number, y: number, in_main: bool }`（ENU 米制；起终点吸附时优先选 `in_main == true` 防孤立断头路） |
+| `edges[]` | array | 是 | `{ id: int, u: int, v: int, length_m: number, road_type: string, name: string\|null, walkable: bool, drivable: bool, geometry: [[x,y],...] }` |
+| `landmark_nodes` | object | 否 | 按 `landmark_id` 索引的预挂接路网节点，加速地标间算路 |
 **terrain（M2）**
 
 | 字段 | 类型 | 说明 |
@@ -244,12 +283,20 @@ def validate_scene(scene: dict) -> list[str]:
   {
     "scene_id": "seu_jiulonghu_outer",
     "scene_json": "seu_jiulonghu_outer/campus_scene.json",
-    "glb": "seu_jiulonghu_outer/campus_scene.glb"
+    "glb": "seu_jiulonghu_outer/campus_scene.glb",
+    "road_graph": "road_graph.json"
   }
   ```
 - **前端加载顺序**：优先读取 `data/processed/active_scene.json` 指向的场景；不存在时回退到 `data/processed/campus_scene.glb` 或内置样例。
 - **glTF 节点与分组**：每个节点的 `name` 为要素 `id`，`extras` 保存要素属性（类别、名称等）；节点按 `buildings`、`roads`、`water`、`green`（以及可选 `boundary`）分组，用于图层显隐。
 - **地标标注渲染**：前端读取 `campus_scene.json` 的 `landmarks`（按 `(x, z, -y)` 转 Y-up）渲染 3D 浮标/文字标签，支持开关显隐、点击聚焦镜头与联动高亮 `building_id`。
+- **地图式相机交互规范（v0.3）**：
+  - 左键拖动：沿水平地面平移地图（`screenSpacePanning = false`），贴合主流地图软件习惯；
+  - `Ctrl` + 左键拖动（及右键拖动）：旋转视角；
+  - 滚轮：缩放；前端界面保留简短操作提示。
+- **校园导航交互规范（v0.3）**：
+  - 输入起点、终点：支持按地标/建筑名称搜索选择，以及点击 3D 场景直接选点；
+  - 算路与展示：优先读取 `active_scene.json.road_graph` 指向的 `road_graph.json`（优先吸附 `in_main == true` 节点或 `landmark_nodes`；缺失时可回退从 `roads` 临时构图）运行 A* / Dijkstra，将起终点吸附到最近路网节点，渲染高亮 3D 路径线（Y-up 抬高约 `0.35m` 防遮挡）与起终点标记，并展示总距离（米）和步行/骑行预计耗时。
 
 ## 6. 变更记录
 
@@ -257,3 +304,4 @@ def validate_scene(scene: dict) -> list[str]:
 |---|---|---|
 | 初版 | 创建文档 | 定义 schema_version 0.1 |
 | 2026-12-19 | 升级至 schema_version 0.2 | 新增 `campus_boundary`、`landmarks` 地标标注字段，统一 `data/processed/<scene_id>/` 与 `active_scene.json` 路径约定 |
+| 2026-12-19 | 升级至 schema_version 0.3 | 新增 `routing_graph` 路网拓扑契约，约定地图式平移/Ctrl+旋转交互与前端导航规范 |

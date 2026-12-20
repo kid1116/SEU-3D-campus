@@ -11,6 +11,7 @@ import { MATERIAL_PRESETS } from '../core/materials';
 import type { LoadedSceneSummary } from '../core/sceneLoader';
 import type { CameraViewPreset } from '../core/viewport';
 import type { LandmarkDisplayMode, LandmarkItem } from '../core/landmarks';
+import type { NavPlaceOption, RouteResult } from '../core/navigation';
 
 export interface UIHandlers {
   onImportFile: (file: File) => void;
@@ -32,6 +33,8 @@ export interface UIHandlers {
   onToggleSelectedVisible: (visible: boolean) => void;
   onLandmarkModeChange: (mode: LandmarkDisplayMode) => void;
   onFocusLandmark: (item: LandmarkItem) => void;
+  onPlanRoute: (start: string, end: string) => void;
+  onClearRoute: () => void;
 }
 
 export class CampusUI {
@@ -46,6 +49,10 @@ export class CampusUI {
   private readonly extensionSlot: HTMLElement;
   private readonly landmarkListEl: HTMLElement;
   private readonly landmarkSearchInput: HTMLInputElement;
+  private readonly navStartInput: HTMLInputElement;
+  private readonly navEndInput: HTMLInputElement;
+  private readonly navDatalist: HTMLDataListElement;
+  private readonly navResultEl: HTMLElement;
   private allLandmarks: LandmarkItem[] = [];
   private toastTimer = 0;
 
@@ -67,6 +74,10 @@ export class CampusUI {
     this.extensionSlot = document.getElementById('extension-slot') as HTMLElement;
     this.landmarkListEl = document.getElementById('landmark-list') as HTMLElement;
     this.landmarkSearchInput = document.getElementById('landmark-search') as HTMLInputElement;
+    this.navStartInput = document.getElementById('nav-start') as HTMLInputElement;
+    this.navEndInput = document.getElementById('nav-end') as HTMLInputElement;
+    this.navDatalist = document.getElementById('nav-place-options') as HTMLDataListElement;
+    this.navResultEl = document.getElementById('nav-result') as HTMLElement;
 
     this.sunElevInput = document.getElementById('sun-elevation') as HTMLInputElement;
     this.sunAzimInput = document.getElementById('sun-azimuth') as HTMLInputElement;
@@ -181,6 +192,19 @@ export class CampusUI {
       this.renderLandmarkList(this.landmarkSearchInput.value);
     });
 
+    document.getElementById('btn-nav-go')?.addEventListener('click', () => {
+      this.handlers.onPlanRoute(this.navStartInput.value, this.navEndInput.value);
+    });
+    document.getElementById('btn-nav-swap')?.addEventListener('click', () => {
+      const tmp = this.navStartInput.value;
+      this.navStartInput.value = this.navEndInput.value;
+      this.navEndInput.value = tmp;
+    });
+    document.getElementById('btn-nav-clear')?.addEventListener('click', () => {
+      this.handlers.onClearRoute();
+      this.renderRouteResult(null);
+    });
+
     // 支持拖放本地 .glb / .gltf / .json 到视口
     const viewportEl = document.getElementById('viewport-container') as HTMLElement;
     viewportEl.addEventListener('dragover', (e) => {
@@ -205,6 +229,37 @@ export class CampusUI {
     this.sunAzimInput.value = String(Math.round(azimuthDeg));
     this.sunElevVal.textContent = `${Math.round(elevationDeg)}°`;
     this.sunAzimVal.textContent = `${Math.round(azimuthDeg)}°`;
+  }
+
+  public updateNavPlaces(places: NavPlaceOption[]): void {
+    if (!this.navDatalist) return;
+    this.navDatalist.innerHTML = places
+      .map((p) => `<option value="${p.name}">${p.name}（${p.category}）</option>`)
+      .join('');
+  }
+
+  public setNavEndpoint(role: 'start' | 'end', name: string): void {
+    if (role === 'start') {
+      this.navStartInput.value = name;
+    } else {
+      this.navEndInput.value = name;
+    }
+  }
+
+  public renderRouteResult(route: RouteResult | null): void {
+    if (!this.navResultEl) return;
+    if (!route) {
+      this.navResultEl.innerHTML = '';
+      return;
+    }
+    const roadsText =
+      route.roadNames.length > 0 ? route.roadNames.join(' → ') : '校内步行道路';
+    this.navResultEl.innerHTML = `
+      <div class="nav-summary-box">
+        <div class="nav-summary-metrics">全程约 ${route.totalDistanceM} 米 · 步行 ${route.walkMinutes} 分钟 · 骑行 ${route.bikeMinutes} 分钟</div>
+        <div class="nav-summary-roads">途经：${roadsText}</div>
+      </div>
+    `;
   }
 
   public updateLandmarks(items: LandmarkItem[]): void {
@@ -260,7 +315,7 @@ export class CampusUI {
       this.propContainer.innerHTML = `
         <div class="empty-hint">
           <p>在 3D 视口中左键点击任意建筑、道路、水体或绿地，即可查看中文属性并实时编辑高度与材质。</p>
-          <p class="sub-hint">操作提示：左键旋转 · 右键平移 · 滚轮缩放 · 拖入 .glb / .json 直接加载</p>
+          <p class="sub-hint">操作提示：左键拖动平移地图 · 按住 Ctrl + 左键（或右键）旋转视角 · 滚轮缩放</p>
         </div>
       `;
       return;
@@ -290,6 +345,10 @@ export class CampusUI {
         ${meta.roadType ? `<div class="kv-row"><span class="kv-key">道路类型</span><span class="kv-val">${meta.roadType}</span></div>` : ''}
         ${meta.roadWidth ? `<div class="kv-row"><span class="kv-key">道路宽度</span><span class="kv-val">${meta.roadWidth} 米</span></div>` : ''}
         ${meta.kind ? `<div class="kv-row"><span class="kv-key">子类型</span><span class="kv-val">${meta.kind}</span></div>` : ''}
+        <div class="quick-nav-row">
+          <button id="btn-set-nav-start" class="btn btn-sm">设为导航起点</button>
+          <button id="btn-set-nav-end" class="btn btn-sm">设为导航终点</button>
+        </div>
       </div>
 
       <div class="prop-section">
@@ -328,6 +387,14 @@ export class CampusUI {
 
     document.getElementById('btn-focus-selected')?.addEventListener('click', () => {
       this.handlers.onFocusSelected();
+    });
+    document.getElementById('btn-set-nav-start')?.addEventListener('click', () => {
+      this.setNavEndpoint('start', meta.name);
+      this.showToast(`已将「${meta.name}」设为导航起点`);
+    });
+    document.getElementById('btn-set-nav-end')?.addEventListener('click', () => {
+      this.setNavEndpoint('end', meta.name);
+      this.showToast(`已将「${meta.name}」设为导航终点`);
     });
 
     const heightRange = document.getElementById('edit-height-range') as HTMLInputElement | null;

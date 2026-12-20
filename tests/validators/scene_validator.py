@@ -23,7 +23,7 @@ REQUIRED_TOP_KEYS = (
     "green",
 )
 
-SUPPORTED_SCHEMA_VERSIONS = ("0.1", "0.2")
+SUPPORTED_SCHEMA_VERSIONS = ("0.1", "0.2", "0.3")
 
 VALID_LANDMARK_CATEGORIES = {
     "library",
