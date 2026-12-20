@@ -8,21 +8,21 @@ import { exportSceneJson, exportSceneToGlb, exportSceneToObj } from './core/expo
 import { CampusUI } from './ui/panel';
 import type { ActiveScenePointer, CampusSceneData, ExtensionPanel, PerformanceMetrics } from './types/scene';
 
-const ACTIVE_SCENE_URL = '/data/processed/active_scene.json';
-const DEMO_SCENE_URL = '/sample/jiulonghu_demo_scene.json';
-const FIXTURE_GLB_URL = '/tests/fixtures/jiulonghu_mini.glb';
+const ACTIVE_SCENE_URL = './data/processed/active_scene.json';
+const DEMO_SCENE_URL = './sample/jiulonghu_demo_scene.json';
+const FIXTURE_GLB_URL = './tests/fixtures/jiulonghu_mini.glb';
 const FALLBACK_PROCESSED: Array<{ glb: string; json?: string }> = [
   {
-    glb: '/data/processed/seu_jiulonghu_core/campus_scene.glb',
-    json: '/data/processed/seu_jiulonghu_core/campus_scene.json',
+    glb: './data/processed/seu_jiulonghu_core/campus_scene.glb',
+    json: './data/processed/seu_jiulonghu_core/campus_scene.json',
   },
   {
-    glb: '/data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb',
-    json: '/data/processed/seu_jiulonghu_core/campus_scene.json',
+    glb: './data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb',
+    json: './data/processed/seu_jiulonghu_core/campus_scene.json',
   },
   {
-    glb: '/data/processed/campus_scene.glb',
-    json: '/data/processed/campus_scene.json',
+    glb: './data/processed/campus_scene.glb',
+    json: './data/processed/campus_scene.json',
   },
 ];
 
@@ -116,8 +116,8 @@ function bootstrap(): void {
       const resp = await fetch(ACTIVE_SCENE_URL);
       if (!resp.ok) return false;
       const ptr = (await resp.json()) as ActiveScenePointer;
-      const glbUrl = ptr.glb ? `/data/processed/${ptr.glb.replace(/^\/+/, '')}` : undefined;
-      const jsonUrl = ptr.scene_json ? `/data/processed/${ptr.scene_json.replace(/^\/+/, '')}` : undefined;
+      const glbUrl = ptr.glb ? `./data/processed/${ptr.glb.replace(/^\/+/, '')}` : undefined;
+      const jsonUrl = ptr.scene_json ? `./data/processed/${ptr.scene_json.replace(/^\/+/, '')}` : undefined;
       if (glbUrl) {
         return await loadUrlWithFeedback(glbUrl, true, jsonUrl);
       }

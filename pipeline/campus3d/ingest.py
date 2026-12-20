@@ -198,7 +198,7 @@ def _parse_osm_xml(
         nodes[nid] = (x, y)
         tags = {t.attrib["k"]: t.attrib["v"] for t in nd.findall("tag")}
         nm = tags.get("name", "")
-        if nm in ("南门", "北门", "东门", "西门"):
+        if nm in ("南门", "北门", "东门", "西门", "东北门"):
             gate_nodes.append({"name": nm, "x": x, "y": y})
 
     ways_coords: dict[str, list[tuple[float, float]]] = {}
@@ -710,7 +710,7 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
             record_bounds(b_ring)
             gates_out: list[dict[str, Any]] = []
             seen_gates: set[str] = set()
-            gate_id_map = {"南门": "gate:south", "北门": "gate:north", "东门": "gate:east", "西门": "gate:west"}
+            gate_id_map = {"南门": "gate:south", "北门": "gate:north", "东门": "gate:east", "西门": "gate:west", "东北门": "gate:northeast"}
             for gn in gate_nodes:
                 nm = gn["name"]
                 if nm in seen_gates:

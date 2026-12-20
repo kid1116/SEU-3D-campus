@@ -32458,6 +32458,15 @@
           -92.84,
           0.0
         ]
+      },
+      {
+        "id": "gate:northeast",
+        "name": "九龙湖校区东北门",
+        "position": [
+          886.84,
+          748.52,
+          0.0
+        ]
       }
     ]
   },
@@ -32816,6 +32825,18 @@
       "position": [
         -841.08,
         -92.84,
+        6.0
+      ],
+      "building_id": null
+    },
+    {
+      "id": "lm:30",
+      "name": "九龙湖校区东北门",
+      "category": "gate",
+      "priority": 1,
+      "position": [
+        886.84,
+        748.52,
         6.0
       ],
       "building_id": null

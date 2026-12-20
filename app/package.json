@@ -1,13 +1,14 @@
 {
   "name": "campus-3d-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "校园环境 3D 建模软件 - 全中文 3D 视口渲染与交互前端",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 4173"
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "dist:win": "npm run build && electron-builder --win portable nsis"
   },
   "dependencies": {
     "three": "^0.170.0"
@@ -16,5 +17,23 @@
     "@types/three": "^0.170.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.0"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "cn.edu.seu.jiulonghu.campus3d",
+    "productName": "SEU-3D-Campus",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    }
   }
 }

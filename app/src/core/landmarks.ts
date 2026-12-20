@@ -44,6 +44,7 @@ const MAJOR_LANDMARK_KEYWORDS = [
   '北门',
   '东门',
   '西门',
+  '东北门',
   '九龙湖',
   '月牙湾',
   '学院',
