@@ -624,6 +624,24 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
             )
             lm_idx += 1
 
+    # Add configured extra_roads (e.g. gate pedestrian connectors closing OSM micro-gaps)
+    for er in cfg.get("extra_roads") or []:
+        pts = [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in (er.get("line") or [])]
+        if len(pts) < 2:
+            continue
+        rtype = str(er.get("type", "footway"))
+        roads.append(
+            {
+                "id": str(er.get("id") or f"connector:{len(roads)}"),
+                "name": er.get("name"),
+                "type": rtype,
+                "width": float(er.get("width", defaults["road_width"].get(rtype, 3.0))),
+                "line": pts,
+                "tags": {"highway": rtype, "source": "config_connector"},
+            }
+        )
+        record_bounds(pts)
+
     # Apply config-driven building_name_overrides (e.g. OSM label fixes)
     name_overrides: dict[str, str] = cfg.get("building_name_overrides") or {}
     if name_overrides:

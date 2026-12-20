@@ -22,7 +22,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo 正在启动 东南大学九龙湖校区 3D 建模软件 v1.0.0 ...
+echo 正在启动 东南大学九龙湖校区 3D 建模软件 v1.1.0 ...
 start "" /b python -m http.server %PORT% --bind 127.0.0.1 --directory "%WEBROOT%" >nul 2>nul
 timeout /t 1 /nobreak >nul
 

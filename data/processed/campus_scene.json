@@ -25499,6 +25499,26 @@
       ],
       "type": "unclassified",
       "width": null
+    },
+    {
+      "id": "connector:northeast-gate",
+      "name": "东北门通道",
+      "type": "footway",
+      "width": 3.0,
+      "line": [
+        [
+          886.835,
+          748.523
+        ],
+        [
+          904.015,
+          748.302
+        ]
+      ],
+      "tags": {
+        "highway": "footway",
+        "source": "config_connector"
+      }
     }
   ],
   "water": [
@@ -65435,6 +65455,25 @@
           [
             -139.166,
             -639.538
+          ]
+        ]
+      },
+      {
+        "id": "e1179",
+        "from": "n815",
+        "to": "n816",
+        "length": 17.181,
+        "road_type": "footway",
+        "name": "东北门通道",
+        "bidirectional": true,
+        "coords": [
+          [
+            886.835,
+            748.523
+          ],
+          [
+            904.015,
+            748.302
           ]
         ]
       }

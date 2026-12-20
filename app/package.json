@@ -1,6 +1,6 @@
 {
   "name": "campus-3d-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "校园环境 3D 建模软件 - 全中文 3D 视口渲染与交互前端",
   "type": "module",

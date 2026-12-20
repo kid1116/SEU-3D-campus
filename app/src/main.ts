@@ -4,6 +4,7 @@ import { CampusSceneManager } from './core/sceneLoader';
 import { SelectionManager } from './core/selector';
 import { LandmarkManager, type LandmarkItem } from './core/landmarks';
 import { CampusNavigationManager, type RouteResult } from './core/navigation';
+import { RouteRoamingController, type RoamingMode } from './core/roaming';
 import { exportSceneJson, exportSceneToGlb, exportSceneToObj } from './core/exporter';
 import { CampusUI } from './ui/panel';
 import type { ActiveScenePointer, CampusSceneData, ExtensionPanel, PerformanceMetrics } from './types/scene';
@@ -57,6 +58,17 @@ function bootstrap(): void {
 
   const landmarks = new LandmarkManager(viewport.scene, focusLandmark);
   const navigation = new CampusNavigationManager(viewport.scene);
+  const roaming = new RouteRoamingController(
+    viewport.scene,
+    viewport.camera,
+    viewport.controls,
+    (state) => ui?.updateRoamingState(state),
+    (landmarkId) => landmarks.setHighlighted(landmarkId)
+  );
+  viewport.addFrameListener((dt) => roaming.update(dt));
+  viewport.renderer.domElement.addEventListener('pointerdown', () => {
+    if (roaming.isPlaying()) roaming.pause();
+  });
 
   const refreshAfterLoad = (summary: ReturnType<CampusSceneManager['loadSceneJson']>): void => {
     viewport.setMetricsContext(summary.loadTimeMs, summary.totalObjects);
@@ -226,6 +238,7 @@ function bootstrap(): void {
       try {
         const route = navigation.planRoute(start, end);
         ui.renderRouteResult(route);
+        roaming.setRoute(route, landmarks.getItems());
         viewport.fitToPoints(route.pointsYUp);
         ui.showToast(`路径已规划：${route.start.name} → ${route.end.name}（约 ${route.totalDistanceM} 米）`);
       } catch (err) {
@@ -233,9 +246,18 @@ function bootstrap(): void {
       }
     },
     onClearRoute: () => {
+      roaming.setRoute(null, []);
       navigation.clearRoute();
       ui.showToast('已清除导航路径');
     },
+    onRoamToggle: () => roaming.togglePlay(),
+    onRoamStop: () => {
+      roaming.stop();
+      viewport.fitToObject(navigation.routeGroup);
+    },
+    onRoamModeChange: (mode) => roaming.setMode(mode),
+    onRoamSpeedChange: (speed) => roaming.setSpeed(speed),
+    onRoamSeek: (progress) => roaming.seek(progress),
   });
 
   const api = {
@@ -248,13 +270,28 @@ function bootstrap(): void {
     planRoute: (start: string, end: string): RouteResult => {
       const route = navigation.planRoute(start, end);
       ui.renderRouteResult(route);
+      roaming.setRoute(route, landmarks.getItems());
       viewport.fitToPoints(route.pointsYUp);
       return route;
     },
     clearRoute: (): void => {
+      roaming.setRoute(null, []);
       navigation.clearRoute();
       ui.renderRouteResult(null);
     },
+    startRoaming: (mode: RoamingMode = 'follow', speed = 1): void => {
+      roaming.setMode(mode);
+      roaming.setSpeed(speed);
+      roaming.play();
+    },
+    stopRoaming: (): void => roaming.stop(),
+    startWalkthrough: (mode: RoamingMode = 'follow', speed = 1): void => {
+      roaming.setMode(mode);
+      roaming.setSpeed(speed);
+      roaming.play();
+    },
+    stopWalkthrough: (): void => roaming.stop(),
+    getWalkthroughState: () => roaming.getState(),
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
 

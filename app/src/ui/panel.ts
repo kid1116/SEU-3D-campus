@@ -12,6 +12,7 @@ import type { LoadedSceneSummary } from '../core/sceneLoader';
 import type { CameraViewPreset } from '../core/viewport';
 import type { LandmarkDisplayMode, LandmarkItem } from '../core/landmarks';
 import type { NavPlaceOption, RouteResult } from '../core/navigation';
+import type { RoamingMode, RoamingState } from '../core/roaming';
 
 export interface UIHandlers {
   onImportFile: (file: File) => void;
@@ -35,6 +36,11 @@ export interface UIHandlers {
   onFocusLandmark: (item: LandmarkItem) => void;
   onPlanRoute: (start: string, end: string) => void;
   onClearRoute: () => void;
+  onRoamToggle: () => void;
+  onRoamStop: () => void;
+  onRoamModeChange: (mode: RoamingMode) => void;
+  onRoamSpeedChange: (speed: number) => void;
+  onRoamSeek: (progress: number) => void;
 }
 
 export class CampusUI {
@@ -259,7 +265,64 @@ export class CampusUI {
         <div class="nav-summary-metrics">全程约 ${route.totalDistanceM} 米 · 步行 ${route.walkMinutes} 分钟 · 骑行 ${route.bikeMinutes} 分钟</div>
         <div class="nav-summary-roads">途经：${roadsText}</div>
       </div>
+      <div class="roam-box">
+        <div class="roam-header">
+          <span>3D 路径预演</span>
+          <span id="roam-progress-text" class="roam-meta">0 / ${route.totalDistanceM} m</span>
+        </div>
+        <div class="roam-btn-row">
+          <button id="btn-roam-toggle" class="btn btn-primary btn-sm">▶ 开始预演</button>
+          <button id="btn-roam-stop" class="btn btn-sm">■ 停止</button>
+        </div>
+        <div class="roam-options-row">
+          <select id="roam-mode" title="预演视角">
+            <option value="follow" selected>低空跟拍</option>
+            <option value="first-person">第一人称</option>
+          </select>
+          <select id="roam-speed" title="预演倍速">
+            <option value="1" selected>1x 速度</option>
+            <option value="2">2x 速度</option>
+            <option value="4">4x 速度</option>
+          </select>
+        </div>
+        <input id="roam-slider" type="range" min="0" max="1000" value="0" />
+        <div id="roam-ahead-hint" class="roam-ahead-hint">点击「开始预演」沿 3D 路径沉浸式漫游</div>
+      </div>
     `;
+    document.getElementById('btn-roam-toggle')?.addEventListener('click', () => this.handlers.onRoamToggle());
+    document.getElementById('btn-roam-stop')?.addEventListener('click', () => this.handlers.onRoamStop());
+    const modeSel = document.getElementById('roam-mode') as HTMLSelectElement | null;
+    modeSel?.addEventListener('change', () => this.handlers.onRoamModeChange(modeSel.value as RoamingMode));
+    const speedSel = document.getElementById('roam-speed') as HTMLSelectElement | null;
+    speedSel?.addEventListener('change', () => this.handlers.onRoamSpeedChange(Number(speedSel.value)));
+    const slider = document.getElementById('roam-slider') as HTMLInputElement | null;
+    slider?.addEventListener('input', () => this.handlers.onRoamSeek(Number(slider.value) / 1000));
+  }
+
+
+  public updateRoamingState(state: RoamingState): void {
+    const toggleBtn = document.getElementById('btn-roam-toggle') as HTMLButtonElement | null;
+    const progressEl = document.getElementById('roam-progress-text');
+    const slider = document.getElementById('roam-slider') as HTMLInputElement | null;
+    const aheadEl = document.getElementById('roam-ahead-hint');
+    const modeSel = document.getElementById('roam-mode') as HTMLSelectElement | null;
+    const speedSel = document.getElementById('roam-speed') as HTMLSelectElement | null;
+    if (!toggleBtn) return;
+
+    toggleBtn.textContent = state.playing ? '⏸ 暂停预演' : state.progress > 0 && state.progress < 1 ? '▶ 继续预演' : '▶ 开始预演';
+    if (progressEl) progressEl.textContent = `${state.traveledM} / ${state.totalM} m`;
+    if (slider) slider.value = String(Math.round(state.progress * 1000));
+    if (modeSel) modeSel.value = state.mode;
+    if (speedSel) speedSel.value = String(state.speed);
+    if (aheadEl) {
+      aheadEl.textContent = state.aheadLandmark
+        ? `前方地标：${state.aheadLandmark.name}（约 ${state.aheadLandmark.distanceM} m）`
+        : state.progress >= 1
+        ? '已到达目的地'
+        : state.playing
+        ? '沿校园主路网平滑前进中...'
+        : '点击「开始预演」沿 3D 路径沉浸式漫游';
+    }
   }
 
   public updateLandmarks(items: LandmarkItem[]): void {

@@ -567,3 +567,63 @@ body {
   border-color: #fef08a;
   background: rgba(180, 130, 10, 0.94);
 }
+
+/* 3D 实景路径预演控件与前方地标高亮 */
+.roam-box {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.roam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #bae6fd;
+  margin-bottom: 6px;
+}
+
+.roam-meta {
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.roam-btn-row,
+.roam-options-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.roam-options-row select {
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.roam-box input[type='range'] {
+  width: 100%;
+  margin: 2px 0 4px;
+}
+
+.roam-ahead-hint {
+  font-size: 11px;
+  color: #fde68a;
+  line-height: 1.4;
+}
+
+.landmark-roam-highlight {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.65), 0 4px 14px rgba(0, 0, 0, 0.55);
+  border-color: #fde047 !important;
+  z-index: 20;
+}

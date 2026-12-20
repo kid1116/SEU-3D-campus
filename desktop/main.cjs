@@ -56,7 +56,7 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
-    title: '东南大学九龙湖 3D 校园 v1.0.0',
+    title: '东南大学九龙湖 3D 校园 v1.1.0',
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,

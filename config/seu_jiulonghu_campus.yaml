@@ -149,3 +149,13 @@ poi_landmarks:
 building_name_overrides:
   "osm:way/630141902": "梅园5D"
   "osm:way/630141903": "梅园5C"
+
+# 校门/接驳微断口补连（ENU 局部米制坐标，同时写入 roads、routing_graph 与 3D 路面）
+extra_roads:
+  - id: "connector:northeast-gate"
+    name: "东北门通道"
+    type: "footway"
+    width: 3.0
+    line:
+      - [886.835, 748.523]
+      - [904.015, 748.302]

@@ -40357,6 +40357,34 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "connector:northeast-gate",
+      "properties": {
+        "id": "connector:northeast-gate",
+        "name": "东北门通道",
+        "type": "footway",
+        "width": 3.0,
+        "tags": {
+          "highway": "footway",
+          "source": "config_connector"
+        },
+        "category": "roads"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            886.835,
+            748.523
+          ],
+          [
+            904.015,
+            748.302
+          ]
+        ]
+      }
     }
   ]
 }

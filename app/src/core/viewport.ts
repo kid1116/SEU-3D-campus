@@ -22,6 +22,8 @@ export class CampusViewport {
   private rafId = 0;
   private frameCount = 0;
   private lastFpsSample = performance.now();
+  private lastFrameTime = performance.now();
+  private frameListeners: Array<(dt: number) => void> = [];
   private currentFps = 60;
   private lastLoadTimeMs = 0;
   private objectCount = 0;
@@ -204,6 +206,10 @@ export class CampusViewport {
     this.controls.update();
   }
 
+  public addFrameListener(fn: (dt: number) => void): void {
+    this.frameListeners.push(fn);
+  }
+
   public getMetrics(): PerformanceMetrics {
     return {
       fps: Math.round(this.currentFps),
@@ -242,6 +248,12 @@ export class CampusViewport {
 
   private readonly animate = (): void => {
     this.rafId = requestAnimationFrame(this.animate);
+    const frameNow = performance.now();
+    const dt = Math.min(0.1, Math.max(0.001, (frameNow - this.lastFrameTime) / 1000));
+    this.lastFrameTime = frameNow;
+    for (const listener of this.frameListeners) {
+      listener(dt);
+    }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);

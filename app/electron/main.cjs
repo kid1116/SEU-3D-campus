@@ -49,7 +49,7 @@ app.whenReady().then(async () => {
     height: 900,
     minWidth: 1024,
     minHeight: 680,
-    title: '东南大学九龙湖校区 3D 建模软件 v1.0.0',
+    title: '东南大学九龙湖校区 3D 建模软件 v1.1.0',
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,

@@ -1,7 +1,7 @@
 {
   "name": "东南大学九龙湖校区 3D 建模软件",
   "short_name": "九龙湖3D校园",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "东南大学九龙湖校区 3D 场景浏览、地标标注与校园路径导航应用",
   "start_url": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
 {
   "name": "seu-3d-campus-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "东南大学九龙湖校区 3D 建模软件 Windows 独立桌面端",
   "main": "main.cjs",
   "scripts": {
@@ -24,11 +24,16 @@
       {
         "from": "../app/dist",
         "to": "dist",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "win": {
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,

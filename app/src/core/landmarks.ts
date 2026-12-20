@@ -360,6 +360,12 @@ export class LandmarkManager {
     }
   }
 
+  public setHighlighted(landmarkId: string | null): void {
+    for (const entry of this.labelObjects) {
+      entry.labelObj.element.classList.toggle('landmark-roam-highlight', landmarkId !== null && entry.item.id === landmarkId);
+    }
+  }
+
   public getItems(): LandmarkItem[] {
     return this.items;
   }
