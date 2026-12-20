@@ -248,3 +248,56 @@ def shortest_path_v3(
         seq.append(cur)
     seq.reverse()
     return round(dist[end_id], 1), seq
+
+
+def to_road_graph_json(scene: dict[str, Any], routing_graph: dict[str, Any]) -> dict[str, Any]:
+    """Convert v0.3 routing_graph to standalone road_graph.json format per 03-data-contracts.md."""
+    nodes = [
+        {"id": n["id"], "x": n["pos"][0], "y": n["pos"][1], "in_main": True}
+        for n in routing_graph.get("nodes") or []
+    ]
+    edges = [
+        {
+            "id": e["id"],
+            "u": e["from"],
+            "v": e["to"],
+            "length_m": e["length"],
+            "road_type": e["road_type"],
+            "name": e["name"],
+            "walkable": True,
+            "drivable": e["road_type"] in {"primary", "secondary", "residential", "default"},
+            "geometry": e["coords"],
+        }
+        for e in routing_graph.get("edges") or []
+    ]
+    landmark_nodes: list[dict[str, Any]] = []
+    for lm in scene.get("landmarks") or []:
+        pos = lm.get("position") or [0.0, 0.0, 0.0]
+        lx, ly = float(pos[0]), float(pos[1])
+        best_n = min(nodes, key=lambda n: math.hypot(n["x"] - lx, n["y"] - ly))
+        d = math.hypot(best_n["x"] - lx, best_n["y"] - ly)
+        landmark_nodes.append(
+            {
+                "landmark_id": lm.get("id"),
+                "name": lm.get("name"),
+                "category": lm.get("category"),
+                "node_id": best_n["id"],
+                "snap_dist_m": round(d, 2),
+                "position": [round(lx, 3), round(ly, 3), round(float(pos[2]) if len(pos) > 2 else 0.0, 3)],
+            }
+        )
+    return {
+        "schema_version": "0.3",
+        "scene_id": scene.get("name"),
+        "walk_speed_mps": WALK_SPEED_MPS,
+        "stats": {
+            "node_count": len(nodes),
+            "edge_count": len(edges),
+            "main_component_nodes": len(nodes),
+            "main_component_ratio": 1.0 if nodes else 0.0,
+            "component_count": 1 if nodes else 0,
+        },
+        "nodes": nodes,
+        "edges": edges,
+        "landmark_nodes": landmark_nodes,
+    }

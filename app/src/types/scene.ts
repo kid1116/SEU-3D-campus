@@ -101,6 +101,9 @@ export type LandmarkCategory =
   | 'gym'
   | 'gate'
   | 'lake'
+  | 'metro'
+  | 'subway'
+  | 'transit'
   | 'other';
 
 export const LANDMARK_CATEGORY_LABELS: Record<LandmarkCategory, string> = {
@@ -112,6 +115,9 @@ export const LANDMARK_CATEGORY_LABELS: Record<LandmarkCategory, string> = {
   gym: '体育场馆',
   gate: '校门',
   lake: '湖泊水体',
+  metro: '地铁站',
+  subway: '地铁站',
+  transit: '轨道交通',
   other: '其他地标',
 };
 
@@ -123,6 +129,28 @@ export interface LandmarkFeature {
   building_id?: string | null;
   priority?: number; // 1 = 核心地标常显, 2 = 次级地标
   description?: string | null;
+  meta?: { line?: string; color?: string; [key: string]: unknown } | null;
+}
+
+export interface RoutingNode {
+  id: string;
+  pos: Point2D;
+}
+
+export interface RoutingEdge {
+  id: string;
+  from: string;
+  to: string;
+  length: number;
+  road_type?: string;
+  name?: string | null;
+  bidirectional?: boolean;
+  coords?: Point2D[];
+}
+
+export interface RoutingGraph {
+  nodes: RoutingNode[];
+  edges: RoutingEdge[];
 }
 
 export interface TerrainInfo {
@@ -144,6 +172,7 @@ export interface CampusSceneData {
   green: AreaFeature[];
   campus_boundary?: CampusBoundary | null;
   landmarks?: LandmarkFeature[];
+  routing_graph?: RoutingGraph | null;
   terrain?: TerrainInfo | null;
   sources?: string[];
 }

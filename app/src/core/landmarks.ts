@@ -18,6 +18,9 @@ export interface LandmarkItem {
   isMajor: boolean;
   isWater: boolean;
   isGate: boolean;
+  isMetro?: boolean;
+  metroLine?: string | null;
+  metroColorHex?: string | null;
   buildingId?: string | null;
   description?: string | null;
   mesh: THREE.Mesh | null;
@@ -44,6 +47,10 @@ const MAJOR_LANDMARK_KEYWORDS = [
   '九龙湖',
   '月牙湾',
   '学院',
+  '地铁',
+  '号线',
+  '九龙湖南站',
+  '东大九龙湖校区站',
 ];
 
 const DORM_UNIT_PATTERN = /^(梅园|桃园|橘园)\d+[A-Z]?$/;
@@ -52,6 +59,26 @@ function isMajorByName(name: string, category: LayerCategory): boolean {
   if (category === 'water') return true;
   if (DORM_UNIT_PATTERN.test(name.trim())) return false;
   return MAJOR_LANDMARK_KEYWORDS.some((kw) => name.includes(kw));
+}
+
+function detectMetroLine(name: string, category?: string): { isMetro: boolean; line: string | null } {
+  const cat = (category || "").toLowerCase();
+  const isMetro =
+    cat === "metro" ||
+    cat === "subway" ||
+    cat === "transit" ||
+    name.includes("地铁") ||
+    name.includes("号线") ||
+    name.includes("九龙湖南站") ||
+    name.includes("东大九龙湖校区站");
+  if (!isMetro) return { isMetro: false, line: null };
+  if (name.includes("3号线") || name.includes("三号线") || name.includes("东大九龙湖校区")) {
+    return { isMetro: true, line: "3" };
+  }
+  if (name.includes("5号线") || name.includes("五号线") || name.includes("九龙湖南")) {
+    return { isMetro: true, line: "5" };
+  }
+  return { isMetro: true, line: null };
 }
 
 /**
@@ -127,20 +154,32 @@ export class LandmarkManager {
       seenIds.add(lm.id);
       const linkedMesh = lm.building_id ? meshById.get(lm.building_id) ?? null : null;
       const base = enuToYUp(lm.position);
-      const pinOffset = lm.category === 'lake' || lm.category === 'gate' ? 14 : 10;
+      const metroInfo = detectMetroLine(lm.name, lm.category);
+      const pinOffset = metroInfo.isMetro ? 18 : lm.category === 'lake' || lm.category === 'gate' ? 14 : 10;
       const anchor = new THREE.Vector3(base.x, base.y + pinOffset, base.z);
 
       const catKey = lm.category as LandmarkCategory;
-      const categoryLabel = LANDMARK_CATEGORY_LABELS[catKey] ?? lm.category ?? '地标';
+      const metaLine = lm.meta?.line ? String(lm.meta.line) : null;
+      const metaColor = lm.meta?.color ? String(lm.meta.color) : null;
+      const categoryLabel = metroInfo.isMetro
+        ? metaLine
+          ? `地铁${metaLine}`
+          : metroInfo.line
+          ? `地铁${metroInfo.line}号线`
+          : '地铁站'
+        : LANDMARK_CATEGORY_LABELS[catKey] ?? lm.category ?? '地标';
 
       this.addLandmarkPin(
         {
           id: lm.id,
           name: lm.name,
           categoryLabel,
-          isMajor: (lm.priority ?? 1) === 1,
+          isMajor: metroInfo.isMetro || (lm.priority ?? 1) === 1,
           isWater: lm.category === 'lake',
           isGate: lm.category === 'gate',
+          isMetro: metroInfo.isMetro,
+          metroLine: metroInfo.line,
+          metroColorHex: metaColor,
           buildingId: lm.building_id ?? null,
           description: lm.description ?? null,
           mesh: linkedMesh,
@@ -238,7 +277,23 @@ export class LandmarkManager {
       new THREE.Vector3(item.anchorPosition.x, stemStartY, item.anchorPosition.z),
       item.anchorPosition,
     ]);
-    const stemColor = item.isGate ? 0xf59e0b : item.isWater ? 0x0ea5e9 : item.isMajor ? 0x2563eb : 0x64748b;
+    const parsedMetaColor = item.metroColorHex ? Number.parseInt(item.metroColorHex.replace(/^#/, ''), 16) : Number.NaN;
+    const metroColor = !Number.isNaN(parsedMetaColor)
+      ? parsedMetaColor
+      : item.metroLine === '3'
+      ? 0x009a44
+      : item.metroLine === '5'
+      ? 0xe6b422
+      : 0x0d9488;
+    const stemColor = item.isMetro
+      ? metroColor
+      : item.isGate
+      ? 0xf59e0b
+      : item.isWater
+      ? 0x0ea5e9
+      : item.isMajor
+      ? 0x2563eb
+      : 0x64748b;
     const stemMat = new THREE.LineBasicMaterial({
       color: stemColor,
       transparent: true,
@@ -253,10 +308,17 @@ export class LandmarkManager {
       item.isMajor ? 'landmark-major' : 'landmark-minor',
       item.isWater ? 'landmark-water' : '',
       item.isGate ? 'landmark-gate' : '',
+      item.isMetro ? 'landmark-metro' : '',
+      item.metroLine === '3' ? 'landmark-metro-line3' : '',
+      item.metroLine === '5' ? 'landmark-metro-line5' : '',
     ]
       .filter(Boolean)
       .join(' ');
     el.textContent = item.name;
+    if (item.isMetro && item.metroColorHex) {
+      el.style.background = item.metroColorHex;
+      el.style.borderColor = '#ffffff';
+    }
     el.title = item.description ? `${item.name}：${item.description}` : `点击定位：${item.name}`;
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
     el.addEventListener('click', (e) => {
@@ -267,6 +329,20 @@ export class LandmarkManager {
     const labelObj = new CSS2DObject(el);
     labelObj.position.copy(item.anchorPosition);
 
+    if (item.isMetro) {
+      const beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.5, 5.5, 1.4, 24),
+        new THREE.MeshStandardMaterial({
+          color: metroColor,
+          emissive: metroColor,
+          emissiveIntensity: 0.45,
+          roughness: 0.35,
+        })
+      );
+      beacon.position.set(item.anchorPosition.x, stemStartY + 0.7, item.anchorPosition.z);
+      beacon.name = `metro_beacon_${item.id}`;
+      this.group.add(beacon);
+    }
     this.group.add(stem);
     this.group.add(labelObj);
     this.items.push(item);
@@ -293,6 +369,12 @@ export class LandmarkManager {
       (entry.stem.material as THREE.Material).dispose();
       entry.labelObj.element.remove();
     }
+    this.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry.dispose();
+        (obj.material as THREE.Material).dispose();
+      }
+    });
     this.group.clear();
     this.labelObjects = [];
     this.items = [];

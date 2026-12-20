@@ -254,5 +254,45 @@ class TestRoutingGraphV03(unittest.TestCase):
         self.assertEqual(rep.metrics["component_count"], 2)
         self.assertLess(rep.metrics["landmark_pairs_reachable"], rep.metrics["landmark_pairs_total"])
 
+    def test_transit_landmarks_and_campus_reachability(self) -> None:
+        from validators.routing_validator import validate_routing_graph
+
+        scene = self._sample_scene_with_graph()
+        # Expand bounds to host an off-campus metro station outside campus_boundary
+        scene["bounds"]["max_x"] = 400.0
+        scene["bounds"]["min_y"] = -400.0
+        scene["landmarks"].append({
+            "id": "lm-metro-3",
+            "name": "地铁3号线·东大九龙湖校区站",
+            "category": "transit",
+            "position": [320.0, -320.0, 0.0],
+            "building_id": None,
+            "priority": 1,
+            "meta": {"line": "3号线", "color": "#009A44"},
+        })
+        scene["routing_graph"]["nodes"].append({"id": "n4", "pos": [320.0, -320.0]})
+        scene["routing_graph"]["edges"].append({
+            "id": "e3", "from": "n2", "to": "n4", "length": 360.035,
+            "road_type": "primary", "bidirectional": True,
+            "coords": [[0.0, -155.0], [320.0, -320.0]],
+        })
+
+        rep_scene = validate_scene_dict(scene)
+        self.assertTrue(rep_scene.ok, f"Unexpected scene errors: {rep_scene.errors}")
+        self.assertEqual(rep_scene.metrics["transit_landmark_count"], 1)
+
+        rep_route = validate_routing_graph(scene)
+        self.assertTrue(rep_route.ok, f"Unexpected routing errors: {rep_route.errors}")
+        self.assertGreater(rep_route.metrics["transit_pairs_total"], 0)
+        self.assertEqual(
+            rep_route.metrics["transit_pairs_reachable"],
+            rep_route.metrics["transit_pairs_total"],
+        )
+
+        # Invalid meta type should fail validation
+        scene["landmarks"][-1]["meta"] = "3号线"
+        rep_bad = validate_scene_dict(scene)
+        self.assertFalse(rep_bad.ok)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

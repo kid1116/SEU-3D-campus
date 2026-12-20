@@ -198,7 +198,7 @@ def validate_routing_graph(
 
     # Landmark-to-landmark reachability check
     landmarks = scene.get("landmarks") or []
-    lm_nodes: list[tuple[str, str, str, float, tuple[float, float]]] = []
+    lm_nodes: list[tuple[str, str, str, float, tuple[float, float], str]] = []
     node_items = list(node_pos.items())
     for lm in landmarks:
         pos = lm.get("position")
@@ -213,25 +213,32 @@ def validate_routing_graph(
             report.add_warning(
                 f"Landmark '{lm.get('name')}' ({lm.get('id')}) is {best_d:.1f}m from nearest routing node."
             )
-        lm_nodes.append((lm.get("id", ""), lm.get("name", ""), best_nid, best_d, (lx, ly)))
+        lm_nodes.append((lm.get("id", ""), lm.get("name", ""), best_nid, best_d, (lx, ly), lm.get("category", "")))
 
     adj = build_adjacency(graph)
     total_pairs = 0
     reachable_pairs = 0
+    transit_pairs_total = 0
+    transit_pairs_reachable = 0
     max_detour = 0.0
     unreachable_samples: list[str] = []
 
-    for i, (lid_a, name_a, nid_a, _, xy_a) in enumerate(lm_nodes):
+    for i, (lid_a, name_a, nid_a, _, xy_a, cat_a) in enumerate(lm_nodes):
         dists = dijkstra(adj, nid_a)
         for j in range(i + 1, len(lm_nodes)):
-            lid_b, name_b, nid_b, _, xy_b = lm_nodes[j]
+            lid_b, name_b, nid_b, _, xy_b, cat_b = lm_nodes[j]
             total_pairs += 1
+            is_transit_pair = (cat_a == "transit") != (cat_b == "transit")
+            if is_transit_pair:
+                transit_pairs_total += 1
             d_path = dists.get(nid_b)
             if d_path is None or not math.isfinite(d_path):
                 if len(unreachable_samples) < 5:
                     unreachable_samples.append(f"{name_a}({lid_a}) -> {name_b}({lid_b})")
             else:
                 reachable_pairs += 1
+                if is_transit_pair:
+                    transit_pairs_reachable += 1
                 euclid = math.hypot(xy_b[0] - xy_a[0], xy_b[1] - xy_a[1])
                 if euclid > 100.0:
                     max_detour = max(max_detour, d_path / euclid)
@@ -249,6 +256,8 @@ def validate_routing_graph(
         "length_mismatches": length_mismatches,
         "landmark_pairs_total": total_pairs,
         "landmark_pairs_reachable": reachable_pairs,
+        "transit_pairs_total": transit_pairs_total,
+        "transit_pairs_reachable": transit_pairs_reachable,
         "max_landmark_snap_m": round(max((x[3] for x in lm_nodes), default=0.0), 2),
         "max_long_pair_detour_ratio": round(max_detour, 3),
     }

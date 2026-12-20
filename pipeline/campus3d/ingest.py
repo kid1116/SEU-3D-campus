@@ -624,6 +624,82 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
             )
             lm_idx += 1
 
+    # Apply config-driven building_name_overrides (e.g. OSM label fixes)
+    name_overrides: dict[str, str] = cfg.get("building_name_overrides") or {}
+    if name_overrides:
+        for b in buildings:
+            if b["id"] in name_overrides:
+                new_nm = str(name_overrides[b["id"]])
+                b["name"] = new_nm
+                if isinstance(b.get("tags"), dict) and "name" in b["tags"]:
+                    b["tags"]["name"] = new_nm
+
+    # Add configured POI landmarks (e.g. nearby metro stations), linking to existing OSM building if present
+    for poi in cfg.get("poi_landmarks") or []:
+        plon, plat = float(poi["lon"]), float(poi["lat"])
+        px, py = transformer.transform(plon, plat)
+        px, py = round(float(px), 2), round(float(py), 2)
+        pname = str(poi["name"])
+        pid = str(poi.get("id") or f"poi:{lm_idx}")
+        pt = Point(px, py)
+        b_id = None
+        z_top = 8.0
+        matched_b = None
+        for b in buildings:
+            bp = Polygon(b["polygon"])
+            if bp.contains(pt) or bp.distance(pt) <= 15.0:
+                matched_b = b
+                break
+        if matched_b is not None:
+            b_id = matched_b["id"]
+            if not matched_b.get("name"):
+                matched_b["name"] = pname
+            z_top = float(matched_b.get("height") or 8.0)
+        else:
+            pav = poi.get("pavilion")
+            if pav and len(pav) == 3:
+                pw, pd, ph = float(pav[0]), float(pav[1]), float(pav[2])
+                hx, hy = pw / 2.0, pd / 2.0
+                ring = [
+                    [round(px - hx, 3), round(py - hy, 3)],
+                    [round(px + hx, 3), round(py - hy, 3)],
+                    [round(px + hx, 3), round(py + hy, 3)],
+                    [round(px - hx, 3), round(py + hy, 3)],
+                    [round(px - hx, 3), round(py - hy, 3)],
+                ]
+                pav_poly = Polygon(ring)
+                if not any(pav_poly.intersects(Polygon(b["polygon"])) for b in buildings):
+                    b_id = pid
+                    buildings.append(
+                        {
+                            "id": b_id,
+                            "name": pname,
+                            "polygon": ring,
+                            "holes": [],
+                            "height": ph,
+                            "levels": None,
+                            "min_height": 0.0,
+                            "roof": defaults["roof"],
+                            "tags": {"railway": "station", "station": "subway", "source": "osm_node"},
+                        }
+                    )
+                    record_bounds(ring)
+                    z_top = ph
+        record_bounds([[px, py]])
+        lm_entry: dict[str, Any] = {
+            "id": f"lm:{lm_idx}",
+            "name": pname,
+            "category": str(poi.get("category", "transit")),
+            "priority": int(poi.get("priority", 1)),
+            "position": [px, py, round(z_top, 2)],
+            "building_id": b_id,
+            "description": poi.get("description"),
+        }
+        if poi.get("meta"):
+            lm_entry["meta"] = dict(poi["meta"])
+        landmarks.append(lm_entry)
+        lm_idx += 1
+
     # Build campus_boundary + gates (v0.2)
     campus_boundary: dict[str, Any] | None = None
     if boundary_poly is not None:
@@ -701,8 +777,9 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         "sources": [source_info],
     }
 
-    from .nav_graph import build_routing_graph
-    scene["routing_graph"] = build_routing_graph(scene, snap_tol_m=1.0)
+    from .nav_graph import build_routing_graph, to_road_graph_json
+    routing_graph = build_routing_graph(scene, snap_tol_m=1.0)
+    scene["routing_graph"] = routing_graph
 
     errs = validate_scene(scene)
     if errs:
@@ -714,6 +791,10 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         json.dump(scene, f, ensure_ascii=False, indent=2)
     _write_debug_geojson(scene, out_path_dir / "features.geojson")
 
+    road_graph = to_road_graph_json(scene, routing_graph)
+    with open(out_path_dir / "road_graph.json", "w", encoding="utf-8") as f:
+        json.dump(road_graph, f, ensure_ascii=False, separators=(",", ":"))
+
     stem = cfg.get("output_stem") or scene_name
     with open(out_path_dir / "active_scene.json", "w", encoding="utf-8") as f:
         json.dump(
@@ -721,6 +802,7 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 "scene_id": scene_name,
                 "scene_json": "campus_scene.json",
                 "glb": f"{stem}.glb",
+                "road_graph": "road_graph.json",
             },
             f,
             ensure_ascii=False,

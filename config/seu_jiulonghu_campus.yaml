@@ -3,7 +3,7 @@ output_stem: campus_scene
 area:
   # 东南大学九龙湖校区整体外围框架（含校园边界、南/北/东/西门、九龙湖、教学区、梅/桃/橘园）
   center: [118.8156, 31.8891]
-  bbox: [118.8048, 31.8810, 118.8266, 31.8975]
+  bbox: [118.8040, 31.8810, 118.8268, 31.8986]
   campus_boundary_way: "171389014"
 inputs:
   osm: ../data/raw/seu_jiulonghu_full.osm
@@ -120,3 +120,32 @@ landmarks:
     exact: true
     category: "lake"
     priority: 2
+# 周边关键交通站点（来自 seu_jiulonghu_full.osm 真实站位坐标）
+poi_landmarks:
+  - id: "metro:line3-seu-jiulonghu"
+    name: "地铁3号线·东大九龙湖校区站"
+    lon: 118.8252234
+    lat: 31.8979717
+    category: "transit"
+    priority: 1
+    description: "南京地铁3号线站点（校区东北角，近2/3号口，OSM node/9164898223）"
+    meta:
+      line: "3号线"
+      color: "#009A44"
+    pavilion: [18.0, 10.0, 6.5]
+  - id: "metro:line5-jiulonghunan"
+    name: "地铁5号线·九龙湖南站"
+    lon: 118.8047872
+    lat: 31.8950406
+    category: "transit"
+    priority: 1
+    description: "南京地铁5号线站点（校区西北角，OSM node/11774761615）"
+    meta:
+      line: "5号线"
+      color: "#E6B422"
+    pavilion: [18.0, 10.0, 6.5]
+
+# OSM 建筑名称勘误（例如梅园宿舍5C/5D位置互换）
+building_name_overrides:
+  "osm:way/630141902": "梅园5D"
+  "osm:way/630141903": "梅园5C"

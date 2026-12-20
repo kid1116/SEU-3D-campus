@@ -1,0 +1,25 @@
+{
+  "metric_schema_version": "0.1",
+  "dataset_id": "seu-jiulonghu-full",
+  "label": "full-v0.3-transit",
+  "repeats": 3,
+  "timestamp_utc": "2026-12-20T06:32:39.474905+00:00",
+  "metrics": {
+    "scene_json_bytes": 1099162,
+    "scene_load_ms": 185.5406,
+    "glb_bytes": 2032720,
+    "glb_validate_ms": 855.0647,
+    "obj_bytes": null,
+    "obj_validate_ms": null,
+    "peak_tracemalloc_mb": 7.2419,
+    "process_max_rss_mb": 51.82,
+    "vertex_count": 52758,
+    "triangle_count": 17586,
+    "node_count": 821
+  },
+  "validation": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": null
+  }
+}

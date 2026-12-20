@@ -170,11 +170,12 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 |---|---|---|---|
 | `id` | string | 是 | 唯一标识，如 `lm-library` |
 | `name` | string | 是 | 地标中文名称，如 `李文正图书馆` |
-| `category` | string | 是 | 类别：`library` / `teaching` / `landmark` / `canteen` / `dorm` / `gym` / `gate` / `lake` / `other` |
+| `category` | string | 是 | 类别：`library` / `teaching` / `landmark` / `canteen` / `dorm` / `gym` / `gate` / `lake` / `transit` / `other`（`transit` 用于地铁站等校外接驳点，允许位于 `campus_boundary` 外侧且 `building_id: null`） |
 | `position` | array | 是 | 标注锚点 `[x, y, z]`（ENU Z-up 米制；`z` 建议为建筑顶面高度或 `0`） |
 | `building_id` | string \| null | 否 | 关联的 `buildings[].id`，用于点击标注时同步高亮对应建筑 |
 | `priority` | integer | 否 | 显示优先级：`1` 核心地标（默认常显），`2` 次级地标（按需/缩放显示），默认 `1` |
 | `description` | string \| null | 否 | 简短中文说明 |
+| `meta` | object \| null | 否 | 扩展元信息（如地铁站 `{ "line": "3号线", "color": "#009A44" }`） |
 
 **road_graph.json（v0.3 新增，独立导航路网文件，由 `active_scene.json` 的 `road_graph` 字段指向）**
 
@@ -305,3 +306,4 @@ def validate_scene(scene: dict) -> list[str]:
 | 初版 | 创建文档 | 定义 schema_version 0.1 |
 | 2026-12-19 | 升级至 schema_version 0.2 | 新增 `campus_boundary`、`landmarks` 地标标注字段，统一 `data/processed/<scene_id>/` 与 `active_scene.json` 路径约定 |
 | 2026-12-19 | 升级至 schema_version 0.3 | 新增 `routing_graph` 路网拓扑契约，约定地图式平移/Ctrl+旋转交互与前端导航规范 |
+| 2026-12-19 | 补充交通接驳地标约定 | `landmarks.category` 新增 `transit` 及可选 `meta`（线路/色标），支持校外地铁站接入导航路网 |

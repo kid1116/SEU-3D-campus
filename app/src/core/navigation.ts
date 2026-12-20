@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import type { CampusSceneData, Point2D } from '../types/scene';
+import type { CampusSceneData, Point2D, RoutingGraph } from '../types/scene';
 
 export interface NavPlaceOption {
   id: string;
@@ -19,11 +19,18 @@ export interface RouteResult {
   pointsYUp: THREE.Vector3[];
 }
 
+interface GraphEdge {
+  to: string;
+  dist: number;
+  roadName: string;
+  coords: Point2D[]; // 从当前节点到 to 的有序 ENU 折线
+}
+
 interface GraphNode {
   key: string;
   x: number;
   y: number;
-  edges: Array<{ to: string; dist: number; roadName: string }>;
+  edges: GraphEdge[];
 }
 
 function snapKey(x: number, y: number, grid = 1.0): string {
@@ -61,31 +68,14 @@ export class CampusNavigationManager {
 
     if (!data) return [];
 
-    // 1. 构建校园路网无向加权图（ENU 平面，1m 端点吸附）
-    for (const road of data.roads ?? []) {
-      const line = road.line;
-      if (!line || line.length < 2) continue;
-      const roadName = (road.name || '').trim();
-
-      for (let i = 0; i < line.length; i += 1) {
-        const [x, y] = line[i];
-        const key = snapKey(x, y, 1.0);
-        if (!this.nodes.has(key)) {
-          this.nodes.set(key, { key, x, y, edges: [] });
-        }
-        if (i > 0) {
-          const [px, py] = line[i - 1];
-          const prevKey = snapKey(px, py, 1.0);
-          if (prevKey !== key) {
-            const dist = Math.hypot(x - px, y - py);
-            this.nodes.get(prevKey)!.edges.push({ to: key, dist, roadName });
-            this.nodes.get(key)!.edges.push({ to: prevKey, dist, roadName });
-          }
-        }
-      }
+    // 1. 优先使用 v0.3 预构建拓扑路网 routing_graph（已含 shapely 路口打断与全连通保障），否则回退到 raw roads
+    if (data.routing_graph && data.routing_graph.nodes?.length && data.routing_graph.edges?.length) {
+      this.loadFromRoutingGraph(data.routing_graph);
+    } else {
+      this.buildFromRawRoads(data);
     }
 
-    // 2. 提取最大连通分量，确保校园内任意起终点均可找到连通道路路径
+    // 2. 提取最大连通分量
     const visited = new Set<string>();
     let bestComp: string[] = [];
     for (const key of this.nodes.keys()) {
@@ -120,7 +110,7 @@ export class CampusNavigationManager {
       byName.set(name, {
         id: lm.id,
         name,
-        category: '地标',
+        category: (lm.category === 'metro' || lm.category === 'subway' || lm.category === 'transit' || name.includes('地铁') || name.includes('号线')) ? '地铁' : '地标',
         enu: [lm.position[0], lm.position[1], lm.position[2] ?? 0],
       });
     }
@@ -140,7 +130,9 @@ export class CampusNavigationManager {
       const name = (b.name || '').trim();
       if (!name || byName.has(name) || !b.polygon?.length) continue;
       const [cx, cy] = polygonCenter(b.polygon);
-      const h = b.height ?? (b.levels ? b.levels * (data.defaults?.level_height ?? 3.2) : data.defaults?.building_height ?? 12);
+      const h =
+        b.height ??
+        (b.levels ? b.levels * (data.defaults?.level_height ?? 3.2) : data.defaults?.building_height ?? 12);
       byName.set(name, {
         id: b.id,
         name,
@@ -151,6 +143,56 @@ export class CampusNavigationManager {
 
     this.places = Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
     return this.places;
+  }
+
+  private loadFromRoutingGraph(rg: RoutingGraph): void {
+    for (const n of rg.nodes) {
+      this.nodes.set(n.id, { key: n.id, x: n.pos[0], y: n.pos[1], edges: [] });
+    }
+    for (const e of rg.edges) {
+      const u = this.nodes.get(e.from);
+      const v = this.nodes.get(e.to);
+      if (!u || !v) continue;
+      const roadName = (e.name || '').trim();
+      const forwardCoords: Point2D[] =
+        e.coords && e.coords.length >= 2 ? e.coords : [[u.x, u.y], [v.x, v.y]];
+      const dist = typeof e.length === 'number' && e.length > 0 ? e.length : Math.hypot(v.x - u.x, v.y - u.y);
+
+      u.edges.push({ to: v.key, dist, roadName, coords: forwardCoords });
+      if (e.bidirectional !== false) {
+        v.edges.push({
+          to: u.key,
+          dist,
+          roadName,
+          coords: [...forwardCoords].reverse(),
+        });
+      }
+    }
+  }
+
+  private buildFromRawRoads(data: CampusSceneData): void {
+    for (const road of data.roads ?? []) {
+      const line = road.line;
+      if (!line || line.length < 2) continue;
+      const roadName = (road.name || '').trim();
+
+      for (let i = 0; i < line.length; i += 1) {
+        const [x, y] = line[i];
+        const key = snapKey(x, y, 1.0);
+        if (!this.nodes.has(key)) {
+          this.nodes.set(key, { key, x, y, edges: [] });
+        }
+        if (i > 0) {
+          const [px, py] = line[i - 1];
+          const prevKey = snapKey(px, py, 1.0);
+          if (prevKey !== key) {
+            const dist = Math.hypot(x - px, y - py);
+            this.nodes.get(prevKey)!.edges.push({ to: key, dist, roadName, coords: [[px, py], [x, y]] });
+            this.nodes.get(key)!.edges.push({ to: prevKey, dist, roadName, coords: [[x, y], [px, py]] });
+          }
+        }
+      }
+    }
   }
 
   public getPlaces(): NavPlaceOption[] {
@@ -168,7 +210,7 @@ export class CampusNavigationManager {
 
   public planRoute(startQuery: string, endQuery: string): RouteResult {
     if (this.mainComponentKeys.length === 0) {
-      throw new Error('当前场景缺少路网数据（campus_scene.json 的 roads 字段），暂无法规划路径。');
+      throw new Error('当前场景缺少路网数据（routing_graph / roads），暂无法规划路径。');
     }
 
     const start = this.findPlace(startQuery);
@@ -186,22 +228,29 @@ export class CampusNavigationManager {
     const startNode = this.findNearestMainNode(start.enu[0], start.enu[1]);
     const endNode = this.findNearestMainNode(end.enu[0], end.enu[1]);
 
-    const pathKeys = this.runAStar(startNode.key, endNode.key);
-    if (!pathKeys || pathKeys.length === 0) {
+    const edgePath = this.runAStar(startNode.key, endNode.key);
+    if (!edgePath) {
       throw new Error('未能在校园路网中找到连通路径。');
     }
 
-    // 汇总路径距离与途经道路名
     let roadDist = 0;
     const roadNames: string[] = [];
-    for (let i = 0; i < pathKeys.length - 1; i += 1) {
-      const u = this.nodes.get(pathKeys[i])!;
-      const vKey = pathKeys[i + 1];
-      const edge = u.edges.find((e) => e.to === vKey);
-      if (edge) {
+    const routeY = 1.8;
+    const roadPointsYUp: THREE.Vector3[] = [];
+
+    if (edgePath.length === 0) {
+      roadPointsYUp.push(new THREE.Vector3(startNode.x, routeY, -startNode.y));
+    } else {
+      for (const edge of edgePath) {
         roadDist += edge.dist;
         if (edge.roadName && roadNames[roadNames.length - 1] !== edge.roadName) {
           roadNames.push(edge.roadName);
+        }
+        for (const [cx, cy] of edge.coords) {
+          const pt = new THREE.Vector3(cx, routeY, -cy);
+          if (roadPointsYUp.length === 0 || roadPointsYUp[roadPointsYUp.length - 1].distanceTo(pt) > 0.2) {
+            roadPointsYUp.push(pt);
+          }
         }
       }
     }
@@ -212,12 +261,6 @@ export class CampusNavigationManager {
     const walkMinutes = Math.max(1, Math.round(totalDistanceM / 80));
     const bikeMinutes = Math.max(1, Math.round(totalDistanceM / 250));
 
-    // ENU (x, y) -> Three.js Y-up (x, 1.8, -y)
-    const routeY = 1.8;
-    const roadPointsYUp = pathKeys.map((k) => {
-      const n = this.nodes.get(k)!;
-      return new THREE.Vector3(n.x, routeY, -n.y);
-    });
     const startPointYUp = new THREE.Vector3(start.enu[0], routeY, -start.enu[1]);
     const endPointYUp = new THREE.Vector3(end.enu[0], routeY, -end.enu[1]);
 
@@ -266,12 +309,12 @@ export class CampusNavigationManager {
     return best;
   }
 
-  private runAStar(startKey: string, goalKey: string): string[] | null {
-    if (startKey === goalKey) return [startKey];
+  private runAStar(startKey: string, goalKey: string): GraphEdge[] | null {
+    if (startKey === goalKey) return [];
 
     const goal = this.nodes.get(goalKey)!;
     const open = new Set<string>([startKey]);
-    const cameFrom = new Map<string, string>();
+    const cameFrom = new Map<string, { prev: string; edge: GraphEdge }>();
     const gScore = new Map<string, number>([[startKey, 0]]);
     const fScore = new Map<string, number>([
       [startKey, Math.hypot(this.nodes.get(startKey)!.x - goal.x, this.nodes.get(startKey)!.y - goal.y)],
@@ -289,13 +332,15 @@ export class CampusNavigationManager {
       }
 
       if (current === goalKey) {
-        const path: string[] = [current];
-        while (cameFrom.has(current)) {
-          current = cameFrom.get(current)!;
-          path.push(current);
+        const edges: GraphEdge[] = [];
+        let cur = current;
+        while (cameFrom.has(cur)) {
+          const step = cameFrom.get(cur)!;
+          edges.push(step.edge);
+          cur = step.prev;
         }
-        path.reverse();
-        return path;
+        edges.reverse();
+        return edges;
       }
 
       open.delete(current);
@@ -306,7 +351,7 @@ export class CampusNavigationManager {
       for (const edge of curNode.edges) {
         const tentativeG = curG + edge.dist;
         if (tentativeG < (gScore.get(edge.to) ?? Infinity)) {
-          cameFrom.set(edge.to, current);
+          cameFrom.set(edge.to, { prev: current, edge });
           gScore.set(edge.to, tentativeG);
           const nextNode = this.nodes.get(edge.to)!;
           const h = Math.hypot(nextNode.x - goal.x, nextNode.y - goal.y);
@@ -328,17 +373,9 @@ export class CampusNavigationManager {
   ): void {
     this.clearRoute();
 
-    // 1. 道路主路径（亮青绿色 3D 管道）
-    const dedupPts: THREE.Vector3[] = [];
-    for (const p of roadPts) {
-      if (dedupPts.length === 0 || dedupPts[dedupPts.length - 1].distanceTo(p) > 0.2) {
-        dedupPts.push(p);
-      }
-    }
-
-    if (dedupPts.length >= 2) {
-      const curve = new THREE.CatmullRomCurve3(dedupPts, false, 'centripetal', 0.15);
-      const tubularSegments = Math.min(Math.max(dedupPts.length * 4, 32), 600);
+    if (roadPts.length >= 2) {
+      const curve = new THREE.CatmullRomCurve3(roadPts, false, 'centripetal', 0.15);
+      const tubularSegments = Math.min(Math.max(roadPts.length * 3, 32), 800);
       const tubeGeo = new THREE.TubeGeometry(curve, tubularSegments, 1.8, 8, false);
       const tubeMat = new THREE.MeshStandardMaterial({
         color: 0x10b981,
@@ -352,7 +389,6 @@ export class CampusNavigationManager {
       this.routeGroup.add(tubeMesh);
     }
 
-    // 2. 起终点到最近道路节点的引导虚线
     const drawConnector = (from: THREE.Vector3, to: THREE.Vector3, color: number): void => {
       if (from.distanceTo(to) < 1) return;
       const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
@@ -361,12 +397,11 @@ export class CampusNavigationManager {
       line.computeLineDistances();
       this.routeGroup.add(line);
     };
-    if (dedupPts.length > 0) {
-      drawConnector(startPt, dedupPts[0], 0x22c55e);
-      drawConnector(endPt, dedupPts[dedupPts.length - 1], 0xef4444);
+    if (roadPts.length > 0) {
+      drawConnector(startPt, roadPts[0], 0x22c55e);
+      drawConnector(endPt, roadPts[roadPts.length - 1], 0xef4444);
     }
 
-    // 3. 起终点立柱 + 浮动中文标牌
     const addEndpointMarker = (pt: THREE.Vector3, labelText: string, colorHex: number, cssClass: string): void => {
       const sphere = new THREE.Mesh(
         new THREE.SphereGeometry(4.2, 16, 16),

@@ -547,3 +547,23 @@ body {
   gap: 6px;
   margin-top: 8px;
 }
+
+/* 地铁站专属 3D 浮动标注（南京地铁 3 号线翡翠绿 / 5 号线浅金色） */
+.landmark-metro {
+  font-weight: 700;
+  border-width: 1.5px;
+  padding: 3px 9px;
+  border-color: #2dd4bf;
+  background: rgba(13, 148, 136, 0.92);
+  color: #ffffff;
+}
+
+.landmark-metro-line3 {
+  border-color: #86efac;
+  background: rgba(0, 154, 68, 0.94);
+}
+
+.landmark-metro-line5 {
+  border-color: #fef08a;
+  background: rgba(180, 130, 10, 0.94);
+}

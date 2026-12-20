@@ -34,6 +34,7 @@ VALID_LANDMARK_CATEGORIES = {
     "gym",
     "gate",
     "lake",
+    "transit",
     "other",
 }
 
@@ -383,6 +384,7 @@ def validate_scene_dict(
     landmarks = scene.get("landmarks")
     landmark_count = 0
     linked_landmarks = 0
+    transit_landmarks = 0
     if landmarks is not None:
         if not isinstance(landmarks, list):
             report.add_error("landmarks must be an array.")
@@ -402,6 +404,17 @@ def validate_scene_dict(
                 cat = lm.get("category")
                 if cat not in VALID_LANDMARK_CATEGORIES:
                     report.add_error(f"Landmark '{lid}' invalid category: {cat!r}.")
+                elif cat == "transit":
+                    transit_landmarks += 1
+
+                meta = lm.get("meta")
+                if meta is not None:
+                    if not isinstance(meta, dict):
+                        report.add_error(f"Landmark '{lid}' meta must be an object or null.")
+                    else:
+                        for mk in ("line", "color"):
+                            if mk in meta and meta[mk] is not None and (not isinstance(meta[mk], str) or not meta[mk].strip()):
+                                report.add_error(f"Landmark '{lid}' meta.{mk} must be a non-empty string.")
 
                 prio = lm.get("priority", 1)
                 if prio not in (1, 2):
@@ -442,6 +455,7 @@ def validate_scene_dict(
         "gate_count": gate_count,
         "landmark_count": landmark_count,
         "linked_landmark_count": linked_landmarks,
+        "transit_landmark_count": transit_landmarks,
     }
     return report
 
