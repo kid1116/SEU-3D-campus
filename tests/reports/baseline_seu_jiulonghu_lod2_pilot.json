@@ -1,0 +1,25 @@
+{
+  "metric_schema_version": "0.1",
+  "dataset_id": "seu-jiulonghu-full",
+  "label": "lod2-library-gym-pilot",
+  "repeats": 3,
+  "timestamp_utc": "2026-12-20T13:30:59.550829+00:00",
+  "metrics": {
+    "scene_json_bytes": 1100861,
+    "scene_load_ms": 187.9275,
+    "glb_bytes": 2254552,
+    "glb_validate_ms": 993.7344,
+    "obj_bytes": null,
+    "obj_validate_ms": null,
+    "peak_tracemalloc_mb": 7.3043,
+    "process_max_rss_mb": 54.48,
+    "vertex_count": 60810,
+    "triangle_count": 20270,
+    "node_count": 832
+  },
+  "validation": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": null
+  }
+}

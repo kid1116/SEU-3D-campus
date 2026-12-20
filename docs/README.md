@@ -23,6 +23,9 @@ campus-3d/
 ├── config/               # 配置：区域（bbox / 中心点）、默认参数、样式，不硬编码特定学校
 ├── data/
 │   ├── raw/              # 原始输入：OSM / GeoJSON / 可选 DEM
+│   ├── references/       # 实拍参考图与公开建筑参数（landmarks.json）
+│   ├── textures/         # CC0 建筑 PBR 贴图与晴天 HDRI
+│   ├── custom_models/    # 预留外部单体精模 .glb（按 building_id 替换）
 │   ├── processed/        # 标准化中间场景 campus_scene.json
 │   └── export/           # 导出结果：.glb / .gltf / .obj
 ├── pipeline/             # Python 数据清洗与程序化建模管线（ingest / build / export / cli）

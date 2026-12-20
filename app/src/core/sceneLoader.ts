@@ -13,6 +13,7 @@ import {
   type RoadFeature,
 } from '../types/scene';
 import { createMaterialFromPreset, DEFAULT_CATEGORY_PRESET } from './materials';
+import { applyPbrSetToMaterial, ensureMetricUVs } from './textures';
 
 export interface LoadedSceneSummary {
   sceneName: string;
@@ -302,6 +303,8 @@ export class CampusSceneManager {
       if (!mesh.geometry.attributes.normal) {
         mesh.geometry.computeVertexNormals();
       }
+      // 兼容尚未导出 TEXCOORD_0 的 GLB：缺失 UV 时按世界米制自动生成盒式 UV；已有原生 UV 则直接保留
+      ensureMetricUVs(mesh.geometry);
 
       if (category === 'buildings') {
         mesh.castShadow = true;
@@ -310,11 +313,11 @@ export class CampusSceneManager {
         mesh.receiveShadow = true;
       }
 
-      // 克隆独立材质并针对 LOD2 玻璃幕墙/金属屋面做 PBR 环境反射微调
+      // 克隆独立材质并绑定 CC0 PBR 贴图与 HDRI 环境反射（已有内置贴图的外部精模直接保留原贴图）
       if (mesh.material instanceof THREE.Material) {
-        mesh.material = this.enhancePbrMaterial(mesh.material.clone(), mesh.name);
+        mesh.material = this.enhancePbrMaterial(mesh.material.clone(), mesh.name, category);
       } else if (Array.isArray(mesh.material)) {
-        mesh.material = mesh.material.map((m) => this.enhancePbrMaterial(m.clone(), mesh.name));
+        mesh.material = mesh.material.map((m) => this.enhancePbrMaterial(m.clone(), mesh.name, category));
       } else {
         mesh.material = createMaterialFromPreset(DEFAULT_CATEGORY_PRESET[category]);
       }
@@ -370,24 +373,110 @@ export class CampusSceneManager {
     return null;
   }
 
-  private enhancePbrMaterial(mat: THREE.Material, meshName: string): THREE.Material {
-    if (mat instanceof THREE.MeshStandardMaterial) {
-      const hint = `${mat.name || ''} ${meshName || ''}`.toLowerCase();
-      if (hint.includes('glass') || hint.includes('curtain') || hint.includes('window') || hint.includes('玻璃')) {
-        mat.roughness = Math.min(mat.roughness, 0.16);
-        mat.metalness = Math.max(mat.metalness, 0.28);
-        mat.envMapIntensity = 1.45;
-      } else if (hint.includes('silver') || hint.includes('steel') || hint.includes('rib') || hint.includes('metal') || hint.includes('dome')) {
-        mat.roughness = Math.min(mat.roughness, 0.28);
-        mat.metalness = Math.max(mat.metalness, 0.55);
-        mat.envMapIntensity = 1.35;
-      } else if (hint.includes('roof') || hint.includes('slate') || hint.includes('arch') || hint.includes('屋顶')) {
-        mat.envMapIntensity = 1.0;
-      } else {
-        mat.envMapIntensity = 0.72;
-      }
+  private enhancePbrMaterial(
+    mat: THREE.Material,
+    meshName: string,
+    category: LayerCategory
+  ): THREE.Material {
+    if (!(mat instanceof THREE.MeshStandardMaterial)) {
+      return mat;
     }
-    return mat;
+
+    // 外部精模若自带贴图（如 data/custom_models/），保留其原生贴图与色彩，仅确保单套 UV 时 aoMap 通道正确
+    if (mat.map) {
+      if (mat.aoMap) {
+        mat.aoMap.channel = 0;
+      }
+      mat.envMapIntensity = Math.max(mat.envMapIntensity || 0.8, 0.85);
+      return mat;
+    }
+
+    const hint = `${mat.name || ''} ${meshName || ''}`.toLowerCase();
+
+    if (hint.includes('glass') || hint.includes('curtain') || hint.includes('window') || hint.includes('玻璃')) {
+      return applyPbrSetToMaterial(mat, 'glass_curtain_procedural', {
+        preserveTint: true,
+        tintStrength: 0.22,
+        roughness: 0.95,
+        metalness: 0.38,
+        envMapIntensity: 1.65,
+      });
+    }
+
+    if (hint.includes('silver') || hint.includes('steel') || hint.includes('rib') || hint.includes('metal') || hint.includes('dome')) {
+      return applyPbrSetToMaterial(mat, 'dark_metal_aluminum', {
+        preserveTint: true,
+        tintStrength: 0.58,
+        roughness: 0.36,
+        metalness: 0.65,
+        envMapIntensity: 1.45,
+      });
+    }
+
+    if (hint.includes('slate') || hint.includes('roof') || hint.includes('屋顶')) {
+      return applyPbrSetToMaterial(mat, 'dark_metal_aluminum', {
+        preserveTint: true,
+        tintStrength: 0.55,
+        roughness: 0.52,
+        metalness: 0.45,
+        envMapIntensity: 1.15,
+      });
+    }
+
+    if (hint.includes('brick') || hint.includes('红砖')) {
+      return applyPbrSetToMaterial(mat, 'red_brick_facade', {
+        preserveTint: true,
+        tintStrength: 0.25,
+      });
+    }
+
+    if (
+      hint.includes('stone') ||
+      hint.includes('plinth') ||
+      hint.includes('granite') ||
+      hint.includes('colonnade') ||
+      hint.includes('step') ||
+      hint.includes('podium') ||
+      hint.includes('arch')
+    ) {
+      return applyPbrSetToMaterial(mat, 'light_stone_facade', {
+        preserveTint: true,
+        tintStrength: 0.45,
+      });
+    }
+
+    if (hint.includes('plaza') || hint.includes('paving') || hint.includes('footway') || hint.includes('square')) {
+      return applyPbrSetToMaterial(mat, 'plaza_stone_paving', {
+        preserveTint: true,
+        tintStrength: 0.35,
+      });
+    }
+
+    if (hint.includes('asphalt') || category === 'roads') {
+      return applyPbrSetToMaterial(mat, 'asphalt_road', {
+        preserveTint: true,
+        tintStrength: 0.3,
+      });
+    }
+
+    if (hint.includes('grass') || hint.includes('lawn') || category === 'green') {
+      return applyPbrSetToMaterial(mat, 'campus_lawn_grass', {
+        preserveTint: true,
+        tintStrength: 0.32,
+      });
+    }
+
+    if (category === 'water') {
+      mat.roughness = 0.12;
+      mat.metalness = 0.18;
+      mat.envMapIntensity = 1.55;
+      return mat;
+    }
+
+    return applyPbrSetToMaterial(mat, 'fair_faced_concrete_wall', {
+      preserveTint: true,
+      tintStrength: 0.42,
+    });
   }
 
   private resolveCategoryFromObject(obj: THREE.Object3D): LayerCategory {

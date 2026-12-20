@@ -57,7 +57,7 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
     "stone_wall": {
         "name": "mat_stone_wall",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.84, 0.78, 0.68, 1.0],
+            "baseColorFactor": [0.82, 0.81, 0.79, 1.0],
             "metallicFactor": 0.0,
             "roughnessFactor": 0.78,
         },
@@ -75,7 +75,7 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
     "glass_curtain": {
         "name": "mat_glass_curtain",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.16, 0.34, 0.50, 1.0],
+            "baseColorFactor": [0.13, 0.22, 0.30, 1.0],
             "metallicFactor": 0.35,
             "roughnessFactor": 0.14,
         },
@@ -111,7 +111,7 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
     "colonnade_cream": {
         "name": "mat_colonnade_cream",
         "pbrMetallicRoughness": {
-            "baseColorFactor": [0.91, 0.87, 0.79, 1.0],
+            "baseColorFactor": [0.88, 0.87, 0.85, 1.0],
             "metallicFactor": 0.0,
             "roughnessFactor": 0.68,
         },
@@ -137,8 +137,12 @@ def _prepare_flat_shaded(
     vertices: np.ndarray,
     faces: np.ndarray,
     up_axis: str,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Transform coordinates if needed and expand triangles for crisp per-face normals."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Transform coordinates, expand triangles for crisp per-face normals, and generate 1:1 metric UVs.
+
+    TEXCOORD_0 uses box/triplanar projection in world meters (1.0 UV unit = 1.0 m) so PBR
+    textures from data/textures/ tile cleanly without stretching when repeat = 1 / tile_meters.
+    """
     v = enu_to_yup(vertices) if up_axis == "y" else np.asarray(vertices, dtype=np.float32)
     f = np.asarray(faces, dtype=np.uint32)
 
@@ -154,8 +158,33 @@ def _prepare_flat_shaded(
     num_tris = len(tri_v)
     positions = tri_v.reshape(-1, 3).astype(np.float32)
     normals = np.repeat(fn, 3, axis=0).astype(np.float32)
+
+    # Box-projected 1:1 metric UVs (in Y-up: x=East, y=Up, z=South; in Z-up: x=East, y=North, z=Up)
+    uvs = np.empty((num_tris * 3, 2), dtype=np.float32)
+    an = np.abs(normals)
+    if up_axis == "y":
+        horiz = an[:, 1] >= 0.707
+        ew_wall = (~horiz) & (an[:, 0] >= an[:, 2])
+        ns_wall = (~horiz) & (~ew_wall)
+        uvs[horiz, 0] = positions[horiz, 0]
+        uvs[horiz, 1] = positions[horiz, 2]
+        uvs[ew_wall, 0] = positions[ew_wall, 2]
+        uvs[ew_wall, 1] = positions[ew_wall, 1]
+        uvs[ns_wall, 0] = positions[ns_wall, 0]
+        uvs[ns_wall, 1] = positions[ns_wall, 1]
+    else:
+        horiz = an[:, 2] >= 0.707
+        ew_wall = (~horiz) & (an[:, 0] >= an[:, 1])
+        ns_wall = (~horiz) & (~ew_wall)
+        uvs[horiz, 0] = positions[horiz, 0]
+        uvs[horiz, 1] = positions[horiz, 1]
+        uvs[ew_wall, 0] = positions[ew_wall, 1]
+        uvs[ew_wall, 1] = positions[ew_wall, 2]
+        uvs[ns_wall, 0] = positions[ns_wall, 0]
+        uvs[ns_wall, 1] = positions[ns_wall, 2]
+
     indices = np.arange(num_tris * 3, dtype=np.uint32)
-    return positions, normals, indices
+    return positions, normals, uvs, indices
 
 
 def _build_gltf_payload(
@@ -199,7 +228,7 @@ def _build_gltf_payload(
         faces: np.ndarray,
         material_idx: int,
     ) -> int | None:
-        positions, normals, indices = _prepare_flat_shaded(vertices, faces, up_axis)
+        positions, normals, uvs, indices = _prepare_flat_shaded(vertices, faces, up_axis)
         if len(positions) == 0 or len(indices) == 0:
             return None
 
@@ -252,13 +281,32 @@ def _build_gltf_payload(
             }
         )
 
+        uv_off, uv_len = append_bytes(uvs.tobytes())
+        uv_bv = len(buffer_views)
+        buffer_views.append(
+            {"buffer": 0, "byteOffset": uv_off, "byteLength": uv_len, "target": 34962}
+        )
+        uv_acc = len(accessors)
+        accessors.append(
+            {
+                "bufferView": uv_bv,
+                "componentType": 5126,
+                "count": int(len(uvs)),
+                "type": "VEC2",
+            }
+        )
+
         mesh_idx = len(gltf_meshes)
         gltf_meshes.append(
             {
                 "name": mesh_name,
                 "primitives": [
                     {
-                        "attributes": {"POSITION": pos_acc, "NORMAL": nrm_acc},
+                        "attributes": {
+                            "POSITION": pos_acc,
+                            "NORMAL": nrm_acc,
+                            "TEXCOORD_0": uv_acc,
+                        },
                         "indices": idx_acc,
                         "material": material_idx,
                         "mode": 4,
@@ -408,7 +456,7 @@ def _write_obj(meshes: SceneMeshes, out_dir: Path, up_axis: str = "z", stem: str
         for item in by_cat[cat]:
             sub_items = item.parts if item.parts else [(cat, item.vertices, item.faces)]
             for mat_key, pv, pf in sub_items:
-                positions, normals, indices = _prepare_flat_shaded(pv, pf, up_axis)
+                positions, normals, _uvs, indices = _prepare_flat_shaded(pv, pf, up_axis)
                 if len(positions) == 0:
                     continue
                 obj_lines.append(f"o {cat}/{item.id}__{mat_key}\n" if item.parts else f"o {cat}/{item.id}\n")

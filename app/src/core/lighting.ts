@@ -12,6 +12,7 @@ export interface LightingPreset {
   hemiSky: string;
   hemiGround: string;
   hemiIntensity: number;
+  envIntensity: number;
   elevationDeg: number;
   azimuthDeg: number;
 }
@@ -20,14 +21,15 @@ export const LIGHTING_PRESETS: LightingPreset[] = [
   {
     id: 'day',
     label: '晴朗白天',
-    background: '#dce8f5',
-    fogColor: '#dce8f5',
-    sunColor: '#fff9ee',
-    sunIntensity: 1.85,
+    background: '#cde0f5',
+    fogColor: '#d7e5f4',
+    sunColor: '#fff7e8',
+    sunIntensity: 2.0,
     hemiSky: '#c7e0ff',
     hemiGround: '#59636e',
-    hemiIntensity: 0.75,
-    elevationDeg: 52,
+    hemiIntensity: 0.65,
+    envIntensity: 0.72,
+    elevationDeg: 48,
     azimuthDeg: 145,
   },
   {
@@ -39,7 +41,8 @@ export const LIGHTING_PRESETS: LightingPreset[] = [
     sunIntensity: 1.65,
     hemiSky: '#f6d2b8',
     hemiGround: '#4a4349',
-    hemiIntensity: 0.65,
+    hemiIntensity: 0.58,
+    envIntensity: 0.42,
     elevationDeg: 18,
     azimuthDeg: 245,
   },
@@ -52,7 +55,8 @@ export const LIGHTING_PRESETS: LightingPreset[] = [
     sunIntensity: 0.95,
     hemiSky: '#e4eaf0',
     hemiGround: '#69727b',
-    hemiIntensity: 1.05,
+    hemiIntensity: 0.95,
+    envIntensity: 0.55,
     elevationDeg: 65,
     azimuthDeg: 180,
   },
@@ -65,7 +69,8 @@ export const LIGHTING_PRESETS: LightingPreset[] = [
     sunIntensity: 0.55,
     hemiSky: '#2c3d59',
     hemiGround: '#11161f',
-    hemiIntensity: 0.45,
+    hemiIntensity: 0.42,
+    envIntensity: 0.16,
     elevationDeg: 40,
     azimuthDeg: 210,
   },
@@ -75,18 +80,18 @@ export class LightingManager {
   private readonly scene: THREE.Scene;
   private readonly sunLight: THREE.DirectionalLight;
   private readonly hemiLight: THREE.HemisphereLight;
-  private elevationDeg = 52;
+  private elevationDeg = 48;
   private azimuthDeg = 145;
   private currentPreset: LightingPresetId = 'day';
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
 
-    this.hemiLight = new THREE.HemisphereLight(0xc7e0ff, 0x59636e, 0.75);
+    this.hemiLight = new THREE.HemisphereLight(0xc7e0ff, 0x59636e, 0.65);
     this.hemiLight.position.set(0, 200, 0);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff9ee, 1.85);
+    this.sunLight = new THREE.DirectionalLight(0xfff7e8, 2.0);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.width = 2048;
     this.sunLight.shadow.mapSize.height = 2048;
@@ -97,7 +102,8 @@ export class LightingManager {
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0005;
+    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.normalBias = 0.04;
 
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
@@ -109,7 +115,8 @@ export class LightingManager {
     const preset = LIGHTING_PRESETS.find((p) => p.id === presetId) ?? LIGHTING_PRESETS[0];
     this.currentPreset = preset.id;
     this.scene.background = new THREE.Color(preset.background);
-    this.scene.fog = new THREE.FogExp2(preset.fogColor, 0.00045);
+    this.scene.fog = new THREE.FogExp2(preset.fogColor, 0.00038);
+    this.scene.environmentIntensity = preset.envIntensity;
 
     this.sunLight.color.set(preset.sunColor);
     this.sunLight.intensity = preset.sunIntensity;

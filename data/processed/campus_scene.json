@@ -336,7 +336,7 @@
         ]
       ],
       "holes": [],
-      "height": 26.0,
+      "height": 24.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -354,12 +354,12 @@
       "lod": "lod2",
       "style": {
         "preset": "seu_gym",
-        "roof": "dome",
-        "facade": "glass_curtain",
+        "roof": "bowl_dome",
+        "facade": "metal_shell",
         "palette": {
-          "wall": "#E8DEC9",
-          "glass": "#2E577A",
-          "roof": "#C2C9D4"
+          "wall": "#C7CCD4",
+          "glass": "#223240",
+          "roof": "#C7CCD4"
         }
       },
       "custom_asset": null
@@ -426,7 +426,7 @@
         ]
       ],
       "holes": [],
-      "height": 30.0,
+      "height": 23.8,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -443,11 +443,11 @@
       "style": {
         "preset": "seu_library",
         "roof": "stepped",
-        "facade": "glass_curtain",
+        "facade": "granite_colonnade",
         "palette": {
-          "wall": "#D6C7AD",
-          "glass": "#2E577A",
-          "roof": "#383D45"
+          "wall": "#D9D8D4",
+          "glass": "#223240",
+          "roof": "#4A4E54"
         }
       },
       "custom_asset": null
@@ -32559,7 +32559,7 @@
       "position": [
         -143.42,
         81.95,
-        28.0
+        24.0
       ],
       "building_id": "osm:way/300030310"
     },

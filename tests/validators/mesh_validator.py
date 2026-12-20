@@ -260,6 +260,9 @@ def _validate_gltf_structure(
     total_vertices = 0
     total_triangles = 0
     total_degenerate = 0
+    meshes_with_uv = 0
+    building_prim_count = 0
+    building_uv_prim_count = 0
     total_boundary_edges_buildings = 0
     flipped_buildings = 0
     flipped_ground_meshes = 0
@@ -293,6 +296,21 @@ def _validate_gltf_structure(
             if not np.all(np.isfinite(pos)):
                 report.add_error(f"Node '{node_name}' contains NaN or Inf vertex positions.")
                 continue
+
+            has_uv = "TEXCOORD_0" in attrs
+            if has_uv:
+                try:
+                    uv = _read_accessor(gltf, bin_data, attrs["TEXCOORD_0"]).astype(np.float64)
+                    if uv.ndim != 2 or uv.shape[1] != 2 or len(uv) != len(pos) or not np.all(np.isfinite(uv)):
+                        report.add_error(f"Node '{node_name}' has invalid or non-finite TEXCOORD_0 UV data.")
+                    else:
+                        meshes_with_uv += 1
+                        if is_building:
+                            building_uv_prim_count += 1
+                except Exception as exc:
+                    report.add_error(f"Node '{node_name}' failed to read TEXCOORD_0: {exc}")
+            if is_building:
+                building_prim_count += 1
 
             if "indices" in prim:
                 try:
@@ -345,7 +363,8 @@ def _validate_gltf_structure(
                     report.add_error(
                         f"Building '{node_name}' has {stats['winding_conflicts']} inconsistent edge windings."
                     )
-                building_aabbs.append((node_name, stats["bbox_min"], stats["bbox_max"]))
+                parent_key = str((node.get("extras") or {}).get("parent_id") or node_name)
+                building_aabbs.append((parent_key, stats["bbox_min"], stats["bbox_max"]))
             elif cat in ("roads", "water", "green"):
                 if stats["upward_normal_ratio"] < 0.99:
                     flipped_ground_meshes += 1
@@ -360,7 +379,7 @@ def _validate_gltf_structure(
         name_a, min_a, max_a = building_aabbs[i]
         for j in range(i + 1, len(building_aabbs)):
             name_b, min_b, max_b = building_aabbs[j]
-            if _aabb_overlap_3d(min_a, max_a, min_b, max_b):
+            if name_a != name_b and _aabb_overlap_3d(min_a, max_a, min_b, max_b):
                 overlap_3d += 1
                 report.add_warning(f"3D AABB overlap between buildings '{name_a}' and '{name_b}'.")
 
@@ -378,6 +397,8 @@ def _validate_gltf_structure(
         "flipped_buildings": flipped_buildings,
         "flipped_ground_meshes": flipped_ground_meshes,
         "building_3d_aabb_overlaps": overlap_3d,
+        "meshes_with_uv": meshes_with_uv,
+        "building_uv_coverage_ratio": round(building_uv_prim_count / building_prim_count, 4) if building_prim_count else 0.0,
         "categories_present": sorted(categories_present),
         "bbox_min": global_min.tolist() if np.all(np.isfinite(global_min)) else None,
         "bbox_max": global_max.tolist() if np.all(np.isfinite(global_max)) else None,

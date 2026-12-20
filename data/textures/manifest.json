@@ -1,0 +1,808 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-20",
+  "project": "SEU-3D-campus 校园环境 3D 建模软件",
+  "base_dir": "data/textures",
+  "pipeline": {
+    "engine": "Three.js ^0.170 (WebGL) + Vite + Electron",
+    "material": "THREE.MeshStandardMaterial（金属-粗糙度 PBR）",
+    "current_environment": "viewport.ts 使用 RoomEnvironment + PMREMGenerator 生成环境贴图，environmentIntensity=0.55；尚未加载 HDRI",
+    "tone_mapping": "ACESFilmicToneMapping, exposure 1.05",
+    "channel_conventions": {
+      "map": "diff/albedo，设置 texture.colorSpace = THREE.SRGBColorSpace",
+      "normalMap": "nor_gl（OpenGL 约定，Three.js 默认）",
+      "roughnessMap": "rough，或 arm 的 G 通道",
+      "metalnessMap": "metal，或 arm 的 B 通道",
+      "aoMap": "ao，或 arm 的 R 通道；Three.js 默认 aoMap 读取第二套 UV(uv1)，只有一套 UV 时需设 aoMap.channel = 0"
+    },
+    "hdri_support": "Three.js 原生支持 .hdr（RGBELoader）与 .exr（EXRLoader）；本目录提供 .hdr",
+    "uv_warning": "当前导出的 campus_scene.glb 仅含 POSITION/NORMAL，没有 TEXCOORD_0，直接贴图不会生效；需在导出阶段生成米制 UV，或在渲染端用三平面(triplanar)投影/按世界坐标生成 UV"
+  },
+  "summary": {
+    "pbr_sets": 7,
+    "hdri_count": 2,
+    "pbr_total_bytes": 23607927,
+    "hdri_total_bytes": 2741663,
+    "asset_total_bytes": 26349590,
+    "license": "全部 CC0-1.0（可免费商用、无需署名）"
+  },
+  "pbr_materials": [
+    {
+      "id": "light_stone_facade",
+      "type": "pbr_material",
+      "category": "building_facade",
+      "title": "浅色石材/花岗岩砖立面",
+      "source": "Poly Haven",
+      "source_asset_id": "stone_tile_wall",
+      "source_page": "https://polyhaven.com/a/stone_tile_wall",
+      "source_authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "李文正图书馆、焦廷标馆等浅色石材墙面与石材基座；可对应 glTF 材质 mat_stone_wall / mat_plinth_granite / mat_colonnade_cream",
+      "suggested_targets": [
+        "mat_stone_wall",
+        "mat_plinth_granite",
+        "mat_colonnade_cream",
+        "preset:stone"
+      ],
+      "directory": "pbr/light_stone_facade",
+      "files": [
+        {
+          "path": "pbr/light_stone_facade/stone_tile_wall_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 349279,
+          "sha256": "0ab20472e156a567650fc0170811382a57836fa537d839f7750ff77c5859dde1",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_ao_1k.jpg"
+        },
+        {
+          "path": "pbr/light_stone_facade/stone_tile_wall_arm_1k.jpg",
+          "channel": "packed ARM/ORM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 302552,
+          "sha256": "26be41adad054163ee15283fab45d2ad505dd7fa272c3b014509bb8dd42f3167",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_arm_1k.jpg"
+        },
+        {
+          "path": "pbr/light_stone_facade/stone_tile_wall_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 640274,
+          "sha256": "3e93afc3a1fe84acba1184d816474166c26e04a3e0cc7d7b6e1097be48b1b90c",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_diff_1k.jpg"
+        },
+        {
+          "path": "pbr/light_stone_facade/stone_tile_wall_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 681190,
+          "sha256": "a8c93f867e4b8428d7543c4c1146667619311983c60dd9fe524e53c1a365bc49",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_nor_gl_1k.jpg"
+        },
+        {
+          "path": "pbr/light_stone_facade/stone_tile_wall_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 135280,
+          "sha256": "416cb51752adbe662034197b6853a4d72c8d5d78e769f038dd32dc763bc87b0e",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_rough_1k.jpg"
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 2108575,
+      "bytes_without_packed_arm": 1806023,
+      "avg_base_color_hex": "#a9a4a0",
+      "recommended": {
+        "roughness": 0.85,
+        "metalness": 0.0,
+        "normalScale": 0.6,
+        "envMapIntensity": 0.72,
+        "tint_note": "原图偏中性浅灰，可用 material.color 轻微调向米白以贴近 mat_colonnade_cream",
+        "real_world_size_m": [
+          2.0,
+          2.0
+        ],
+        "tiling_hint": "源贴图一张覆盖约 2.0 m × 2.0 m；按米制 UV 时 repeat = 表面尺寸(m) / 2.0"
+      }
+    },
+    {
+      "id": "red_brick_facade",
+      "type": "pbr_material",
+      "category": "building_facade",
+      "title": "红砖/暖色砖墙立面",
+      "source": "Poly Haven",
+      "source_asset_id": "red_brick_03",
+      "source_page": "https://polyhaven.com/a/red_brick_03",
+      "source_authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "东南大学红砖/暖色砖墙元素、部分教学楼立面；对应前端预设 red-brick / warm-brick",
+      "suggested_targets": [
+        "preset:red-brick",
+        "preset:warm-brick"
+      ],
+      "directory": "pbr/red_brick_facade",
+      "files": [
+        {
+          "path": "pbr/red_brick_facade/red_brick_03_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 400013,
+          "sha256": "6177d16144d78cd36535f56d4de3c4f7facc30318f6a9631237c94662886dd94",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_ao_1k.jpg"
+        },
+        {
+          "path": "pbr/red_brick_facade/red_brick_03_arm_1k.jpg",
+          "channel": "packed ARM/ORM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 162734,
+          "sha256": "31d8d33a9c44af49cd082eae8f49016aaca6d55f2fd80be2183e2ba9185bd8cf",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_arm_1k.jpg"
+        },
+        {
+          "path": "pbr/red_brick_facade/red_brick_03_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 694500,
+          "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg"
+        },
+        {
+          "path": "pbr/red_brick_facade/red_brick_03_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 955430,
+          "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg"
+        },
+        {
+          "path": "pbr/red_brick_facade/red_brick_03_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 286623,
+          "sha256": "cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_rough_1k.jpg"
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 2499300,
+      "bytes_without_packed_arm": 2336566,
+      "avg_base_color_hex": "#6a534b",
+      "recommended": {
+        "roughness": 0.85,
+        "metalness": 0.0,
+        "normalScale": 0.8,
+        "envMapIntensity": 0.72,
+        "real_world_size_m": [
+          1.0,
+          1.0
+        ],
+        "tiling_hint": "源贴图一张覆盖约 1.0 m × 1.0 m；按米制 UV 时 repeat = 表面尺寸(m) / 1.0"
+      }
+    },
+    {
+      "id": "fair_faced_concrete_wall",
+      "type": "pbr_material",
+      "category": "building_facade",
+      "title": "清水混凝土/灰白建筑外墙",
+      "source": "Poly Haven",
+      "source_asset_id": "concrete_wall_009",
+      "source_page": "https://polyhaven.com/a/concrete_wall_009",
+      "source_authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "清水混凝土或灰白涂料外墙、普通教学楼默认立面；对应 mat_buildings / 预设 concrete",
+      "suggested_targets": [
+        "mat_buildings",
+        "preset:concrete"
+      ],
+      "directory": "pbr/fair_faced_concrete_wall",
+      "files": [
+        {
+          "path": "pbr/fair_faced_concrete_wall/concrete_wall_009_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 410540,
+          "sha256": "4a17193181ba8131bbe5f122e0eef3f21ab4de9a4a47dd7f51e10537b8b6f96f",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_ao_1k.jpg"
+        },
+        {
+          "path": "pbr/fair_faced_concrete_wall/concrete_wall_009_arm_1k.jpg",
+          "channel": "packed ARM/ORM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 896679,
+          "sha256": "e8c5155a2bd11734143b659b727304ed3a5afaae9e82f379dfc0833728d5fbc4",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_arm_1k.jpg"
+        },
+        {
+          "path": "pbr/fair_faced_concrete_wall/concrete_wall_009_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 626688,
+          "sha256": "59811fad71658323462287b072eef22ebb857c13bba63eeff34842a4d4dba8fe",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_diff_1k.jpg"
+        },
+        {
+          "path": "pbr/fair_faced_concrete_wall/concrete_wall_009_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 518536,
+          "sha256": "0caa2f8681b5c81de775d32deb6ad0644e9f943015faf42e1e7cccfbd6c5c04f",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_nor_gl_1k.jpg"
+        },
+        {
+          "path": "pbr/fair_faced_concrete_wall/concrete_wall_009_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 766943,
+          "sha256": "109424f91c6c385b7c2b5791e2d9f8c9d082d9d5665dae42c35df96410ea05d1",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_009/concrete_wall_009_rough_1k.jpg"
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 3219386,
+      "bytes_without_packed_arm": 2322707,
+      "avg_base_color_hex": "#a0988b",
+      "recommended": {
+        "roughness": 0.8,
+        "metalness": 0.0,
+        "normalScale": 0.5,
+        "envMapIntensity": 0.72,
+        "real_world_size_m": [
+          1.805,
+          1.805
+        ],
+        "tiling_hint": "源贴图一张覆盖约 1.805 m × 1.805 m；按米制 UV 时 repeat = 表面尺寸(m) / 1.805"
+      }
+    },
+    {
+      "id": "plaza_stone_paving",
+      "type": "pbr_material",
+      "category": "ground_paving",
+      "title": "广场石材铺装/人行地砖",
+      "source": "Poly Haven",
+      "source_asset_id": "concrete_pavement",
+      "source_page": "https://polyhaven.com/a/concrete_pavement",
+      "source_authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "图书馆前广场、校门广场、人行步道铺装；对应前端预设 footway",
+      "suggested_targets": [
+        "preset:footway"
+      ],
+      "directory": "pbr/plaza_stone_paving",
+      "files": [
+        {
+          "path": "pbr/plaza_stone_paving/concrete_pavement_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 866967,
+          "sha256": "e8f529efda5559c428984880e265ec7e7711aa6de89f27a6b1d5ea2d44e446b8",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_ao_1k.jpg"
+        },
+        {
+          "path": "pbr/plaza_stone_paving/concrete_pavement_arm_1k.jpg",
+          "channel": "packed ARM/ORM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 802384,
+          "sha256": "2895506708adad25d64c3d7c3d0f922a6df0468af4a9afe3d5d3a0fb35bb3afd",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_arm_1k.jpg"
+        },
+        {
+          "path": "pbr/plaza_stone_paving/concrete_pavement_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 926197,
+          "sha256": "70d3ff969a7421c7ae057b5d16386d11f5e59c6740db643352e1039413f419c4",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_diff_1k.jpg"
+        },
+        {
+          "path": "pbr/plaza_stone_paving/concrete_pavement_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 1184345,
+          "sha256": "a5009e409ff0f7b2d19e1316fe5e2b2b4f28e4a6b79990a664be69d4e8a0e690",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_nor_gl_1k.jpg"
+        },
+        {
+          "path": "pbr/plaza_stone_paving/concrete_pavement_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 475799,
+          "sha256": "99f81099af07b009134b6a81bf0f95ab16da09c57156cc2ed534975664a68533",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavement/concrete_pavement_rough_1k.jpg"
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 4255692,
+      "bytes_without_packed_arm": 3453308,
+      "avg_base_color_hex": "#7f7466",
+      "recommended": {
+        "roughness": 0.88,
+        "metalness": 0.0,
+        "normalScale": 0.7,
+        "envMapIntensity": 0.72,
+        "real_world_size_m": [
+          1.8,
+          1.8
+        ],
+        "tiling_hint": "源贴图一张覆盖约 1.8 m × 1.8 m；按米制 UV 时 repeat = 表面尺寸(m) / 1.8"
+      }
+    },
+    {
+      "id": "asphalt_road",
+      "type": "pbr_material",
+      "category": "ground_road",
+      "title": "沥青路面",
+      "source": "Poly Haven",
+      "source_asset_id": "clean_asphalt",
+      "source_page": "https://polyhaven.com/a/clean_asphalt",
+      "source_authors": {
+        "Dimitrios Savva": "All"
+      },
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "校园主干道与车行道路面；对应 mat_roads / 预设 asphalt",
+      "suggested_targets": [
+        "mat_roads",
+        "preset:asphalt"
+      ],
+      "directory": "pbr/asphalt_road",
+      "files": [
+        {
+          "path": "pbr/asphalt_road/clean_asphalt_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 696236,
+          "sha256": "f27bc52d4342361c2af68cc91650835b9d47b50e5a09067fda456b525e438a23",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_ao_1k.jpg"
+        },
+        {
+          "path": "pbr/asphalt_road/clean_asphalt_arm_1k.jpg",
+          "channel": "packed ARM/ORM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 760451,
+          "sha256": "dedb9a28ebadd2848856af8672eeabed1286b5729c3387c0734efa66819dbed3",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_arm_1k.jpg"
+        },
+        {
+          "path": "pbr/asphalt_road/clean_asphalt_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 697630,
+          "sha256": "ddf9224e9cfa3eb2998d9097e4cd34bd3630c85e0e6798e5a0a000415a684083",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_diff_1k.jpg"
+        },
+        {
+          "path": "pbr/asphalt_road/clean_asphalt_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 776360,
+          "sha256": "99cdf6b6f0b8a319d206e1d561bf2a5d9933d8d33e1d685f8e25388101d21310",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_nor_gl_1k.jpg"
+        },
+        {
+          "path": "pbr/asphalt_road/clean_asphalt_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 641634,
+          "sha256": "2280be133c104eb04370b625ebcc7f6709d2173b43ae2cd15a0074c26f492bf9",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clean_asphalt/clean_asphalt_rough_1k.jpg"
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 3572311,
+      "bytes_without_packed_arm": 2811860,
+      "avg_base_color_hex": "#444646",
+      "recommended": {
+        "roughness": 0.92,
+        "metalness": 0.0,
+        "normalScale": 0.5,
+        "envMapIntensity": 0.72,
+        "real_world_size_m": [
+          2.1,
+          2.1
+        ],
+        "tiling_hint": "源贴图一张覆盖约 2.1 m × 2.1 m；按米制 UV 时 repeat = 表面尺寸(m) / 2.1"
+      }
+    },
+    {
+      "id": "campus_lawn_grass",
+      "type": "pbr_material",
+      "category": "ground_green",
+      "title": "校园草坪/绿地",
+      "source": "ambientCG",
+      "source_asset_id": "Grass005",
+      "source_page": "https://ambientcg.com/view?id=Grass005",
+      "source_authors": null,
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "校园草坪、绿地与运动场周边草地；对应 mat_green / 预设 grass",
+      "suggested_targets": [
+        "mat_green",
+        "preset:grass",
+        "preset:forest"
+      ],
+      "directory": "pbr/campus_lawn_grass",
+      "files": [
+        {
+          "path": "pbr/campus_lawn_grass/grass005_ao_1k.jpg",
+          "channel": "ambient occlusion (aoMap, R 通道)",
+          "bytes": 981258,
+          "sha256": "1e574ee1aebfeb797e115f579454a317faa770d15169baf4cfe91371074ccffd",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Grass005_1K-JPG.zip",
+          "extracted_from_zip": "Grass005_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/campus_lawn_grass/grass005_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 1875015,
+          "sha256": "5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://ambientcg.com/get?file=Grass005_1K-JPG.zip",
+          "extracted_from_zip": "Grass005_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/campus_lawn_grass/grass005_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 2137845,
+          "sha256": "f89e3a1701511d379a9772774ec6b9d7b7ccf3e944fdcc2b98c09dee4cfd804f",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Grass005_1K-JPG.zip",
+          "extracted_from_zip": "Grass005_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/campus_lawn_grass/grass005_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 851896,
+          "sha256": "04ca3a66eee6105cac9754ac773ffd4ee63ca2222984554c4c04b0cdca80da26",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Grass005_1K-JPG.zip",
+          "extracted_from_zip": "Grass005_1K-JPG.zip"
+        }
+      ],
+      "file_count": 4,
+      "total_bytes": 5846014,
+      "bytes_without_packed_arm": 5846014,
+      "avg_base_color_hex": "#65832b",
+      "recommended": {
+        "roughness": 0.9,
+        "metalness": 0.0,
+        "normalScale": 0.6,
+        "envMapIntensity": 0.72,
+        "real_world_size_m": null,
+        "tiling_hint": "ambientCG 未提供物理尺寸；建议草坪按约 2–4 m/张、金属按约 1 m/张试调 repeat"
+      }
+    },
+    {
+      "id": "dark_metal_aluminum",
+      "type": "pbr_material",
+      "category": "metal",
+      "title": "深色金属/铝合金",
+      "source": "ambientCG",
+      "source_asset_id": "Metal046A",
+      "source_page": "https://ambientcg.com/view?id=Metal046A",
+      "source_authors": null,
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "1K (1024x1024)",
+      "usage": "体育馆金属屋面肋、玻璃幕墙深色铝合金框料、栏杆等；对应 mat_rib_steel / mat_roof_slate（深色金属屋面可参考）",
+      "suggested_targets": [
+        "mat_rib_steel",
+        "mat_roof_slate"
+      ],
+      "directory": "pbr/dark_metal_aluminum",
+      "files": [
+        {
+          "path": "pbr/dark_metal_aluminum/metal046a_diff_1k.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 445631,
+          "sha256": "e7846a637fc634e53d174ae8fbfbdffa1de98771530a8a1fb26b711d3b4094e0",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "download_url": "https://ambientcg.com/get?file=Metal046A_1K-JPG.zip",
+          "extracted_from_zip": "Metal046A_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/dark_metal_aluminum/metal046a_metal_1k.jpg",
+          "channel": "metalness (metalnessMap, B 通道)",
+          "bytes": 5242,
+          "sha256": "fc784b7d7b880296ad50c3b83cef1a16c47a0810538559af4bc0522836f0a729",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Metal046A_1K-JPG.zip",
+          "extracted_from_zip": "Metal046A_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/dark_metal_aluminum/metal046a_nor_gl_1k.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 1272501,
+          "sha256": "8a87d33e7b67e6aa3a19ed904013669321b0592187995b06022f1ab1dbdbfb44",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Metal046A_1K-JPG.zip",
+          "extracted_from_zip": "Metal046A_1K-JPG.zip"
+        },
+        {
+          "path": "pbr/dark_metal_aluminum/metal046a_rough_1k.jpg",
+          "channel": "roughness (roughnessMap, G 通道)",
+          "bytes": 383275,
+          "sha256": "76dfe4518f375eb1f7bc10cab5b26121f1a46e9b82682e1e1e6143a80ae3c07f",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "mode": "L",
+          "color_space": "linear",
+          "download_url": "https://ambientcg.com/get?file=Metal046A_1K-JPG.zip",
+          "extracted_from_zip": "Metal046A_1K-JPG.zip"
+        }
+      ],
+      "file_count": 4,
+      "total_bytes": 2106649,
+      "bytes_without_packed_arm": 2106649,
+      "avg_base_color_hex": "#5c5c5e",
+      "recommended": {
+        "roughness": 0.36,
+        "metalness": 0.65,
+        "normalScale": 0.3,
+        "envMapIntensity": 1.35,
+        "note": "渲染端 enhancePbrMaterial 对名称含 rib/steel/metal 的材质会把 roughness 压到 ≤0.28、metalness 提到 ≥0.55",
+        "real_world_size_m": null,
+        "tiling_hint": "ambientCG 未提供物理尺寸；建议草坪按约 2–4 m/张、金属按约 1 m/张试调 repeat"
+      }
+    }
+  ],
+  "hdri": [
+    {
+      "id": "noon_grass",
+      "type": "hdri",
+      "category": "clear_day_outdoor",
+      "title": "Noon Grass",
+      "source": "Poly Haven",
+      "source_page": "https://polyhaven.com/a/noon_grass",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/noon_grass_1k.hdr",
+      "source_authors": {
+        "Greg Zaal": "All"
+      },
+      "source_categories": [
+        "outdoor",
+        "skies",
+        "nature",
+        "midday",
+        "clear",
+        "high contrast",
+        "natural light"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "hdri/noon_grass_1k.hdr",
+      "format": "Radiance HDR (.hdr), 32-bit_rle_rgbe",
+      "resolution": "1K (1024x512)",
+      "bytes": 1557132,
+      "sha256": "63413e8b3d8b4c394396d05ab9c7c590a8d70e2cf45187054d198d42f0209939",
+      "header": "#?RADIANCE",
+      "usage": "首选：晴朗正午户外草地，蓝天少云，地面为绿色草地，光照自然",
+      "note": "推荐作为白天预设的 IBL 环境光；若用作可见天空盒，地平线以下是草地",
+      "recommended": {
+        "loader": "three/examples/jsm/loaders/RGBELoader.js",
+        "mapping": "THREE.EquirectangularReflectionMapping",
+        "pmrem": "PMREMGenerator.fromEquirectangular(tex)",
+        "environmentIntensity": "0.5–0.8（当前 RoomEnvironment 为 0.55，可先沿用）",
+        "toneMapping": "ACESFilmicToneMapping, exposure ≈ 1.0"
+      }
+    },
+    {
+      "id": "kloofendal_43d_clear_puresky",
+      "type": "hdri",
+      "category": "clear_day_outdoor",
+      "title": "Kloofendal 43d Clear (Pure Sky)",
+      "source": "Poly Haven",
+      "source_page": "https://polyhaven.com/a/kloofendal_43d_clear_puresky",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_43d_clear_puresky_1k.hdr",
+      "source_authors": {
+        "Greg Zaal": "All"
+      },
+      "source_categories": [
+        "outdoor",
+        "natural light",
+        "nature",
+        "partly cloudy",
+        "clear",
+        "skies",
+        "high contrast",
+        "midday",
+        "pure skies"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "hdri/kloofendal_43d_clear_puresky_1k.hdr",
+      "format": "Radiance HDR (.hdr), 32-bit_rle_rgbe",
+      "resolution": "1K (1024x512)",
+      "bytes": 1184531,
+      "sha256": "de7ba9d0b070470dbb70d0144294c8708068df353537b26ab59c394707e84377",
+      "header": "#?RADIANCE",
+      "usage": "备选：正午晴空（pure sky），天空干净、几乎无前景遮挡",
+      "note": "适合只做天空/环境光；原图太阳附近有薄云与强光晕，色调偏亮，接入时建议适当降低 environmentIntensity 或曝光",
+      "recommended": {
+        "loader": "three/examples/jsm/loaders/RGBELoader.js",
+        "mapping": "THREE.EquirectangularReflectionMapping",
+        "pmrem": "PMREMGenerator.fromEquirectangular(tex)",
+        "environmentIntensity": "0.5–0.8（当前 RoomEnvironment 为 0.55，可先沿用）",
+        "toneMapping": "ACESFilmicToneMapping, exposure ≈ 1.0"
+      }
+    }
+  ]
+}

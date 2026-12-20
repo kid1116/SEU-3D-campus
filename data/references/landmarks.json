@@ -1,0 +1,841 @@
+{
+  "schema": "campus-3d references landmarks v1",
+  "campus": "东南大学九龙湖校区",
+  "generated_note": "参数仅收录有公开来源或可由项目 OSM 数据/实景图直接观察得到的内容；status=verified 为公开文字来源核实，partial 为仅据实景图观察或来源不完整，unverified 为未公开/待核实（value=null）。",
+  "sources": {
+    "wikipedia": "https://zh.wikipedia.org/wiki/东南大学",
+    "seu_alumni": "https://seuaa.seu.edu.cn/2023/1228/c51495a477424/page.htm",
+    "seu_foundation": "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+    "seu_xxgk": "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+    "library": "https://lib.seu.edu.cn/ 本馆布局（九龙湖校区李文正图书馆 1–5 层平面图）",
+    "osm": "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+  },
+  "landmarks": [
+    {
+      "id": "li_wenzheng_library",
+      "name": "李文正图书馆",
+      "aliases": [
+        "Mochtar Riady Library",
+        "Lie Mo Tie Library"
+      ],
+      "project_ref": {
+        "config_match": "李文正图书馆",
+        "osm_id": "osm:way/300030310",
+        "lod2_preset": "seu_library",
+        "config_lod2_height_m": 30.0,
+        "config_note": "配置中的 30.0m 为 LOD2 配置值，与公开资料 23.4m/24m 不一致，建议按公开资料复核"
+      },
+      "priority": "P0（首批精修）",
+      "location": {
+        "value": {
+          "lat": 31.889867,
+          "lon": 118.814024,
+          "description": "校园地理中心，南北向中央大道与东西向南工路两条轴线交汇处"
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）",
+          "https://zh.wikipedia.org/wiki/东南大学",
+          "东南大学校友总会 九龙湖校区页 https://seuaa.seu.edu.cn/2023/1228/c51495a477424/page.htm"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": 5,
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "搜狐新闻转载人民网-江南时报《东南大学新校区揭开神秘面纱》(2007-06-03)，本地抓取存档；原文 URL 未留存"
+          ],
+          "status": "verified"
+        },
+        "floors_below_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "公开资料未见地下层数；平面图与介绍提及 B102、B204 等 B 区房间编号，但 B 指西侧分区而非地下，不能据此推断"
+        },
+        "height_m": {
+          "value": 24,
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified_with_conflict",
+          "note": "另一来源（扬子晚报/中国经济网）为「建筑总高度23.4米」：中国经济网转载扬子晚报《网评全国\"最美图书馆\"江苏占前3》(2014-04-14)，本地抓取存档；原文 URL 未留存；两者接近，建模建议取 23.4–24m"
+        },
+        "height_m_alt": {
+          "value": 23.4,
+          "sources": [
+            "中国经济网转载扬子晚报《网评全国\"最美图书馆\"江苏占前3》(2014-04-14)，本地抓取存档；原文 URL 未留存"
+          ],
+          "status": "verified"
+        },
+        "floor_area_m2": {
+          "value": 53828,
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified",
+          "note": "其他来源为「约5.4万平方米」，一致"
+        },
+        "plan_shape": {
+          "value": "矩形主体，平面呈「日」字形，内含两座内庭院；南北、东西双向中轴对称（另有来源称「成田字布局」）",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "搜狐新闻转载人民网-江南时报《东南大学新校区揭开神秘面纱》(2007-06-03)，本地抓取存档；原文 URL 未留存"
+          ],
+          "status": "verified"
+        },
+        "plan_dimensions": {
+          "value": {
+            "front_width_m": 192,
+            "osm_bbox_m": "约 198m（东西）x 105m（南北）"
+          },
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+          ],
+          "status": "verified"
+        },
+        "orientation": {
+          "value": "长轴近东西向（OSM 长边方位约 86°）；主入口（正门）朝南，面向大草坪",
+          "sources": [
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）",
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "main_entrance": {
+          "value": "南面正门：建筑坐落于抬高的基座之上，南面以一座 4.8 米高的大楼梯将人流引向 2 楼主入口；图书馆平面图显示 1F 北门、2F 南门",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "https://lib.seu.edu.cn/ 本馆布局（九龙湖校区李文正图书馆 1–5 层平面图）"
+          ],
+          "status": "verified"
+        },
+        "facade_material": {
+          "value": "全楼以灰白色花岗岩贴饰外立面",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "facade_color": {
+          "value": "灰白色（花岗岩）；窗/玻璃为深色；项目配置 palette wall #D6C7AD",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）",
+            "config/seu_jiulonghu_campus.yaml"
+          ],
+          "status": "verified"
+        },
+        "facade_features": {
+          "value": "古典三段式构图；正面 130 米宽柱廊（竖向柱列/竖向分格）；四角及中部有较高的塔楼体量",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "roof": {
+          "value": "平屋顶，顶部有塔楼/退台体量（项目 LOD2 设为 stepped）；两座内庭院开口；具体屋顶构造细节未公开",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）",
+            "config/seu_jiulonghu_campus.yaml"
+          ],
+          "status": "partial"
+        },
+        "surroundings": {
+          "value": "南侧为大草坪（中央草坪，含 118 周年校庆纪念标志物）；北侧临九龙湖/水系与九曲桥方向；位于校园中心环路内",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）",
+            "东南大学图书馆介绍 https://lib.seu.edu.cn/ 本馆介绍"
+          ],
+          "status": "verified"
+        },
+        "designer": {
+          "value": "齐康院士（国家建筑大师）",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "搜狐新闻转载人民网-江南时报《东南大学新校区揭开神秘面纱》(2007-06-03)，本地抓取存档；原文 URL 未留存",
+            "中国经济网转载扬子晚报《网评全国\"最美图书馆\"江苏占前3》(2014-04-14)，本地抓取存档；原文 URL 未留存"
+          ],
+          "status": "verified"
+        },
+        "completed": {
+          "value": "2006–2007 年建成，2007 年 3 月建成（图书馆介绍），2007-09-28 正式开馆",
+          "sources": [
+            "https://lib.seu.edu.cn/ 本馆介绍",
+            "中国经济网转载扬子晚报《网评全国\"最美图书馆\"江苏占前3》(2014-04-14)，本地抓取存档；原文 URL 未留存"
+          ],
+          "status": "verified"
+        }
+      },
+      "modeling_notes": [
+        "对称主楼 + 抬高基座 + 南侧 4.8m 大楼梯通向 2F 主入口",
+        "正面 130m 宽柱廊，竖向分格；外墙灰白色花岗岩",
+        "平面日字形，两座内庭院，屋顶平顶带塔楼退台",
+        "长轴东西向约 192m 宽；LOD2 preset seu_library，注意配置高度 30m 与公开 24m 的差异"
+      ],
+      "reference_images": [
+        "li_wenzheng_library/front_south_entrance_from_lawn.jpg",
+        "li_wenzheng_library/front_south_facade_with_118_logo.jpg",
+        "li_wenzheng_library/oblique_southeast_corner_plaza.jpg",
+        "li_wenzheng_library/aerial_oblique_northwest_roof_courtyards.png"
+      ],
+      "supplementary_plans": [
+        "li_wenzheng_library/plans/floor_plan_F1.png",
+        "li_wenzheng_library/plans/floor_plan_F2.png",
+        "li_wenzheng_library/plans/floor_plan_F3.png",
+        "li_wenzheng_library/plans/floor_plan_F4.png",
+        "li_wenzheng_library/plans/floor_plan_F5.png"
+      ],
+      "missing_views": [
+        "正北立面（背面）地面近景",
+        "正东/正西立面正视",
+        "入口大楼梯近景细部"
+      ]
+    },
+    {
+      "id": "jiulonghu_gymnasium",
+      "name": "九龙湖体育馆",
+      "aliases": [
+        "九龙湖校区体育馆",
+        "Southeast University Jiulonghu Campus Stadium/Gymnasium"
+      ],
+      "project_ref": {
+        "config_match": "九龙湖体育馆",
+        "osm_id": "osm:way/630686644",
+        "lod2_preset": "seu_gym",
+        "config_lod2_height_m": 26.0,
+        "config_fallback_height_m": 22.0,
+        "config_note": "配置高度 26.0m 无公开来源支撑，实际高度未公开"
+      },
+      "priority": "P0（首批精修）",
+      "location": {
+        "value": {
+          "lat": 31.889026,
+          "lon": 118.821579,
+          "description": "校园东门内，东西轴线（南工路）最重要的门户景观"
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）",
+          "https://zh.wikipedia.org/wiki/东南大学",
+          "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": "主馆单层，局部三层；副馆中三栋单层、一栋两层",
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "floors_below_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "公开资料未给出建筑高度"
+        },
+        "floor_area_m2": {
+          "value": {
+            "total_approx": 22700,
+            "main_hall_approx": 9000,
+            "annex_single_each_approx": 2600,
+            "annex_two_story": 5200
+          },
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "site_area_m2": {
+          "value": 56265,
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified",
+          "note": "为项目占地面积"
+        },
+        "composition": {
+          "value": "一个主馆 + 4 个副馆（训练馆），通过 2 层平台等在主馆与训练馆之间形成半室外灰空间",
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "capacity": {
+          "value": {
+            "seats_fixed": 2996,
+            "seats_movable": 1480,
+            "wiki_total_desc": "维基称「4500座体育馆」"
+          },
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "plan_shape": {
+          "value": "主馆整体平面呈正圆，外形似碗状；OSM 轮廓 way/630686644 含主馆与副馆组合（74 个节点）",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+          ],
+          "status": "verified"
+        },
+        "orientation": {
+          "value": "位于东西轴线上，主入口面向入口广场；主入口具体朝向未有文字来源明确记载，需结合参考图与 OSM 判断",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "main_entrance": {
+          "value": "主入口前为入口大台阶与铺装广场（建设回顾图注提及「西广场」「东广场」），广场设旗杆与灯柱",
+          "sources": [
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "facade_material": {
+          "value": "金属幕墙（建设回顾图注「金属幕墙施工」）；五座场馆立面材质统一；竖向线条塑造升腾向上形态",
+          "sources": [
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm"
+          ],
+          "status": "verified"
+        },
+        "facade_color": {
+          "value": "银灰色金属板 + 深色玻璃带（据实景图观察）；项目配置 wall #E8DEC9, glass #2E577A",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）",
+            "config/seu_jiulonghu_campus.yaml"
+          ],
+          "status": "partial"
+        },
+        "roof": {
+          "value": "金属屋面；主馆钢屋盖采用轮辐式张弦梁结构；碗状圆弧屋面，屋面分片（肋）",
+          "sources": [
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "surroundings": {
+          "value": "东门内，周边道路、东西广场与绿化；东侧邻近东门",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "designer": {
+          "value": "东南大学建筑设计研究院",
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm"
+          ],
+          "status": "verified"
+        },
+        "completed": {
+          "value": "2010-06-06 正式开工，2014 年交付使用",
+          "sources": [
+            "https://seuef.seu.edu.cn/2010/0602/c989a16751/page.htm",
+            "https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm"
+          ],
+          "status": "verified"
+        }
+      },
+      "modeling_notes": [
+        "主馆正圆平面、碗状金属屋面，竖向肋条/分格",
+        "两侧/周边副馆为较低的矩形体量，立面材质与主馆统一",
+        "入口大台阶 + 铺装广场 + 旗杆",
+        "实际高度未公开，配置 26m 仅供占位"
+      ],
+      "reference_images": [
+        "jiulonghu_gymnasium/aerial_oblique_with_plaza_and_annexes.jpg",
+        "jiulonghu_gymnasium/front_main_entrance_plaza.jpg"
+      ],
+      "supplementary_images": [
+        "jiulonghu_gymnasium/front_plaza_with_annexes_lowres.jpg",
+        "jiulonghu_gymnasium/front_plaza_lampposts_lowres.jpg",
+        "jiulonghu_gymnasium/annex_facade_lowres.jpg",
+        "jiulonghu_gymnasium/distant_view_lowres.jpg",
+        "jiulonghu_gymnasium/elevated_oblique_annexes_lowres.jpg",
+        "jiulonghu_gymnasium/oblique_side_flagpoles_lowres.jpg"
+      ],
+      "missing_views": [
+        "高分辨率背面/侧面近景",
+        "屋顶细部高清图（仅航拍与低分辨率补充）",
+        "建筑高度数据"
+      ]
+    },
+    {
+      "id": "jiao_tingbiao_hall",
+      "name": "焦廷标馆（大学生活动中心-焦廷标馆综合体）",
+      "aliases": [
+        "大学生活动中心"
+      ],
+      "project_ref": {
+        "config_match": "焦廷标馆",
+        "osm_id": "osm:way/300020024",
+        "related_osm": [
+          "osm:way/300020023 大学生活动中心"
+        ],
+        "lod2_preset": "seu_jiaotingbiao"
+      },
+      "priority": "P1",
+      "location": {
+        "value": {
+          "lat": 31.890574,
+          "lon": 118.820811
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": "综合体中学生管理用房为六层；焦廷标馆本体层数未单独公开",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "partial"
+        },
+        "floors_below_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floor_area_m2": {
+          "value": 16700,
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified",
+          "note": "为大学生活动中心-焦廷标馆综合体总建筑面积"
+        },
+        "composition": {
+          "value": "六层学生管理用房、圆形多功能活动厅、舱体形态的 1200 座礼堂拼接而成，非对称并置组合；礼堂与学生管理用房合围成 L 形面向校园中心打开",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "https://seuaa.seu.edu.cn/2023/1228/c51495a477424/page.htm"
+          ],
+          "status": "verified"
+        },
+        "plan_shape": {
+          "value": "综合体非对称并置；OSM 焦廷标馆轮廓长边方位约 87°",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+          ],
+          "status": "verified"
+        },
+        "orientation": {
+          "value": "L 形面向校园中心（西侧）打开；南低北高",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "partial"
+        },
+        "facade_material": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未找到文字来源；项目文档描述为米白石材与深色玻璃立面"
+        },
+        "facade_color": {
+          "value": "实景图中礼堂为粉红/暗红色体量，圆形活动厅为浅灰白",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "connecting_elements": {
+          "value": "三个主体之间用红色挡墙、百叶格栅和大台阶连接",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "roof": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "surroundings": {
+          "value": "与圆形报告厅、学生管理用房组成综合体，其间有大台阶与广场",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "designer": {
+          "value": "史晓川",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "completed": {
+          "value": "2008 年建成投用",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        },
+        "naming_note": "校友总会页面称「焦廷标馆，又称圆形报告厅」；维基与 OSM 将圆形活动厅、礼堂、学生管理用房区分为综合体不同部分，建模时注意对应关系"
+      },
+      "modeling_notes": [
+        "舱体形态礼堂 + 红色挡墙 + 大台阶",
+        "与圆形报告厅共用航拍参考"
+      ],
+      "reference_images": [
+        "jiao_tingbiao_hall/aerial_student_hall_complex.jpg"
+      ],
+      "missing_views": [
+        "地面正立面/侧面近景",
+        "立面材质文字来源"
+      ]
+    },
+    {
+      "id": "circular_auditorium",
+      "name": "圆形报告厅（大学生活动中心圆形多功能活动厅）",
+      "aliases": [
+        "圆形多功能活动厅"
+      ],
+      "project_ref": {
+        "config_match": "圆形报告厅",
+        "osm_id": "osm:way/300020030",
+        "lod2_preset": "seu_round_hall"
+      },
+      "priority": "P0",
+      "location": {
+        "value": {
+          "lat": 31.890499,
+          "lon": 118.820423
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floors_below_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floor_area_m2": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "仅有综合体总面积 16700 平方米"
+        },
+        "plan_shape": {
+          "value": "圆形平面；OSM 轮廓约 37m x 36m",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+          ],
+          "status": "verified"
+        },
+        "orientation": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "圆柱体无明显朝向"
+        },
+        "facade_material": {
+          "value": "浅灰白外墙，竖向窗/分格；下部为弧形基座（据实景图观察）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "facade_color": {
+          "value": "浅灰白",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "roof": {
+          "value": "平缓屋顶，顶部边缘略外挑（据实景图观察）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "surroundings": {
+          "value": "与舱体礼堂（焦廷标馆）、学生管理用房并置，之间有红色挡墙与大台阶，南侧为铺装广场",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        },
+        "designer": {
+          "value": "史晓川（综合体）",
+          "sources": [
+            "https://zh.wikipedia.org/wiki/东南大学"
+          ],
+          "status": "verified"
+        }
+      },
+      "modeling_notes": [
+        "圆柱主体 + 竖向分格 + 弧形基座",
+        "项目文档提到环绕玻璃幕墙带与浅锥/穹顶屋冠，需以参考图复核"
+      ],
+      "reference_images": [
+        "circular_auditorium/southwest_view_circular_hall_and_auditorium.jpg",
+        "jiao_tingbiao_hall/aerial_student_hall_complex.jpg"
+      ],
+      "missing_views": [
+        "其他角度近景",
+        "层数/高度数据"
+      ]
+    },
+    {
+      "id": "south_gate",
+      "name": "东南大学九龙湖校区南门（南大门）",
+      "aliases": [
+        "南大门"
+      ],
+      "project_ref": {
+        "doc_id": "seu_south_gate (docs/v1.2-landmark-modeling.md P1)",
+        "osm_ids": [
+          "osm:way/300020032",
+          "osm:way/300020037",
+          "osm:node/5950759198 南门"
+        ],
+        "lod2_preset": "seu_south_gate"
+      },
+      "priority": "P1",
+      "location": {
+        "value": {
+          "lat": 31.883167,
+          "lon": 118.814532
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "不适用/未公开"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floor_area_m2": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "composition": {
+          "value": "对称布置的两座方形门塔（顶部出檐），中间为刻「东南大学」字样的横向门墙，两侧伸缩门与门房（据实景图观察）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "plan_shape": {
+          "value": "OSM 中为两段门房/门墙建筑，长边近东西向（约 87–88°）",
+          "sources": [
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+          ],
+          "status": "verified"
+        },
+        "orientation": {
+          "value": "门区沿东西向展开，面向南侧校外道路/广场",
+          "sources": [
+            "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）",
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "facade_material": {
+          "value": "浅灰白色石材贴面门塔与门墙（据实景图观察）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "roof": {
+          "value": "门塔顶部为出檐平顶帽（据实景图观察）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "surroundings": {
+          "value": "门前为开阔铺装广场，门外为城市道路",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "verified"
+        }
+      },
+      "modeling_notes": [
+        "对称双塔 + 横墙 + 伸缩门",
+        "注意：项目文档描述为「牌坊/门楼（对称立柱+横梁屋檐）」，实景更接近双塔门楼，建议按实景调整"
+      ],
+      "reference_images": [
+        "south_gate/south_gate_frontal_day.jpg",
+        "south_gate/south_gate_frontal_dusk.jpg",
+        "south_gate/south_gate_panorama_dusk.jpg"
+      ],
+      "missing_views": [
+        "门区背面（校内侧）",
+        "尺寸/高度数据"
+      ]
+    },
+    {
+      "id": "north_gate",
+      "name": "东南大学九龙湖校区北门（补充）",
+      "priority": "补充",
+      "location": {
+        "value": {
+          "lat": 31.8957088,
+          "lon": 118.818084
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "composition": {
+          "value": "方形高塔 + 低矮门房与伸缩门（据实景图，阴天）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floors_above_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        }
+      },
+      "modeling_notes": [
+        "补充参考，非首批地标"
+      ],
+      "reference_images": [
+        "north_gate/north_gate_exterior.jpg"
+      ],
+      "missing_views": [
+        "多角度",
+        "尺寸数据"
+      ]
+    },
+    {
+      "id": "west_gate",
+      "name": "东南大学九龙湖校区西门（补充）",
+      "priority": "补充",
+      "location": {
+        "value": {
+          "lat": 31.8882624,
+          "lon": 118.8067098
+        },
+        "sources": [
+          "data/raw/seu_jiulonghu_full.osm（项目本地 OSM 数据，几何推算）"
+        ],
+        "status": "verified"
+      },
+      "parameters": {
+        "composition": {
+          "value": "浅色石材三开间门楼，横梁刻「东南大学」，圆柱（据实景图）",
+          "sources": [
+            "本目录实景参考图（见 manifest.json）"
+          ],
+          "status": "partial"
+        },
+        "height_m": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        },
+        "floors_above_ground": {
+          "value": null,
+          "sources": [],
+          "status": "unverified",
+          "note": "未公开/待核实"
+        }
+      },
+      "modeling_notes": [
+        "补充参考，非首批地标"
+      ],
+      "reference_images": [
+        "west_gate/west_gate_close.jpg"
+      ],
+      "missing_views": [
+        "多角度",
+        "尺寸数据"
+      ]
+    }
+  ]
+}

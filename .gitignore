@@ -17,3 +17,9 @@ Thumbs.db
 .idea/
 desktop/release/
 app/release/
+
+# Large raw reference photos kept locally on box (metadata/manifests stay tracked)
+data/references/**/*.jpg
+data/references/**/*.jpeg
+data/references/**/*.png
+data/references/**/*.webp

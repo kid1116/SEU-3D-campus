@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import type { PerformanceMetrics } from '../types/scene';
 import { LightingManager } from './lighting';
+import { applyPbrSetToMaterial, ensureMetricUVs, pbrTextureLibrary } from './textures';
 
 export type CameraViewPreset = 'perspective' | 'top' | 'south' | 'north' | 'east' | 'west';
 
@@ -52,10 +54,13 @@ export class CampusViewport {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
+    pbrTextureLibrary.setMaxAnisotropy(this.renderer.capabilities.getMaxAnisotropy());
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
+    const fallbackEnvRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    this.scene.environment = fallbackEnvRT.texture;
+    this.scene.environmentIntensity = 0.72;
     pmrem.dispose();
+    this.loadSunnyHdriEnvironment(fallbackEnvRT);
     container.appendChild(this.renderer.domElement);
 
     this.labelRenderer = new CSS2DRenderer();
@@ -87,13 +92,22 @@ export class CampusViewport {
 
     this.lighting = new LightingManager(this.scene);
 
-    // 地面底板（接收阴影，Y=-0.05 避免与道路/水体/绿地发生 z-fighting）
+    // 地面底板（接收阴影，叠加浅色广场石材铺装微肌理，Y=-0.08 避免与道路/水体/绿地 z-fighting）
     const groundGeo = new THREE.PlaneGeometry(4000, 4000);
     groundGeo.rotateX(-Math.PI / 2);
+    groundGeo.deleteAttribute('uv');
+    ensureMetricUVs(groundGeo);
     const groundMat = new THREE.MeshStandardMaterial({
-      color: 0xe9edf2,
+      color: 0xe6e9ee,
       roughness: 0.96,
       metalness: 0.0,
+    });
+    applyPbrSetToMaterial(groundMat, 'plaza_stone_paving', {
+      preserveTint: true,
+      tintStrength: 0.55,
+      roughness: 0.96,
+      metalness: 0.0,
+      envMapIntensity: 0.45,
     });
     this.groundPlane = new THREE.Mesh(groundGeo, groundMat);
     this.groundPlane.position.y = -0.08;
@@ -272,6 +286,27 @@ export class CampusViewport {
       this.onMetrics?.(this.getMetrics());
     }
   };
+
+  private loadSunnyHdriEnvironment(fallbackRT: THREE.WebGLRenderTarget): void {
+    const rgbeLoader = new RGBELoader();
+    rgbeLoader.load(
+      './data/textures/hdri/noon_grass_1k.hdr',
+      (hdr) => {
+        hdr.mapping = THREE.EquirectangularReflectionMapping;
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
+        pmrem.compileEquirectangularShader();
+        const hdriRT = pmrem.fromEquirectangular(hdr);
+        this.scene.environment = hdriRT.texture;
+        hdr.dispose();
+        pmrem.dispose();
+        fallbackRT.dispose();
+      },
+      undefined,
+      () => {
+        // 加载失败时静默保留 RoomEnvironment 兜底
+      }
+    );
+  }
 
   public dispose(): void {
     cancelAnimationFrame(this.rafId);
