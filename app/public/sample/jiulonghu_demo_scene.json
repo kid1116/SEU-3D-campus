@@ -1,0 +1,218 @@
+{
+  "schema_version": "0.1",
+  "name": "东南大学九龙湖校区核心切片（离线示意样例）",
+  "crs": {
+    "input": "EPSG:4326",
+    "local": "ENU",
+    "up_axis": "z",
+    "unit": "meter"
+  },
+  "origin": {
+    "lon": 118.8205,
+    "lat": 31.8886,
+    "alt": 12.0
+  },
+  "bounds": {
+    "min_x": -320,
+    "min_y": -260,
+    "max_x": 320,
+    "max_y": 260
+  },
+  "defaults": {
+    "building_height": 15.0,
+    "level_height": 3.6,
+    "road_width": {
+      "primary": 14.0,
+      "secondary": 9.0,
+      "residential": 6.0,
+      "footway": 3.0,
+      "default": 5.0
+    },
+    "roof": "flat"
+  },
+  "buildings": [
+    {
+      "id": "demo:bldg/liwenzheng-library",
+      "name": "李文正图书馆",
+      "polygon": [
+        [-48, -32], [48, -32], [48, 32], [-48, 32], [-48, -32]
+      ],
+      "holes": [
+        [[-14, -10], [14, -10], [14, 10], [-14, 10], [-14, -10]]
+      ],
+      "height": 26.0,
+      "levels": 6,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "library",
+        "用途": "图书馆（示例数据）"
+      }
+    },
+    {
+      "id": "demo:bldg/jizhong-hall",
+      "name": "纪忠楼",
+      "polygon": [
+        [-195, -55], [-135, -55], [-135, -25], [-170, -25], [-170, 25], [-135, 25], [-135, 55], [-195, 55], [-195, -55]
+      ],
+      "height": 22.0,
+      "levels": 5,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "university",
+        "用途": "公共教学楼（示例数据）"
+      }
+    },
+    {
+      "id": "demo:bldg/jiaoxuelou-1",
+      "name": "教学楼一区（示意）",
+      "polygon": [
+        [-185, 95], [-105, 95], [-105, 130], [-185, 130], [-185, 95]
+      ],
+      "height": null,
+      "levels": 5,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "university",
+        "用途": "教学楼（按层数推算高度）"
+      }
+    },
+    {
+      "id": "demo:bldg/jiaoxuelou-2",
+      "name": "教学楼二区（示意）",
+      "polygon": [
+        [-185, 150], [-105, 150], [-105, 185], [-185, 185], [-185, 150]
+      ],
+      "height": 18.5,
+      "levels": 5,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "university",
+        "用途": "教学楼（示例数据）"
+      }
+    },
+    {
+      "id": "demo:bldg/jiaoda-center",
+      "name": "大学生活动中心（示意）",
+      "polygon": [
+        [130, -90], [210, -90], [210, -35], [130, -35], [130, -90]
+      ],
+      "height": 20.0,
+      "levels": 4,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "civic",
+        "用途": "文化活动中心（示例数据）"
+      }
+    },
+    {
+      "id": "demo:bldg/computer-building",
+      "name": "计算机与人工智能学院楼（示意）",
+      "polygon": [
+        [145, 75], [235, 75], [235, 115], [185, 115], [185, 155], [145, 155], [145, 75]
+      ],
+      "height": 28.0,
+      "levels": 7,
+      "min_height": 0,
+      "roof": "flat",
+      "tags": {
+        "building": "university",
+        "用途": "科研与学院办公（示例数据）"
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "demo:road/central-avenue-ew",
+      "name": "九龙湖东西主干道（示意）",
+      "line": [[-290, -110], [-120, -110], [0, -110], [120, -110], [290, -110]],
+      "type": "primary",
+      "width": 14.0
+    },
+    {
+      "id": "demo:road/library-ring-north",
+      "name": "图书馆北环路（示意）",
+      "line": [[-240, 68], [-80, 68], [80, 68], [260, 68]],
+      "type": "secondary",
+      "width": 9.0
+    },
+    {
+      "id": "demo:road/west-axis",
+      "name": "教学区南北路（示意）",
+      "line": [[-100, -210], [-100, -110], [-100, 68], [-100, 210]],
+      "type": "secondary",
+      "width": 9.0
+    },
+    {
+      "id": "demo:road/east-axis",
+      "name": "湖畔东路（示意）",
+      "line": [[112, -210], [112, -110], [112, 68], [112, 210]],
+      "type": "residential",
+      "width": 7.0
+    },
+    {
+      "id": "demo:road/lakeside-walk",
+      "name": "九龙湖滨湖步道（示意）",
+      "line": [[-70, -78], [70, -78], [88, -20], [88, 45]],
+      "type": "footway",
+      "width": 3.2
+    }
+  ],
+  "water": [
+    {
+      "id": "demo:water/jiulong-lake",
+      "name": "九龙湖（核心水域示意）",
+      "polygon": [
+        [-82, -195], [85, -195], [96, -135], [75, -125], [-75, -125], [-92, -150], [-82, -195]
+      ],
+      "kind": "lake",
+      "tags": {
+        "natural": "water",
+        "说明": "核心切片示意水体"
+      }
+    }
+  ],
+  "green": [
+    {
+      "id": "demo:green/library-south-lawn",
+      "name": "图书馆南广场草坪（示意）",
+      "polygon": [
+        [-78, -96], [78, -96], [78, -44], [-78, -44], [-78, -96]
+      ],
+      "kind": "grass",
+      "tags": {
+        "landuse": "grass"
+      }
+    },
+    {
+      "id": "demo:green/north-park",
+      "name": "中心绿地（示意）",
+      "polygon": [
+        [-78, 82], [92, 82], [92, 188], [-78, 188], [-78, 82]
+      ],
+      "kind": "park",
+      "tags": {
+        "leisure": "park"
+      }
+    },
+    {
+      "id": "demo:green/east-forest",
+      "name": "东侧林荫绿带（示意）",
+      "polygon": [
+        [135, -195], [265, -195], [265, -128], [135, -128], [135, -195]
+      ],
+      "kind": "forest",
+      "tags": {
+        "natural": "wood"
+      }
+    }
+  ],
+  "terrain": null,
+  "sources": [
+    "离线示意样例：用于前端查看器在正式 OSM 数据产出前的独立验证与联调（非实测坐标）"
+  ]
+}

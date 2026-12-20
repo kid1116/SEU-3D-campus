@@ -1,0 +1,122 @@
+name: seu-jiulonghu-campus
+output_stem: campus_scene
+area:
+  # 东南大学九龙湖校区整体外围框架（含校园边界、南/北/东/西门、九龙湖、教学区、梅/桃/橘园）
+  center: [118.8156, 31.8891]
+  bbox: [118.8048, 31.8810, 118.8266, 31.8975]
+  campus_boundary_way: "171389014"
+inputs:
+  osm: ../data/raw/seu_jiulonghu_full.osm
+  dem: null
+output_dir: ../data/processed
+defaults:
+  building_height: 15.0
+  level_height: 3.6
+  road_width:
+    primary: 14.0
+    secondary: 10.0
+    tertiary: 8.0
+    residential: 6.0
+    service: 5.0
+    unclassified: 6.0
+    footway: 2.5
+    path: 2.0
+    cycleway: 2.5
+    pedestrian: 4.0
+    steps: 2.5
+    default: 4.0
+  roof: flat
+# 地标标注规则（对齐 03-data-contracts.md v0.2：category 枚举 + priority 1/2 + 缺省高度估算）
+landmarks:
+  - match: "李文正图书馆"
+    category: "library"
+    priority: 1
+    fallback_height: 28.0
+  - match: "九龙湖体育馆"
+    category: "gym"
+    priority: 1
+    fallback_height: 22.0
+  - match: "焦廷标馆"
+    category: "landmark"
+    priority: 1
+    fallback_height: 18.0
+  - match: "圆形报告厅"
+    category: "landmark"
+    priority: 2
+    fallback_height: 14.0
+  - match: "行政办公楼"
+    category: "landmark"
+    priority: 1
+    fallback_height: 24.0
+  - match: "大学生活动中心"
+    category: "landmark"
+    priority: 2
+    fallback_height: 16.0
+  - match: "田家炳楼"
+    category: "teaching"
+    priority: 2
+    fallback_height: 20.0
+  - match: "金智楼"
+    category: "teaching"
+    priority: 2
+    fallback_height: 20.0
+  - match: "计算机楼"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "软件楼"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼1"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼2"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼3"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼4"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼5"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼6"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼7"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "教学楼8"
+    category: "teaching"
+    priority: 2
+    fallback_height: 18.0
+  - match: "梅园食堂"
+    category: "canteen"
+    priority: 2
+    fallback_height: 10.0
+  - match: "桃园食堂"
+    category: "canteen"
+    priority: 2
+    fallback_height: 10.0
+  - match: "橘园食堂"
+    category: "canteen"
+    priority: 2
+    fallback_height: 10.0
+  - match: "九龙湖"
+    exact: true
+    category: "lake"
+    priority: 1
+  - match: "月牙湾"
+    exact: true
+    category: "lake"
+    priority: 2

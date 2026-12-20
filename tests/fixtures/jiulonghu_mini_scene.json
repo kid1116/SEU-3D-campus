@@ -1,0 +1,194 @@
+{
+  "schema_version": "0.2",
+  "name": "seu-jiulonghu-core-mini",
+  "crs": {
+    "input": "EPSG:4326",
+    "local": "ENU",
+    "up_axis": "z",
+    "unit": "meter"
+  },
+  "origin": {
+    "lon": 118.8205,
+    "lat": 31.8865,
+    "alt": 0.0
+  },
+  "bounds": {
+    "min_x": -400.0,
+    "min_y": -300.0,
+    "max_x": 400.0,
+    "max_y": 300.0
+  },
+  "defaults": {
+    "building_height": 12.0,
+    "level_height": 3.2,
+    "road_width": {
+      "primary": 12.0,
+      "secondary": 8.0,
+      "residential": 6.0,
+      "footway": 2.0,
+      "default": 4.0
+    },
+    "roof": "flat"
+  },
+  "buildings": [
+    {
+      "id": "osm:way/seu_lib_01",
+      "name": "李文正图书馆",
+      "polygon": [
+        [-45.0, -30.0],
+        [45.0, -30.0],
+        [45.0, 30.0],
+        [-45.0, 30.0],
+        [-45.0, -30.0]
+      ],
+      "height": 24.0,
+      "levels": 5,
+      "min_height": 0.0,
+      "roof": "flat",
+      "tags": {
+        "building": "university",
+        "amenity": "library"
+      }
+    },
+    {
+      "id": "osm:way/seu_teach_01",
+      "name": "教学楼J1",
+      "polygon": [
+        [-160.0, 60.0],
+        [-80.0, 60.0],
+        [-80.0, 110.0],
+        [-160.0, 110.0],
+        [-160.0, 60.0]
+      ],
+      "height": null,
+      "levels": 5,
+      "min_height": 0.0,
+      "roof": "flat",
+      "tags": {
+        "building": "university"
+      }
+    },
+    {
+      "id": "osm:way/seu_teach_02",
+      "name": "教学楼J2",
+      "polygon": [
+        [90.0, 60.0],
+        [170.0, 60.0],
+        [170.0, 110.0],
+        [90.0, 110.0],
+        [90.0, 60.0]
+      ],
+      "height": 18.0,
+      "levels": 5,
+      "min_height": 0.0,
+      "roof": "flat",
+      "tags": {
+        "building": "university"
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "osm:way/seu_road_main_ew",
+      "name": "校园东西主干道",
+      "line": [
+        [-350.0, -60.0],
+        [0.0, -60.0],
+        [350.0, -60.0]
+      ],
+      "type": "primary",
+      "width": 12.0
+    },
+    {
+      "id": "osm:way/seu_road_ns",
+      "name": "图书馆东侧支路",
+      "line": [
+        [65.0, -200.0],
+        [65.0, 200.0]
+      ],
+      "type": "secondary",
+      "width": null
+    }
+  ],
+  "water": [
+    {
+      "id": "osm:way/seu_jiulonghu_lake",
+      "name": "九龙湖水体（核心切片）",
+      "polygon": [
+        [-200.0, -220.0],
+        [40.0, -220.0],
+        [40.0, -90.0],
+        [-200.0, -90.0],
+        [-200.0, -220.0]
+      ],
+      "kind": "lake"
+    }
+  ],
+  "green": [
+    {
+      "id": "osm:way/seu_central_lawn",
+      "name": "图书馆北侧草坪",
+      "polygon": [
+        [-50.0, 50.0],
+        [50.0, 50.0],
+        [50.0, 120.0],
+        [-50.0, 120.0],
+        [-50.0, 50.0]
+      ],
+      "kind": "grass"
+    }
+  ],
+  "campus_boundary": {
+    "name": "东南大学九龙湖校区（核心测试切片）",
+    "polygon": [
+      [-380.0, -280.0],
+      [380.0, -280.0],
+      [380.0, 280.0],
+      [-380.0, 280.0],
+      [-380.0, -280.0]
+    ],
+    "gates": [
+      {
+        "id": "gate-south",
+        "name": "南门",
+        "position": [0.0, -280.0, 0.0]
+      }
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "lm-library",
+      "name": "李文正图书馆",
+      "category": "library",
+      "position": [0.0, 0.0, 24.0],
+      "building_id": "osm:way/seu_lib_01",
+      "priority": 1,
+      "description": "东南大学九龙湖校区核心地标图书馆"
+    },
+    {
+      "id": "lm-teach-j1",
+      "name": "教学楼J1",
+      "category": "teaching",
+      "position": [-120.0, 85.0, 16.0],
+      "building_id": "osm:way/seu_teach_01",
+      "priority": 1,
+      "description": "核心教学楼"
+    },
+    {
+      "id": "lm-lake",
+      "name": "九龙湖",
+      "category": "lake",
+      "position": [-80.0, -155.0, 0.5],
+      "building_id": null,
+      "priority": 1,
+      "description": "校园中心水体"
+    }
+  ],
+  "terrain": null,
+  "sources": [
+    {
+      "name": "synthetic-offline-fixture",
+      "note": "Offline regression fixture for SEU Jiulonghu core slice (v0.2 contract)"
+    }
+  ]
+}

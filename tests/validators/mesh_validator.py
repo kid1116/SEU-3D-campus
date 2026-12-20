@@ -1,0 +1,467 @@
+"""Offline 3D asset validator for glTF 2.0 (.glb / .gltf) and Wavefront OBJ (.obj).
+
+Checks:
+1. File & container legality (GLB magic/version/chunks, JSON schema, buffer bounds).
+2. Geometry integrity (finite vertices, valid indices, degenerate triangles).
+3. Normal orientation & watertightness (signed volume > 0 for closed buildings;
+   boundary edge / broken-face detection; upward normals for ground/road/water/green).
+4. Coordinate scale & axis convention (glTF Y-up, OBJ Z-up by default).
+5. Building 3D AABB overlap detection & category node grouping.
+"""
+
+from __future__ import annotations
+
+import json
+import struct
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .scene_validator import ValidationReport
+
+
+GLTF_COMPONENT_DTYPES = {
+    5120: np.int8,
+    5121: np.uint8,
+    5122: np.int16,
+    5123: np.uint16,
+    5125: np.uint32,
+    5126: np.float32,
+}
+
+GLTF_TYPE_COUNTS = {
+    "SCALAR": 1,
+    "VEC2": 2,
+    "VEC3": 3,
+    "VEC4": 4,
+    "MAT2": 4,
+    "MAT3": 9,
+    "MAT4": 16,
+}
+
+EXPECTED_CATEGORIES = ("buildings", "roads", "water", "green", "boundary")
+
+
+def enu_to_gltf(xyz: np.ndarray) -> np.ndarray:
+    """Convert ENU (Z-up) coordinates to glTF (Y-up): (x, y, z) -> (x, z, -y)."""
+    arr = np.asarray(xyz, dtype=np.float64)
+    return np.stack([arr[..., 0], arr[..., 2], -arr[..., 1]], axis=-1)
+
+
+def gltf_to_enu(xyz: np.ndarray) -> np.ndarray:
+    """Convert glTF (Y-up) coordinates to ENU (Z-up): (x, y, z) -> (x, -z, y)."""
+    arr = np.asarray(xyz, dtype=np.float64)
+    return np.stack([arr[..., 0], -arr[..., 2], arr[..., 1]], axis=-1)
+
+
+def _read_accessor(gltf: dict[str, Any], bin_data: bytes, accessor_idx: int) -> np.ndarray:
+    acc = gltf["accessors"][accessor_idx]
+    bv = gltf["bufferViews"][acc["bufferView"]]
+    comp_type = acc["componentType"]
+    if comp_type not in GLTF_COMPONENT_DTYPES:
+        raise ValueError(f"Unsupported componentType {comp_type}")
+    dtype = np.dtype(GLTF_COMPONENT_DTYPES[comp_type]).newbyteorder("<")
+    n_comp = GLTF_TYPE_COUNTS[acc["type"]]
+    count = int(acc["count"])
+    offset = int(bv.get("byteOffset", 0)) + int(acc.get("byteOffset", 0))
+    byte_stride = bv.get("byteStride")
+    elem_size = dtype.itemsize * n_comp
+
+    if byte_stride is None or byte_stride == elem_size:
+        end = offset + count * elem_size
+        if end > len(bin_data):
+            raise ValueError(f"Accessor {accessor_idx} exceeds binary buffer length ({end} > {len(bin_data)})")
+        arr = np.frombuffer(bin_data, dtype=dtype, count=count * n_comp, offset=offset)
+        return arr.reshape((count, n_comp)) if n_comp > 1 else arr.copy()
+
+    # Strided read
+    out = np.empty((count, n_comp), dtype=dtype)
+    for i in range(count):
+        pos = offset + i * byte_stride
+        out[i] = np.frombuffer(bin_data, dtype=dtype, count=n_comp, offset=pos)
+    return out if n_comp > 1 else out[:, 0]
+
+
+def _analyze_triangle_mesh(
+    positions: np.ndarray,
+    indices: np.ndarray,
+    *,
+    is_closed_solid: bool,
+    up_axis: str = "y",
+    area_eps: float = 1e-6,
+) -> dict[str, Any]:
+    """Compute geometric quality metrics for a triangle mesh."""
+    tris = indices.reshape(-1, 3)
+    v0 = positions[tris[:, 0]]
+    v1 = positions[tris[:, 1]]
+    v2 = positions[tris[:, 2]]
+
+    cross = np.cross(v1 - v0, v2 - v0)
+    areas = 0.5 * np.linalg.norm(cross, axis=1)
+    degenerate_count = int(np.sum(areas < area_eps))
+
+    # Signed volume (valid for closed solids; >0 means outward CCW normals)
+    signed_volume = float(np.sum(np.einsum("ij,ij->i", v0, cross)) / 6.0)
+
+    # Edge manifoldness & boundary (open/broken face) detection
+    # Use quantized vertex positions to catch welded/unwelded boundary edges robustly
+    quant = np.round(positions * 1e4).astype(np.int64)
+    uniq_pts, inv = np.unique(quant, axis=0, return_inverse=True)
+    _ = uniq_pts
+    qtris = inv[tris]
+    undirected_edges: Counter[tuple[int, int]] = Counter()
+    directed_edges: Counter[tuple[int, int]] = Counter()
+    for a, b, c in qtris:
+        for u, v in ((int(a), int(b)), (int(b), int(c)), (int(c), int(a))):
+            if u == v:
+                continue
+            undirected_edges[(u, v) if u < v else (v, u)] += 1
+            directed_edges[(u, v)] += 1
+
+    boundary_edges = sum(1 for cnt in undirected_edges.values() if cnt == 1)
+    non_manifold_edges = sum(1 for cnt in undirected_edges.values() if cnt > 2)
+    winding_conflicts = sum(
+        1 for (u, v), cnt in directed_edges.items() if cnt > 1
+    )
+
+    # Upward normal check for planar ground/road/water/green layers
+    up_idx = 1 if up_axis == "y" else 2
+    valid_mask = areas >= area_eps
+    upward_ratio = 1.0
+    if np.any(valid_mask):
+        normals = cross[valid_mask] / (2.0 * areas[valid_mask, None])
+        upward_ratio = float(np.mean(normals[:, up_idx] > 0.0))
+
+    return {
+        "vertex_count": int(len(positions)),
+        "triangle_count": int(len(tris)),
+        "degenerate_triangles": degenerate_count,
+        "signed_volume": signed_volume,
+        "boundary_edges": int(boundary_edges),
+        "non_manifold_edges": int(non_manifold_edges),
+        "winding_conflicts": int(winding_conflicts),
+        "upward_normal_ratio": upward_ratio,
+        "bbox_min": positions.min(axis=0).tolist(),
+        "bbox_max": positions.max(axis=0).tolist(),
+        "is_closed_solid": is_closed_solid,
+    }
+
+
+def _aabb_overlap_3d(min_a: list[float], max_a: list[float], min_b: list[float], max_b: list[float], tol: float = 1e-2) -> bool:
+    for k in range(3):
+        if max_a[k] <= min_b[k] + tol or max_b[k] <= min_a[k] + tol:
+            return False
+    return True
+
+
+def _build_node_category_map(gltf: dict[str, Any]) -> dict[int, str]:
+    nodes = gltf.get("nodes", [])
+    cat_map: dict[int, str] = {}
+
+    def dfs(node_idx: int, inherited_cat: str | None) -> None:
+        node = nodes[node_idx]
+        name = str(node.get("name", ""))
+        extras = node.get("extras") or {}
+        cat = inherited_cat
+        if name in EXPECTED_CATEGORIES:
+            cat = name
+        elif isinstance(extras, dict) and extras.get("category") in EXPECTED_CATEGORIES:
+            cat = extras["category"]
+        if cat is not None:
+            cat_map[node_idx] = cat
+        for child in node.get("children", []):
+            dfs(child, cat)
+
+    scenes = gltf.get("scenes", [])
+    if scenes:
+        scene_idx = gltf.get("scene", 0)
+        for root_idx in scenes[scene_idx].get("nodes", []):
+            dfs(root_idx, None)
+    else:
+        for i in range(len(nodes)):
+            dfs(i, None)
+    return cat_map
+
+
+def validate_glb_file(path: str | Path, expected_up_axis: str = "y") -> ValidationReport:
+    report = ValidationReport()
+    p = Path(path)
+    if not p.exists():
+        report.add_error(f"GLB file not found: {p}")
+        return report
+
+    raw = p.read_bytes()
+    if len(raw) < 20:
+        report.add_error(f"GLB file too small ({len(raw)} bytes).")
+        return report
+
+    magic, version, total_len = struct.unpack_from("<4sII", raw, 0)
+    if magic != b"glTF":
+        report.add_error(f"Invalid GLB magic header: {magic!r} (expected b'glTF').")
+        return report
+    if version != 2:
+        report.add_error(f"Unsupported glTF version: {version} (expected 2).")
+        return report
+    if total_len != len(raw):
+        report.add_error(f"GLB length mismatch: header says {total_len}, file is {len(raw)} bytes.")
+        return report
+
+    offset = 12
+    gltf_json: dict[str, Any] | None = None
+    bin_data = b""
+
+    while offset + 8 <= len(raw):
+        chunk_len, chunk_type = struct.unpack_from("<I4s", raw, offset)
+        offset += 8
+        if offset + chunk_len > len(raw):
+            report.add_error(f"GLB chunk {chunk_type!r} truncated.")
+            return report
+        chunk_bytes = raw[offset : offset + chunk_len]
+        offset += chunk_len
+        if chunk_type == b"JSON":
+            try:
+                gltf_json = json.loads(chunk_bytes.decode("utf-8"))
+            except Exception as exc:
+                report.add_error(f"Invalid JSON chunk in GLB: {exc}")
+                return report
+        elif chunk_type == b"BIN\x00":
+            bin_data = chunk_bytes
+
+    if gltf_json is None:
+        report.add_error("GLB missing JSON chunk.")
+        return report
+
+    return _validate_gltf_structure(gltf_json, bin_data, expected_up_axis=expected_up_axis, report=report)
+
+
+def _validate_gltf_structure(
+    gltf: dict[str, Any],
+    bin_data: bytes,
+    *,
+    expected_up_axis: str = "y",
+    report: ValidationReport | None = None,
+) -> ValidationReport:
+    report = report or ValidationReport()
+
+    asset = gltf.get("asset", {})
+    if not str(asset.get("version", "")).startswith("2."):
+        report.add_error(f"glTF asset.version must be 2.x, got {asset.get('version')!r}.")
+
+    nodes = gltf.get("nodes", [])
+    meshes = gltf.get("meshes", [])
+    if not meshes:
+        report.add_error("glTF contains no meshes.")
+        return report
+
+    node_cat_map = _build_node_category_map(gltf)
+    categories_present = set(node_cat_map.values())
+    total_vertices = 0
+    total_triangles = 0
+    total_degenerate = 0
+    total_boundary_edges_buildings = 0
+    flipped_buildings = 0
+    flipped_ground_meshes = 0
+    building_aabbs: list[tuple[str, list[float], list[float]]] = []
+    global_min = np.array([np.inf, np.inf, np.inf], dtype=np.float64)
+    global_max = np.array([-np.inf, -np.inf, -np.inf], dtype=np.float64)
+
+    for node_idx, node in enumerate(nodes):
+        if "mesh" not in node:
+            continue
+        mesh_idx = node["mesh"]
+        mesh = meshes[mesh_idx]
+        node_name = str(node.get("name", f"node_{node_idx}"))
+        cat = node_cat_map.get(node_idx, "unknown")
+        is_building = cat == "buildings"
+
+        for prim_idx, prim in enumerate(mesh.get("primitives", [])):
+            attrs = prim.get("attributes", {})
+            if "POSITION" not in attrs:
+                report.add_error(f"Node '{node_name}' primitive {prim_idx} missing POSITION attribute.")
+                continue
+            try:
+                pos = _read_accessor(gltf, bin_data, attrs["POSITION"]).astype(np.float64)
+            except Exception as exc:
+                report.add_error(f"Node '{node_name}' failed to read POSITION: {exc}")
+                continue
+
+            if pos.ndim != 2 or pos.shape[1] != 3 or len(pos) == 0:
+                report.add_error(f"Node '{node_name}' invalid POSITION shape {pos.shape}.")
+                continue
+            if not np.all(np.isfinite(pos)):
+                report.add_error(f"Node '{node_name}' contains NaN or Inf vertex positions.")
+                continue
+
+            if "indices" in prim:
+                try:
+                    indices = _read_accessor(gltf, bin_data, prim["indices"]).astype(np.int64).ravel()
+                except Exception as exc:
+                    report.add_error(f"Node '{node_name}' failed to read indices: {exc}")
+                    continue
+                if len(indices) % 3 != 0:
+                    report.add_error(f"Node '{node_name}' index count {len(indices)} not divisible by 3.")
+                    continue
+                if indices.min() < 0 or indices.max() >= len(pos):
+                    report.add_error(f"Node '{node_name}' has out-of-range vertex index.")
+                    continue
+            else:
+                if len(pos) % 3 != 0:
+                    report.add_error(f"Node '{node_name}' non-indexed vertex count {len(pos)} not divisible by 3.")
+                    continue
+                indices = np.arange(len(pos), dtype=np.int64)
+
+            stats = _analyze_triangle_mesh(
+                pos,
+                indices,
+                is_closed_solid=is_building,
+                up_axis=expected_up_axis,
+            )
+            total_vertices += stats["vertex_count"]
+            total_triangles += stats["triangle_count"]
+            total_degenerate += stats["degenerate_triangles"]
+
+            global_min = np.minimum(global_min, np.array(stats["bbox_min"]))
+            global_max = np.maximum(global_max, np.array(stats["bbox_max"]))
+
+            if stats["degenerate_triangles"] > 0:
+                report.add_warning(
+                    f"Node '{node_name}' has {stats['degenerate_triangles']} degenerate triangles."
+                )
+
+            if is_building:
+                if stats["boundary_edges"] > 0:
+                    total_boundary_edges_buildings += stats["boundary_edges"]
+                    report.add_error(
+                        f"Building '{node_name}' has {stats['boundary_edges']} open boundary edges (broken/non-watertight mesh)."
+                    )
+                if stats["signed_volume"] <= 0:
+                    flipped_buildings += 1
+                    report.add_error(
+                        f"Building '{node_name}' has non-positive signed volume ({stats['signed_volume']:.3f}); normals may be inverted."
+                    )
+                if stats["winding_conflicts"] > 0:
+                    report.add_error(
+                        f"Building '{node_name}' has {stats['winding_conflicts']} inconsistent edge windings."
+                    )
+                building_aabbs.append((node_name, stats["bbox_min"], stats["bbox_max"]))
+            elif cat in ("roads", "water", "green"):
+                if stats["upward_normal_ratio"] < 0.99:
+                    flipped_ground_meshes += 1
+                    report.add_error(
+                        f"Ground feature '{node_name}' ({cat}) has downward-facing triangles "
+                        f"(upward_ratio={stats['upward_normal_ratio']:.3f})."
+                    )
+
+    # Check 3D AABB overlaps between buildings
+    overlap_3d = 0
+    for i in range(len(building_aabbs)):
+        name_a, min_a, max_a = building_aabbs[i]
+        for j in range(i + 1, len(building_aabbs)):
+            name_b, min_b, max_b = building_aabbs[j]
+            if _aabb_overlap_3d(min_a, max_a, min_b, max_b):
+                overlap_3d += 1
+                report.add_warning(f"3D AABB overlap between buildings '{name_a}' and '{name_b}'.")
+
+    span = (global_max - global_min) if np.all(np.isfinite(global_min)) else np.zeros(3)
+    if np.all(np.isfinite(global_min)) and max(span[0], span[2]) < 1.0:
+        report.add_error(f"Scene horizontal span {span.tolist()} < 1m; possible degree/scale error.")
+
+    report.metrics = {
+        "node_count": len(nodes),
+        "mesh_count": len(meshes),
+        "vertex_count": total_vertices,
+        "triangle_count": total_triangles,
+        "degenerate_triangles": total_degenerate,
+        "building_boundary_edges": total_boundary_edges_buildings,
+        "flipped_buildings": flipped_buildings,
+        "flipped_ground_meshes": flipped_ground_meshes,
+        "building_3d_aabb_overlaps": overlap_3d,
+        "categories_present": sorted(categories_present),
+        "bbox_min": global_min.tolist() if np.all(np.isfinite(global_min)) else None,
+        "bbox_max": global_max.tolist() if np.all(np.isfinite(global_max)) else None,
+    }
+    return report
+
+
+def validate_obj_file(path: str | Path, expected_up_axis: str = "z") -> ValidationReport:
+    """Validate a Wavefront OBJ file (defaults to ENU Z-up per docs/03-data-contracts.md)."""
+    report = ValidationReport()
+    p = Path(path)
+    if not p.exists():
+        report.add_error(f"OBJ file not found: {p}")
+        return report
+
+    vertices: list[tuple[float, float, float]] = []
+    faces_by_group: dict[str, list[tuple[int, int, int]]] = {}
+    current_group = "default"
+
+    for lineno, raw_line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        cmd = parts[0]
+        if cmd == "v":
+            if len(parts) < 4:
+                report.add_error(f"OBJ line {lineno}: malformed vertex '{line}'.")
+                continue
+            try:
+                x, y, z = float(parts[1]), float(parts[2]), float(parts[3])
+            except ValueError:
+                report.add_error(f"OBJ line {lineno}: non-numeric vertex '{line}'.")
+                continue
+            if not (np.isfinite(x) and np.isfinite(y) and np.isfinite(z)):
+                report.add_error(f"OBJ line {lineno}: NaN/Inf vertex.")
+                continue
+            vertices.append((x, y, z))
+        elif cmd in ("o", "g") and len(parts) >= 2:
+            current_group = parts[1]
+        elif cmd == "f":
+            if len(parts) < 4:
+                report.add_error(f"OBJ line {lineno}: face with fewer than 3 vertices.")
+                continue
+            v_idxs: list[int] = []
+            for tok in parts[1:]:
+                idx_str = tok.split("/")[0]
+                idx = int(idx_str)
+                idx = idx - 1 if idx > 0 else len(vertices) + idx
+                if idx < 0 or idx >= len(vertices):
+                    report.add_error(f"OBJ line {lineno}: vertex index {idx_str} out of range.")
+                    v_idxs = []
+                    break
+                v_idxs.append(idx)
+            # Fan-triangulate polygons with >3 vertices
+            for k in range(1, len(v_idxs) - 1):
+                faces_by_group.setdefault(current_group, []).append((v_idxs[0], v_idxs[k], v_idxs[k + 1]))
+
+    if not vertices:
+        report.add_error("OBJ contains no vertices.")
+        return report
+
+    pos = np.asarray(vertices, dtype=np.float64)
+    total_tris = 0
+    total_degen = 0
+    for grp, tris_list in faces_by_group.items():
+        if not tris_list:
+            continue
+        idx_arr = np.asarray(tris_list, dtype=np.int64).ravel()
+        is_building = grp.startswith("buildings") or "building" in grp.lower()
+        stats = _analyze_triangle_mesh(pos, idx_arr, is_closed_solid=is_building, up_axis=expected_up_axis)
+        total_tris += stats["triangle_count"]
+        total_degen += stats["degenerate_triangles"]
+        if is_building and stats["boundary_edges"] > 0:
+            report.add_error(f"OBJ group '{grp}' has {stats['boundary_edges']} open boundary edges.")
+        if is_building and stats["signed_volume"] <= 0:
+            report.add_error(f"OBJ group '{grp}' has non-positive signed volume ({stats['signed_volume']:.3f}).")
+
+    report.metrics = {
+        "vertex_count": len(vertices),
+        "triangle_count": total_tris,
+        "group_count": len(faces_by_group),
+        "degenerate_triangles": total_degen,
+        "bbox_min": pos.min(axis=0).tolist(),
+        "bbox_max": pos.max(axis=0).tolist(),
+    }
+    return report

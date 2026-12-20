@@ -1,0 +1,26 @@
+name: seu-jiulonghu-core
+area:
+  # 东南大学九龙湖校区核心区（李文正图书馆、教学楼群、九龙湖与月牙湾）
+  center: [118.8195, 31.8869]   # [lon, lat] WGS84
+  bbox: [118.8145, 31.8830, 118.8245, 31.8908]  # [min_lon, min_lat, max_lon, max_lat]
+inputs:
+  osm: ../data/raw/seu_jiulonghu_core.osm
+  dem: null
+output_dir: ../data/processed/seu_jiulonghu_core
+defaults:
+  building_height: 15.0
+  level_height: 3.6
+  road_width:
+    primary: 14.0
+    secondary: 10.0
+    tertiary: 8.0
+    residential: 6.0
+    service: 5.0
+    unclassified: 6.0
+    footway: 2.5
+    path: 2.0
+    cycleway: 2.5
+    pedestrian: 4.0
+    steps: 2.5
+    default: 4.0
+  roof: flat

@@ -1,0 +1,572 @@
+{
+  "scene_name": "seu-jiulonghu-campus",
+  "origin": {
+    "lon": 118.8156,
+    "lat": 31.8891,
+    "alt": 0.0
+  },
+  "count": 33,
+  "landmarks": [
+    {
+      "id": "osm:way/92365241",
+      "name": "九龙湖",
+      "category": "water",
+      "role": "核心水体",
+      "height": 0.02,
+      "center_enu": [
+        -609.92,
+        844.02,
+        0.02
+      ],
+      "center_gltf": [
+        -609.92,
+        0.02,
+        -844.02
+      ]
+    },
+    {
+      "id": "osm:way/332131128",
+      "name": "九龙湖",
+      "category": "water",
+      "role": "核心水体",
+      "height": 0.02,
+      "center_enu": [
+        -569.3,
+        371.5,
+        0.02
+      ],
+      "center_gltf": [
+        -569.3,
+        0.02,
+        -371.5
+      ]
+    },
+    {
+      "id": "osm:way/332132208",
+      "name": "月牙湾",
+      "category": "water",
+      "role": "景观水体",
+      "height": 0.02,
+      "center_enu": [
+        -257.28,
+        -75.31,
+        0.02
+      ],
+      "center_gltf": [
+        -257.28,
+        0.02,
+        75.31
+      ]
+    },
+    {
+      "id": "osm:way/630686644",
+      "name": "九龙湖体育馆",
+      "category": "buildings",
+      "role": "体育场馆",
+      "height": 22.0,
+      "center_enu": [
+        562.62,
+        -6.11,
+        22.0
+      ],
+      "center_gltf": [
+        562.62,
+        22.0,
+        6.11
+      ]
+    },
+    {
+      "id": "osm:way/300030310",
+      "name": "李文正图书馆",
+      "category": "buildings",
+      "role": "核心地标·图书馆",
+      "height": 28.0,
+      "center_enu": [
+        -143.42,
+        81.95,
+        28.0
+      ],
+      "center_gltf": [
+        -143.42,
+        28.0,
+        -81.95
+      ]
+    },
+    {
+      "id": "osm:way/300020021",
+      "name": "桃园食堂",
+      "category": "buildings",
+      "role": "生活服务",
+      "height": 10.0,
+      "center_enu": [
+        458.34,
+        248.92,
+        10.0
+      ],
+      "center_gltf": [
+        458.34,
+        10.0,
+        -248.92
+      ]
+    },
+    {
+      "id": "osm:way/299961611",
+      "name": "橘园食堂",
+      "category": "buildings",
+      "role": "生活服务",
+      "height": 10.0,
+      "center_enu": [
+        -709.93,
+        -439.68,
+        10.0
+      ],
+      "center_gltf": [
+        -709.93,
+        10.0,
+        439.68
+      ]
+    },
+    {
+      "id": "osm:way/300020042",
+      "name": "行政办公楼",
+      "category": "buildings",
+      "role": "行政中心",
+      "height": 24.0,
+      "center_enu": [
+        -259.39,
+        -572.35,
+        24.0
+      ],
+      "center_gltf": [
+        -259.39,
+        24.0,
+        572.35
+      ]
+    },
+    {
+      "id": "osm:way/171399649",
+      "name": "梅园食堂",
+      "category": "buildings",
+      "role": "生活服务",
+      "height": 7.2,
+      "center_enu": [
+        516.78,
+        -321.8,
+        7.2
+      ],
+      "center_gltf": [
+        516.78,
+        7.2,
+        321.8
+      ]
+    },
+    {
+      "id": "osm:way/300020024",
+      "name": "焦廷标馆",
+      "category": "buildings",
+      "role": "文化场馆",
+      "height": 18.0,
+      "center_enu": [
+        510.44,
+        160.62,
+        18.0
+      ],
+      "center_gltf": [
+        510.44,
+        18.0,
+        -160.62
+      ]
+    },
+    {
+      "id": "osm:way/300030330",
+      "name": "九龙湖宾馆",
+      "category": "buildings",
+      "role": "核心水体",
+      "height": 15.0,
+      "center_enu": [
+        -839.13,
+        590.6,
+        15.0
+      ],
+      "center_gltf": [
+        -839.13,
+        15.0,
+        -590.6
+      ]
+    },
+    {
+      "id": "osm:way/299961605",
+      "name": "教学楼1",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        189.92,
+        35.53,
+        18.0
+      ],
+      "center_gltf": [
+        189.92,
+        18.0,
+        -35.53
+      ]
+    },
+    {
+      "id": "osm:way/299961615",
+      "name": "教学楼2",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        318.19,
+        64.63,
+        18.0
+      ],
+      "center_gltf": [
+        318.19,
+        18.0,
+        -64.63
+      ]
+    },
+    {
+      "id": "osm:way/299961592",
+      "name": "教学楼7",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        182.77,
+        159.69,
+        18.0
+      ],
+      "center_gltf": [
+        182.77,
+        18.0,
+        -159.69
+      ]
+    },
+    {
+      "id": "osm:way/299961622",
+      "name": "教学楼3",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        152.0,
+        90.98,
+        18.0
+      ],
+      "center_gltf": [
+        152.0,
+        18.0,
+        -90.98
+      ]
+    },
+    {
+      "id": "osm:way/299961617",
+      "name": "教学楼4",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        341.94,
+        116.24,
+        18.0
+      ],
+      "center_gltf": [
+        341.94,
+        18.0,
+        -116.24
+      ]
+    },
+    {
+      "id": "osm:way/299961595",
+      "name": "教学楼6",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        341.53,
+        158.48,
+        18.0
+      ],
+      "center_gltf": [
+        341.53,
+        18.0,
+        -158.48
+      ]
+    },
+    {
+      "id": "osm:way/300020023",
+      "name": "大学生活动中心",
+      "category": "buildings",
+      "role": "学生活动",
+      "height": 16.0,
+      "center_enu": [
+        497.5,
+        193.74,
+        16.0
+      ],
+      "center_gltf": [
+        497.5,
+        16.0,
+        -193.74
+      ]
+    },
+    {
+      "id": "osm:way/300010619",
+      "name": "田家炳楼",
+      "category": "buildings",
+      "role": "科研教学",
+      "height": 20.0,
+      "center_enu": [
+        186.03,
+        -396.83,
+        20.0
+      ],
+      "center_gltf": [
+        186.03,
+        20.0,
+        396.83
+      ]
+    },
+    {
+      "id": "osm:way/299961621",
+      "name": "金智楼",
+      "category": "buildings",
+      "role": "科研教学",
+      "height": 20.0,
+      "center_enu": [
+        -18.7,
+        -333.79,
+        20.0
+      ],
+      "center_gltf": [
+        -18.7,
+        20.0,
+        333.79
+      ]
+    },
+    {
+      "id": "osm:way/299961623",
+      "name": "计算机楼",
+      "category": "buildings",
+      "role": "院系楼宇",
+      "height": 18.0,
+      "center_enu": [
+        -214.12,
+        -348.1,
+        18.0
+      ],
+      "center_gltf": [
+        -214.12,
+        18.0,
+        348.1
+      ]
+    },
+    {
+      "id": "osm:way/299961609",
+      "name": "软件楼",
+      "category": "buildings",
+      "role": "院系楼宇",
+      "height": 18.0,
+      "center_enu": [
+        -216.52,
+        -393.02,
+        18.0
+      ],
+      "center_gltf": [
+        -216.52,
+        18.0,
+        393.02
+      ]
+    },
+    {
+      "id": "osm:way/299961586",
+      "name": "教学楼8",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        306.28,
+        189.57,
+        18.0
+      ],
+      "center_gltf": [
+        306.28,
+        18.0,
+        -189.57
+      ]
+    },
+    {
+      "id": "osm:way/299961591",
+      "name": "教学楼5",
+      "category": "buildings",
+      "role": "公共教学楼",
+      "height": 18.0,
+      "center_enu": [
+        223.83,
+        129.07,
+        18.0
+      ],
+      "center_gltf": [
+        223.83,
+        18.0,
+        -129.07
+      ]
+    },
+    {
+      "id": "osm:way/300020030",
+      "name": "圆形报告厅",
+      "category": "buildings",
+      "role": "学术报告厅",
+      "height": 14.0,
+      "center_enu": [
+        458.9,
+        154.05,
+        14.0
+      ],
+      "center_gltf": [
+        458.9,
+        14.0,
+        -154.05
+      ]
+    },
+    {
+      "id": "osm:way/300010601",
+      "name": "田家炳楼",
+      "category": "buildings",
+      "role": "科研教学",
+      "height": 20.0,
+      "center_enu": [
+        181.61,
+        -354.22,
+        20.0
+      ],
+      "center_gltf": [
+        181.61,
+        20.0,
+        354.22
+      ]
+    },
+    {
+      "id": "osm:way/630142838",
+      "name": "东南大学东门快递服务中心",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        443.75,
+        -141.39,
+        8.0
+      ],
+      "center_gltf": [
+        443.75,
+        8.0,
+        141.39
+      ]
+    },
+    {
+      "id": "osm:way/300020032",
+      "name": "东南大学九龙湖校区南门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        -127.68,
+        -652.48,
+        8.0
+      ],
+      "center_gltf": [
+        -127.68,
+        8.0,
+        652.48
+      ]
+    },
+    {
+      "id": "osm:way/300020037",
+      "name": "东南大学九龙湖校区南门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        -78.18,
+        -651.28,
+        8.0
+      ],
+      "center_gltf": [
+        -78.18,
+        8.0,
+        651.28
+      ]
+    },
+    {
+      "id": "osm:way/300162244",
+      "name": "东南大学九龙湖校区东门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        879.92,
+        -4.75,
+        8.0
+      ],
+      "center_gltf": [
+        879.92,
+        8.0,
+        4.75
+      ]
+    },
+    {
+      "id": "osm:way/300162243",
+      "name": "东南大学九龙湖校区东门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        877.99,
+        36.28,
+        8.0
+      ],
+      "center_gltf": [
+        877.99,
+        8.0,
+        -36.28
+      ]
+    },
+    {
+      "id": "osm:way/300165432",
+      "name": "东南大学九龙湖校区北门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        252.55,
+        721.41,
+        8.0
+      ],
+      "center_gltf": [
+        252.55,
+        8.0,
+        -721.41
+      ]
+    },
+    {
+      "id": "osm:way/300165442",
+      "name": "东南大学九龙湖校区北门",
+      "category": "buildings",
+      "role": "校门出入口",
+      "height": 8.0,
+      "center_enu": [
+        223.34,
+        718.63,
+        8.0
+      ],
+      "center_gltf": [
+        223.34,
+        8.0,
+        -718.63
+      ]
+    }
+  ]
+}

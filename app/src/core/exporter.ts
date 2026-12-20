@@ -1,0 +1,67 @@
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
+import type { CampusSceneData } from '../types/scene';
+
+function triggerDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * 克隆待导出场景并剥离临时选中高亮线框
+ */
+function cloneCleanRoot(root: THREE.Group): THREE.Group {
+  const clone = root.clone(true);
+  const toRemove: THREE.Object3D[] = [];
+  clone.traverse((obj) => {
+    if (obj.name === '__selection_outline__') {
+      toRemove.push(obj);
+    }
+  });
+  toRemove.forEach((obj) => obj.parent?.remove(obj));
+  return clone;
+}
+
+export async function exportSceneToGlb(root: THREE.Group, baseName = 'campus_scene'): Promise<void> {
+  const exporter = new GLTFExporter();
+  const cleanRoot = cloneCleanRoot(root);
+
+  const result = await new Promise<ArrayBuffer>((resolve, reject) => {
+    exporter.parse(
+      cleanRoot,
+      (output) => {
+        if (output instanceof ArrayBuffer) {
+          resolve(output);
+        } else {
+          reject(new Error('GLB 导出未返回二进制数据'));
+        }
+      },
+      (err) => reject(err),
+      { binary: true, onlyVisible: true }
+    );
+  });
+
+  triggerDownload(new Blob([result], { type: 'model/gltf-binary' }), `${baseName}.glb`);
+}
+
+export function exportSceneToObj(root: THREE.Group, baseName = 'campus_scene'): void {
+  const exporter = new OBJExporter();
+  const cleanRoot = cloneCleanRoot(root);
+  const text = exporter.parse(cleanRoot);
+  triggerDownload(new Blob([text], { type: 'text/plain;charset=utf-8' }), `${baseName}.obj`);
+}
+
+export function exportSceneJson(sceneData: CampusSceneData | null, baseName = 'campus_scene'): void {
+  if (!sceneData) {
+    throw new Error('当前场景来自 .glb/.gltf 文件，无原始 campus_scene.json 可导出，请使用 GLB 或 OBJ 导出。');
+  }
+  const text = JSON.stringify(sceneData, null, 2);
+  triggerDownload(new Blob([text], { type: 'application/json;charset=utf-8' }), `${baseName}.json`);
+}

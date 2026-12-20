@@ -1,0 +1,222 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import type { PerformanceMetrics } from '../types/scene';
+import { LightingManager } from './lighting';
+
+export type CameraViewPreset = 'perspective' | 'top' | 'south' | 'north' | 'east' | 'west';
+
+export class CampusViewport {
+  public readonly container: HTMLElement;
+  public readonly scene: THREE.Scene;
+  public readonly camera: THREE.PerspectiveCamera;
+  public readonly renderer: THREE.WebGLRenderer;
+  public readonly labelRenderer: CSS2DRenderer;
+  public readonly controls: OrbitControls;
+  public readonly lighting: LightingManager;
+
+  private readonly gridHelper: THREE.GridHelper;
+  private readonly axesHelper: THREE.AxesHelper;
+  private readonly groundPlane: THREE.Mesh;
+
+  private rafId = 0;
+  private frameCount = 0;
+  private lastFpsSample = performance.now();
+  private currentFps = 60;
+  private lastLoadTimeMs = 0;
+  private objectCount = 0;
+  private onMetrics?: (metrics: PerformanceMetrics) => void;
+
+  private sceneCenter = new THREE.Vector3(0, 0, 0);
+  private sceneRadius = 260;
+
+  constructor(container: HTMLElement, onMetrics?: (metrics: PerformanceMetrics) => void) {
+    this.container = container;
+    this.onMetrics = onMetrics;
+
+    this.scene = new THREE.Scene();
+
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+
+    this.camera = new THREE.PerspectiveCamera(48, width / height, 0.5, 12000);
+    this.camera.position.set(220, 210, 260);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setSize(width, height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    container.appendChild(this.renderer.domElement);
+
+    this.labelRenderer = new CSS2DRenderer();
+    this.labelRenderer.setSize(width, height);
+    this.labelRenderer.domElement.style.position = 'absolute';
+    this.labelRenderer.domElement.style.top = '0';
+    this.labelRenderer.domElement.style.left = '0';
+    this.labelRenderer.domElement.style.pointerEvents = 'none';
+    container.appendChild(this.labelRenderer.domElement);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.maxPolarAngle = Math.PI * 0.495;
+    this.controls.minDistance = 8;
+    this.controls.maxDistance = 4500;
+    this.controls.screenSpacePanning = false;
+
+    this.lighting = new LightingManager(this.scene);
+
+    // 地面底板（接收阴影，Y=-0.05 避免与道路/水体/绿地发生 z-fighting）
+    const groundGeo = new THREE.PlaneGeometry(4000, 4000);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0xe9edf2,
+      roughness: 0.96,
+      metalness: 0.0,
+    });
+    this.groundPlane = new THREE.Mesh(groundGeo, groundMat);
+    this.groundPlane.position.y = -0.08;
+    this.groundPlane.receiveShadow = true;
+    this.groundPlane.name = '__ground__';
+    this.scene.add(this.groundPlane);
+
+    // 网格与坐标轴辅助（遵循 Y-up：红+X东，绿+Y天，蓝+Z南/-Z北）
+    this.gridHelper = new THREE.GridHelper(1200, 60, 0x8ea0b5, 0xc3ceda);
+    this.gridHelper.position.y = -0.04;
+    this.scene.add(this.gridHelper);
+
+    this.axesHelper = new THREE.AxesHelper(60);
+    this.axesHelper.position.set(0, 0.2, 0);
+    this.scene.add(this.axesHelper);
+
+    window.addEventListener('resize', this.handleResize);
+    this.animate();
+  }
+
+  public setHelpersVisible(grid: boolean, axes: boolean): void {
+    this.gridHelper.visible = grid;
+    this.axesHelper.visible = axes;
+  }
+
+  public setShadowsEnabled(enabled: boolean): void {
+    this.renderer.shadowMap.enabled = enabled;
+    this.lighting.setShadowsEnabled(enabled);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  public setMetricsContext(loadTimeMs: number, objectCount: number): void {
+    this.lastLoadTimeMs = loadTimeMs;
+    this.objectCount = objectCount;
+  }
+
+  public fitToObject(target: THREE.Object3D): void {
+    const box = new THREE.Box3().setFromObject(target);
+    if (box.isEmpty()) {
+      this.sceneCenter.set(0, 0, 0);
+      this.sceneRadius = 260;
+      this.setViewPreset('perspective');
+      return;
+    }
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    this.sceneCenter.copy(sphere.center);
+    this.sceneRadius = Math.max(sphere.radius, 30);
+
+    this.lighting.fitShadowBounds(this.sceneRadius, this.sceneCenter);
+    this.setViewPreset('perspective');
+  }
+
+  public focusObject(target: THREE.Object3D): void {
+    const box = new THREE.Box3().setFromObject(target);
+    if (box.isEmpty()) return;
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const dist = Math.max(sphere.radius * 2.8, 35);
+    this.controls.target.copy(sphere.center);
+    this.camera.position.set(
+      sphere.center.x + dist * 0.7,
+      sphere.center.y + dist * 0.75,
+      sphere.center.z + dist * 0.7
+    );
+    this.controls.update();
+  }
+
+  public focusPoint(point: THREE.Vector3, dist = 120): void {
+    this.controls.target.copy(point);
+    this.camera.position.set(point.x + dist * 0.65, point.y + dist * 0.72, point.z + dist * 0.68);
+    this.controls.update();
+  }
+
+  public setViewPreset(preset: CameraViewPreset): void {
+    const c = this.sceneCenter;
+    const dist = this.sceneRadius * 1.65;
+    this.controls.target.copy(c);
+
+    switch (preset) {
+      case 'perspective':
+        this.camera.position.set(c.x + dist * 0.65, c.y + dist * 0.62, c.z + dist * 0.78);
+        break;
+      case 'top':
+        // 俯视（保持屏幕上方为正北 -Z）
+        this.camera.position.set(c.x, c.y + dist * 1.55, c.z + 0.01);
+        break;
+      case 'south':
+        // 从正南（+Z）望向正北（-Z）
+        this.camera.position.set(c.x, c.y + dist * 0.35, c.z + dist * 1.25);
+        break;
+      case 'north':
+        this.camera.position.set(c.x, c.y + dist * 0.35, c.z - dist * 1.25);
+        break;
+      case 'east':
+        this.camera.position.set(c.x + dist * 1.25, c.y + dist * 0.35, c.z);
+        break;
+      case 'west':
+        this.camera.position.set(c.x - dist * 1.25, c.y + dist * 0.35, c.z);
+        break;
+    }
+    this.controls.update();
+  }
+
+  public getMetrics(): PerformanceMetrics {
+    return {
+      fps: Math.round(this.currentFps),
+      drawCalls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+      loadTimeMs: Math.round(this.lastLoadTimeMs),
+      objectCount: this.objectCount,
+    };
+  }
+
+  private readonly handleResize = (): void => {
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height);
+    this.labelRenderer.setSize(width, height);
+  };
+
+  private readonly animate = (): void => {
+    this.rafId = requestAnimationFrame(this.animate);
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+    this.labelRenderer.render(this.scene, this.camera);
+
+    this.frameCount += 1;
+    const now = performance.now();
+    if (now - this.lastFpsSample >= 500) {
+      this.currentFps = (this.frameCount * 1000) / (now - this.lastFpsSample);
+      this.frameCount = 0;
+      this.lastFpsSample = now;
+      this.onMetrics?.(this.getMetrics());
+    }
+  };
+
+  public dispose(): void {
+    cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this.handleResize);
+    this.controls.dispose();
+    this.renderer.dispose();
+  }
+}

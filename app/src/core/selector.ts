@@ -1,0 +1,150 @@
+import * as THREE from 'three';
+import type { FeatureMetadata } from '../types/scene';
+import { applyPresetToMesh } from './materials';
+import type { CampusSceneManager } from './sceneLoader';
+
+export class SelectionManager {
+  private readonly camera: THREE.Camera;
+  private readonly domElement: HTMLElement;
+  private readonly sceneManager: CampusSceneManager;
+  private readonly onSelect: (mesh: THREE.Mesh | null, meta: FeatureMetadata | null) => void;
+
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
+  private pointerDownPos = { x: 0, y: 0 };
+
+  private selectedMesh: THREE.Mesh | null = null;
+  private highlightOutline: THREE.LineSegments | null = null;
+
+  constructor(
+    camera: THREE.Camera,
+    domElement: HTMLElement,
+    sceneManager: CampusSceneManager,
+    onSelect: (mesh: THREE.Mesh | null, meta: FeatureMetadata | null) => void
+  ) {
+    this.camera = camera;
+    this.domElement = domElement;
+    this.sceneManager = sceneManager;
+    this.onSelect = onSelect;
+
+    this.domElement.addEventListener('pointerdown', this.handlePointerDown);
+    this.domElement.addEventListener('pointerup', this.handlePointerUp);
+  }
+
+  public getSelectedMesh(): THREE.Mesh | null {
+    return this.selectedMesh;
+  }
+
+  public clearSelection(): void {
+    this.removeHighlight();
+    this.selectedMesh = null;
+    this.onSelect(null, null);
+  }
+
+  public selectMesh(mesh: THREE.Mesh | null): void {
+    this.removeHighlight();
+    this.selectedMesh = mesh;
+
+    if (!mesh) {
+      this.onSelect(null, null);
+      return;
+    }
+
+    // 线框高亮反馈
+    const edges = new THREE.EdgesGeometry(mesh.geometry, 25);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x2563eb, linewidth: 2 });
+    const outline = new THREE.LineSegments(edges, lineMat);
+    outline.name = '__selection_outline__';
+    outline.renderOrder = 999;
+    mesh.add(outline);
+    this.highlightOutline = outline;
+
+    const meta = (mesh.userData?.campusMeta as FeatureMetadata | undefined) ?? {
+      id: mesh.name || '未命名对象',
+      name: mesh.name || '未命名对象',
+      category: 'buildings',
+    };
+    this.onSelect(mesh, meta);
+  }
+
+  public updateSelectedHeight(newHeight: number): FeatureMetadata | null {
+    const mesh = this.selectedMesh;
+    if (!mesh) return null;
+    const meta = mesh.userData?.campusMeta as FeatureMetadata | undefined;
+    if (!meta || meta.category !== 'buildings') return null;
+
+    const safeHeight = Math.max(1, Math.min(300, newHeight));
+    const baseHeight = meta.baseHeight && meta.baseHeight > 0 ? meta.baseHeight : safeHeight;
+    mesh.scale.y = safeHeight / baseHeight;
+    meta.height = Number(safeHeight.toFixed(2));
+
+    // 同步回当前 campus_scene.json 便于导出编辑结果
+    const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
+    if (bldg) {
+      bldg.height = meta.height;
+    }
+    return meta;
+  }
+
+  public updateSelectedMaterial(presetId: string, customColor?: string): FeatureMetadata | null {
+    const mesh = this.selectedMesh;
+    if (!mesh) return null;
+    const meta = mesh.userData?.campusMeta as FeatureMetadata | undefined;
+    applyPresetToMesh(mesh, presetId, customColor);
+    if (meta) {
+      meta.materialPreset = presetId;
+      if (mesh.material instanceof THREE.MeshStandardMaterial) {
+        meta.colorHex = `#${mesh.material.color.getHexString()}`;
+      }
+      return meta;
+    }
+    return null;
+  }
+
+  public setSelectedVisible(visible: boolean): void {
+    if (this.selectedMesh) {
+      this.selectedMesh.visible = visible;
+    }
+  }
+
+  private removeHighlight(): void {
+    if (this.highlightOutline && this.highlightOutline.parent) {
+      this.highlightOutline.parent.remove(this.highlightOutline);
+      this.highlightOutline.geometry.dispose();
+      (this.highlightOutline.material as THREE.Material).dispose();
+    }
+    this.highlightOutline = null;
+  }
+
+  private readonly handlePointerDown = (e: PointerEvent): void => {
+    this.pointerDownPos = { x: e.clientX, y: e.clientY };
+  };
+
+  private readonly handlePointerUp = (e: PointerEvent): void => {
+    if (e.button !== 0) return;
+    const dist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
+    if (dist > 5) return; // 拖动相机时不触发拾取
+
+    const rect = this.domElement.getBoundingClientRect();
+    this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const visibleMeshes = this.sceneManager
+      .getPickableMeshes()
+      .filter((m) => m.visible && m.parent?.visible !== false);
+
+    const hits = this.raycaster.intersectObjects(visibleMeshes, false);
+    if (hits.length > 0 && hits[0].object instanceof THREE.Mesh) {
+      this.selectMesh(hits[0].object);
+    } else {
+      this.clearSelection();
+    }
+  };
+
+  public dispose(): void {
+    this.removeHighlight();
+    this.domElement.removeEventListener('pointerdown', this.handlePointerDown);
+    this.domElement.removeEventListener('pointerup', this.handlePointerUp);
+  }
+}

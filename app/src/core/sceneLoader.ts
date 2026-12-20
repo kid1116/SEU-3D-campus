@@ -1,0 +1,602 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  ALL_LAYERS,
+  LAYER_LABELS,
+  type AreaFeature,
+  type BuildingFeature,
+  type CampusBoundary,
+  type CampusSceneData,
+  type FeatureMetadata,
+  type LayerCategory,
+  type Point2D,
+  type RoadFeature,
+} from '../types/scene';
+import { createMaterialFromPreset, DEFAULT_CATEGORY_PRESET } from './materials';
+
+export interface LoadedSceneSummary {
+  sceneName: string;
+  sourceType: 'glb' | 'json';
+  schemaVersion?: string;
+  counts: Record<LayerCategory, number>;
+  totalObjects: number;
+  loadTimeMs: number;
+}
+
+export class CampusSceneManager {
+  public readonly root: THREE.Group;
+  public readonly layerGroups: Record<LayerCategory, THREE.Group>;
+  public currentSceneData: CampusSceneData | null = null;
+  public currentSceneName = '未加载场景';
+
+  private readonly gltfLoader = new GLTFLoader();
+  private pickableMeshes: THREE.Mesh[] = [];
+
+  constructor(parentScene: THREE.Scene) {
+    this.root = new THREE.Group();
+    this.root.name = 'campus_scene_root';
+
+    this.layerGroups = {
+      buildings: new THREE.Group(),
+      roads: new THREE.Group(),
+      water: new THREE.Group(),
+      green: new THREE.Group(),
+      boundary: new THREE.Group(),
+    };
+
+    for (const cat of ALL_LAYERS) {
+      this.layerGroups[cat].name = cat;
+      this.root.add(this.layerGroups[cat]);
+    }
+
+    parentScene.add(this.root);
+  }
+
+  public getPickableMeshes(): THREE.Mesh[] {
+    return this.pickableMeshes;
+  }
+
+  public setLayerVisible(category: LayerCategory, visible: boolean): void {
+    this.layerGroups[category].visible = visible;
+  }
+
+  public isLayerVisible(category: LayerCategory): boolean {
+    return this.layerGroups[category].visible;
+  }
+
+  public clearScene(): void {
+    for (const cat of ALL_LAYERS) {
+      const group = this.layerGroups[cat];
+      group.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose();
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material.dispose();
+          }
+        }
+      });
+      group.clear();
+      group.visible = true;
+    }
+    this.pickableMeshes = [];
+    this.currentSceneData = null;
+  }
+
+  public async loadFromUrl(url: string): Promise<LoadedSceneSummary> {
+    const start = performance.now();
+    const lower = url.toLowerCase();
+    if (lower.endsWith('.json')) {
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`无法读取场景文件（HTTP ${resp.status}）：${url}`);
+      }
+      const data = (await resp.json()) as CampusSceneData;
+      return this.loadSceneJson(data, start);
+    }
+
+    return new Promise<LoadedSceneSummary>((resolve, reject) => {
+      this.gltfLoader.load(
+        url,
+        (gltf) => {
+          try {
+            resolve(this.ingestGltfScene(gltf.scene, url.split('/').pop() || '校园模型.glb', start));
+          } catch (err) {
+            reject(err);
+          }
+        },
+        undefined,
+        (err) => {
+          reject(new Error(`加载 glTF/GLB 失败：${err instanceof Error ? err.message : String(err)}`));
+        }
+      );
+    });
+  }
+
+  public async loadFromFile(file: File): Promise<LoadedSceneSummary> {
+    const start = performance.now();
+    const lower = file.name.toLowerCase();
+
+    if (lower.endsWith('.json')) {
+      const text = await file.text();
+      let parsed: CampusSceneData;
+      try {
+        parsed = JSON.parse(text) as CampusSceneData;
+      } catch {
+        throw new Error(`JSON 格式解析失败：${file.name}`);
+      }
+      return this.loadSceneJson(parsed, start);
+    }
+
+    if (lower.endsWith('.glb') || lower.endsWith('.gltf')) {
+      const buffer = await file.arrayBuffer();
+      return new Promise<LoadedSceneSummary>((resolve, reject) => {
+        this.gltfLoader.parse(
+          buffer,
+          '',
+          (gltf) => {
+            try {
+              resolve(this.ingestGltfScene(gltf.scene, file.name, start));
+            } catch (err) {
+              reject(err);
+            }
+          },
+          (err) => {
+            reject(new Error(`解析 glTF/GLB 失败：${err instanceof Error ? err.message : String(err)}`));
+          }
+        );
+      });
+    }
+
+    throw new Error(`暂不支持的文件格式：${file.name}（请导入 .glb、.gltf 或 campus_scene.json）`);
+  }
+
+  public loadSceneJson(data: CampusSceneData, startTime = performance.now()): LoadedSceneSummary {
+    if (!data || !data.schema_version) {
+      throw new Error('场景 JSON 缺少 schema_version 字段，不符合 03-data-contracts.md 契约。');
+    }
+
+    this.clearScene();
+    this.currentSceneData = structuredClone(data);
+    this.currentSceneName = data.name || '未命名校园场景';
+
+    const defaults = data.defaults ?? {
+      building_height: 12.0,
+      level_height: 3.2,
+      road_width: { primary: 12.0, secondary: 8.0, residential: 6.0, footway: 2.0, default: 4.0 },
+      roof: 'flat',
+    };
+
+    const counts: Record<LayerCategory, number> = {
+      buildings: 0,
+      roads: 0,
+      water: 0,
+      green: 0,
+      boundary: 0,
+    };
+
+    // 1. 绿地（y = 0.01）
+    for (const item of data.green ?? []) {
+      const mesh = this.buildAreaMesh(item, 'green', 0.01);
+      if (mesh) {
+        this.layerGroups.green.add(mesh);
+        this.pickableMeshes.push(mesh);
+        counts.green += 1;
+      }
+    }
+
+    // 2. 水体（y = 0.03）
+    for (const item of data.water ?? []) {
+      const mesh = this.buildAreaMesh(item, 'water', 0.03);
+      if (mesh) {
+        this.layerGroups.water.add(mesh);
+        this.pickableMeshes.push(mesh);
+        counts.water += 1;
+      }
+    }
+
+    // 3. 道路（y = 0.06）
+    for (const road of data.roads ?? []) {
+      const mesh = this.buildRoadMesh(road, defaults.road_width, 0.06);
+      if (mesh) {
+        this.layerGroups.roads.add(mesh);
+        this.pickableMeshes.push(mesh);
+        counts.roads += 1;
+      }
+    }
+
+    // 4. 建筑（挤出高度）
+    for (const bldg of data.buildings ?? []) {
+      const mesh = this.buildBuildingMesh(bldg, defaults.building_height, defaults.level_height);
+      if (mesh) {
+        this.layerGroups.buildings.add(mesh);
+        this.pickableMeshes.push(mesh);
+        counts.buildings += 1;
+      }
+    }
+
+    if (data.campus_boundary) {
+      counts.boundary = this.renderCampusBoundary(data.campus_boundary);
+    }
+    const totalObjects = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
+    return {
+      sceneName: this.currentSceneName,
+      sourceType: 'json',
+      schemaVersion: data.schema_version,
+      counts,
+      totalObjects,
+      loadTimeMs: performance.now() - startTime,
+    };
+  }
+
+  private ingestGltfScene(gltfRoot: THREE.Object3D, fileName: string, startTime: number): LoadedSceneSummary {
+    this.clearScene();
+    this.currentSceneName = fileName;
+
+    const counts: Record<LayerCategory, number> = {
+      buildings: 0,
+      roads: 0,
+      water: 0,
+      green: 0,
+      boundary: 0,
+    };
+
+    gltfRoot.updateMatrixWorld(true);
+    const meshesToMove: Array<{ mesh: THREE.Mesh; category: LayerCategory; meta: FeatureMetadata }> = [];
+
+    gltfRoot.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+
+      const category = this.resolveCategoryFromObject(obj);
+      const extras = (obj.userData ?? {}) as Record<string, unknown>;
+      const id = (typeof extras.id === 'string' && extras.id) || obj.name || `${category}_${counts[category] + 1}`;
+      const displayName =
+        (typeof extras.name === 'string' && extras.name) ||
+        obj.name ||
+        `${LAYER_LABELS[category]} #${counts[category] + 1}`;
+
+      // 计算包围盒高度供属性面板显示
+      obj.geometry.computeBoundingBox();
+      const bbox = obj.geometry.boundingBox;
+      const measuredHeight = bbox ? Number((bbox.max.y - bbox.min.y).toFixed(2)) : undefined;
+      const height = typeof extras.height === 'number' ? extras.height : measuredHeight;
+
+      const meta: FeatureMetadata = {
+        id,
+        name: displayName,
+        category,
+        height,
+        baseHeight: height,
+        levels: typeof extras.levels === 'number' ? extras.levels : null,
+        minHeight: typeof extras.min_height === 'number' ? extras.min_height : 0,
+        roadType: typeof extras.type === 'string' ? extras.type : undefined,
+        roadWidth: typeof extras.width === 'number' ? extras.width : undefined,
+        kind: typeof extras.kind === 'string' ? extras.kind : undefined,
+        materialPreset: DEFAULT_CATEGORY_PRESET[category],
+        tags: extras,
+      };
+
+      meshesToMove.push({ mesh: obj, category, meta });
+    });
+
+    for (const { mesh, category, meta } of meshesToMove) {
+      // 保留世界变换并挂载到对应图层组
+      mesh.applyMatrix4(mesh.matrixWorld);
+      mesh.position.set(0, 0, 0);
+      mesh.rotation.set(0, 0, 0);
+      mesh.scale.set(1, 1, 1);
+      mesh.updateMatrix();
+      if (!mesh.geometry.attributes.normal) {
+        mesh.geometry.computeVertexNormals();
+      }
+
+      if (category === 'buildings') {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      } else {
+        mesh.receiveShadow = true;
+      }
+
+      // 克隆独立材质，避免修改单个对象材质时误影响其它对象
+      if (mesh.material instanceof THREE.Material) {
+        mesh.material = mesh.material.clone();
+      } else if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map((m) => m.clone());
+      } else {
+        mesh.material = createMaterialFromPreset(DEFAULT_CATEGORY_PRESET[category]);
+      }
+
+      mesh.name = meta.id;
+      mesh.userData = { ...mesh.userData, campusMeta: meta };
+
+      this.layerGroups[category].add(mesh);
+      this.pickableMeshes.push(mesh);
+      counts[category] += 1;
+    }
+
+    const totalObjects = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
+    return {
+      sceneName: this.currentSceneName,
+      sourceType: 'glb',
+      counts,
+      totalObjects,
+      loadTimeMs: performance.now() - startTime,
+    };
+  }
+
+  private resolveCategoryFromObject(obj: THREE.Object3D): LayerCategory {
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      const lower = (cur.name || '').toLowerCase();
+      const extraCat = String(cur.userData?.category ?? cur.userData?.layer ?? '').toLowerCase();
+      for (const candidate of [extraCat, lower]) {
+        if (candidate.includes('building')) return 'buildings';
+        if (candidate.includes('road') || candidate.includes('highway')) return 'roads';
+        if (candidate.includes('water') || candidate.includes('lake')) return 'water';
+        if (candidate.includes('green') || candidate.includes('grass') || candidate.includes('park')) return 'green';
+        if (candidate.includes('boundary') || candidate.includes('fence') || candidate.includes('border')) return 'boundary';
+      }
+      cur = cur.parent;
+    }
+    return 'buildings';
+  }
+
+  private createShapeFromPolygon(polygon: Point2D[], holes?: Point2D[][]): THREE.Shape | null {
+    if (!polygon || polygon.length < 3) return null;
+    const shape = new THREE.Shape();
+    shape.moveTo(polygon[0][0], polygon[0][1]);
+    for (let i = 1; i < polygon.length; i += 1) {
+      shape.lineTo(polygon[i][0], polygon[i][1]);
+    }
+    shape.closePath();
+
+    if (holes && holes.length > 0) {
+      for (const hole of holes) {
+        if (hole.length < 3) continue;
+        const path = new THREE.Path();
+        path.moveTo(hole[0][0], hole[0][1]);
+        for (let i = 1; i < hole.length; i += 1) {
+          path.lineTo(hole[i][0], hole[i][1]);
+        }
+        path.closePath();
+        shape.holes.push(path);
+      }
+    }
+    return shape;
+  }
+
+  private buildBuildingMesh(
+    bldg: BuildingFeature,
+    defaultHeight: number,
+    levelHeight: number
+  ): THREE.Mesh | null {
+    const shape = this.createShapeFromPolygon(bldg.polygon, bldg.holes);
+    if (!shape) return null;
+
+    const resolvedHeight =
+      typeof bldg.height === 'number' && bldg.height > 0
+        ? bldg.height
+        : typeof bldg.levels === 'number' && bldg.levels > 0
+          ? Number((bldg.levels * levelHeight).toFixed(2))
+          : defaultHeight;
+
+    const minHeight = typeof bldg.min_height === 'number' ? bldg.min_height : 0;
+
+    // ENU (x, y) 平面挤出 +Z 高度后绕 X 轴旋转 -90° => (x_enu, z_enu, -y_enu) 严格对齐 03-data-contracts.md 2.2 节
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: resolvedHeight,
+      bevelEnabled: false,
+      curveSegments: 1,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.computeVertexNormals();
+
+    const presetId =
+      bldg.tags && String(bldg.tags.building) === 'library'
+        ? 'stone'
+        : bldg.tags && String(bldg.tags.building) === 'university'
+          ? 'warm-brick'
+          : 'concrete';
+
+    const mat = createMaterialFromPreset(presetId);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = minHeight;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = bldg.id;
+
+    const meta: FeatureMetadata = {
+      id: bldg.id,
+      name: bldg.name || bldg.id,
+      category: 'buildings',
+      height: resolvedHeight,
+      baseHeight: resolvedHeight,
+      levels: bldg.levels ?? null,
+      minHeight,
+      materialPreset: presetId,
+      colorHex: `#${mat.color.getHexString()}`,
+      tags: bldg.tags,
+    };
+    mesh.userData = { ...bldg.tags, id: bldg.id, name: meta.name, category: 'buildings', campusMeta: meta };
+    return mesh;
+  }
+
+  private buildAreaMesh(area: AreaFeature, category: 'water' | 'green', yOffset: number): THREE.Mesh | null {
+    const shape = this.createShapeFromPolygon(area.polygon, area.holes);
+    if (!shape) return null;
+
+    const geo = new THREE.ShapeGeometry(shape);
+    geo.rotateX(-Math.PI / 2);
+    geo.computeVertexNormals();
+
+    const presetId =
+      category === 'water' ? 'water' : area.kind === 'forest' ? 'forest' : 'grass';
+    const mat = createMaterialFromPreset(presetId);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = yOffset;
+    mesh.receiveShadow = true;
+    mesh.name = area.id;
+
+    const meta: FeatureMetadata = {
+      id: area.id,
+      name: area.name || area.id,
+      category,
+      kind: area.kind,
+      materialPreset: presetId,
+      colorHex: `#${mat.color.getHexString()}`,
+      tags: area.tags,
+    };
+    mesh.userData = { ...area.tags, id: area.id, name: meta.name, category, campusMeta: meta };
+    return mesh;
+  }
+
+  private buildRoadMesh(
+    road: RoadFeature,
+    defaultWidths: Record<string, number>,
+    yOffset: number
+  ): THREE.Mesh | null {
+    const pts = road.line;
+    if (!pts || pts.length < 2) return null;
+
+    const width =
+      typeof road.width === 'number' && road.width > 0
+        ? road.width
+        : defaultWidths[road.type] ?? defaultWidths.default ?? 4.0;
+    const halfW = width / 2;
+
+    const positions: number[] = [];
+    const indices: number[] = [];
+    let vertexCount = 0;
+
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[i + 1];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-4) continue;
+
+      const nx = (-dy / len) * halfW;
+      const ny = (dx / len) * halfW;
+
+      // ENU (x, y) -> Three.js Y-up (x, yOffset, -y)
+      const p0: [number, number, number] = [x1 + nx, yOffset, -(y1 + ny)];
+      const p1: [number, number, number] = [x1 - nx, yOffset, -(y1 - ny)];
+      const p2: [number, number, number] = [x2 - nx, yOffset, -(y2 - ny)];
+      const p3: [number, number, number] = [x2 + nx, yOffset, -(y2 + ny)];
+
+      positions.push(...p0, ...p1, ...p2, ...p3);
+      indices.push(
+        vertexCount,
+        vertexCount + 1,
+        vertexCount + 2,
+        vertexCount,
+        vertexCount + 2,
+        vertexCount + 3
+      );
+      vertexCount += 4;
+    }
+
+    if (vertexCount === 0) return null;
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const presetId = road.type === 'footway' ? 'footway' : 'asphalt';
+    const mat = createMaterialFromPreset(presetId);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    mesh.name = road.id;
+
+    const meta: FeatureMetadata = {
+      id: road.id,
+      name: road.name || road.id,
+      category: 'roads',
+      roadType: road.type,
+      roadWidth: width,
+      materialPreset: presetId,
+      colorHex: `#${mat.color.getHexString()}`,
+      tags: road.tags,
+    };
+    mesh.userData = { ...road.tags, id: road.id, name: meta.name, category: 'roads', campusMeta: meta };
+    return mesh;
+  }
+
+  /**
+   * 加载与 .glb 配套的 campus_scene.json（补充 v0.2 campus_boundary 与 landmarks 元数据）
+   */
+  public attachCompanionSceneData(data: CampusSceneData): number {
+    this.currentSceneData = structuredClone(data);
+    if (data.name) {
+      this.currentSceneName = data.name;
+    }
+    if (data.campus_boundary && this.layerGroups.boundary.children.length === 0) {
+      return this.renderCampusBoundary(data.campus_boundary);
+    }
+    return this.layerGroups.boundary.children.length;
+  }
+
+  /**
+   * 按 v0.2 契约渲染校区整体外围轮廓（ENU [x, y] -> Y-up (x, y, -y_enu)）与校门标记
+   */
+  public renderCampusBoundary(boundary: CampusBoundary): number {
+    this.layerGroups.boundary.clear();
+    let count = 0;
+
+    if (boundary.polygon && boundary.polygon.length >= 3) {
+      const pts = boundary.polygon.map(([x, y]) => new THREE.Vector3(x, 0.35, -y));
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 2 });
+      const loop = new THREE.LineLoop(lineGeo, lineMat);
+      loop.name = boundary.name || 'campus_boundary_outline';
+      this.layerGroups.boundary.add(loop);
+      count += 1;
+
+      // 外围半透明围界光带（高度 3.5m），方便远景一眼识别全校区范围
+      const wallPositions: number[] = [];
+      const wallIndices: number[] = [];
+      const n = boundary.polygon.length;
+      for (let i = 0; i < n; i += 1) {
+        const [x1, y1] = boundary.polygon[i];
+        const [x2, y2] = boundary.polygon[(i + 1) % n];
+        if (Math.hypot(x2 - x1, y2 - y1) < 1e-4) continue;
+        const base = wallPositions.length / 3;
+        wallPositions.push(x1, 0.1, -y1, x2, 0.1, -y2, x2, 3.6, -y2, x1, 3.6, -y1);
+        wallIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      }
+      if (wallPositions.length > 0) {
+        const wallGeo = new THREE.BufferGeometry();
+        wallGeo.setAttribute('position', new THREE.Float32BufferAttribute(wallPositions, 3));
+        wallGeo.setIndex(wallIndices);
+        wallGeo.computeVertexNormals();
+        const wallMat = new THREE.MeshBasicMaterial({
+          color: 0xf59e0b,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+        wallMesh.name = 'campus_boundary_ribbon';
+        this.layerGroups.boundary.add(wallMesh);
+      }
+    }
+
+    // 校门柱标
+    for (const gate of boundary.gates ?? []) {
+      const [gx, gy, gz] = gate.position;
+      const geo = new THREE.CylinderGeometry(2.2, 2.2, 8, 12);
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.2 });
+      const marker = new THREE.Mesh(geo, mat);
+      marker.position.set(gx, (gz ?? 0) + 4, -gy);
+      marker.name = gate.id;
+      this.layerGroups.boundary.add(marker);
+      count += 1;
+    }
+
+    return count;
+  }
+}
