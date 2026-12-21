@@ -24,7 +24,7 @@ const MIME_MAP: Record<string, string> = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
-const RELEASE_ASSETS = ['active_scene.json', 'campus_scene.json', 'campus_scene.glb', 'road_graph.json', 'collision_walkable.json'];
+const RELEASE_ASSETS = ['active_scene.json', 'campus_scene.json', 'campus_scene.glb', 'road_graph.json', 'collision_walkable.json', 'vegetation.json'];
 
 // 仅打包运行时实际引用的 HDRI 与 PBR 贴图（Poly Haven 使用合并 arm 图，避免冗余 ao/rough 增大体积）
 const RUNTIME_TEXTURES = [
@@ -52,6 +52,11 @@ const RUNTIME_TEXTURES = [
   'pbr/dark_metal_aluminum/metal046a_nor_gl_1k.jpg',
   'pbr/dark_metal_aluminum/metal046a_rough_1k.jpg',
   'pbr/dark_metal_aluminum/metal046a_metal_1k.jpg',
+  'vegetation/bark_color.jpg',
+  'vegetation/bark_camphor_color.jpg',
+  'vegetation/bark_normal.jpg',
+  'vegetation/foliage_broadleaf.png',
+  'vegetation/foliage_shrub.png',
 ];
 
 export default defineConfig({

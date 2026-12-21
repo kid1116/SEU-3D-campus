@@ -1,6 +1,7 @@
 import './styles.css';
 import { CampusViewport } from './core/viewport';
-import { getRuntimeLodStats, updateRuntimeLod } from './core/runtimeLod';
+import { getRuntimeLodStats, registerLodUpdater, updateRuntimeLod } from './core/runtimeLod';
+import {CampusVegetationManager, type VegetationStats, type VegetationManifest} from './core/vegetation';
 import { getStaticBatchStats } from './core/staticBatch';
 import { CampusSceneManager } from './core/sceneLoader';
 import { SelectionManager } from './core/selector';
@@ -39,6 +40,8 @@ function bootstrap(): void {
   });
 
   const sceneManager = new CampusSceneManager(viewport.scene);
+  const vegetation = new CampusVegetationManager(viewport.scene);
+  registerLodUpdater((cam, mode) => vegetation.updateLod(cam, mode));
   const selector = new SelectionManager(
     viewport.camera,
     viewport.renderer.domElement,
@@ -105,12 +108,34 @@ function bootstrap(): void {
     updateRuntimeLod(viewport.camera, ex.active && !ex.mapOpen ? 'explore' : 'overview');
   });
 
+  let vegetationManifest: VegetationManifest | null = null;
   let enteredExploreOnce = false;
   const enterExplore = (): void => {
     roaming.stop();
+    if (vegetationManifest) {
+      vegetation.buildFromManifest(vegetationManifest, viewport.camera);
+    } else {
+      vegetation.buildFromSceneData(sceneManager.currentSceneData, viewport.camera);
+    }
     explore.setSceneData(sceneManager.currentSceneData);
     explore.enter();
     enteredExploreOnce = true;
+  };
+
+  const loadVegetationManifest = async (): Promise<void> => {
+    try {
+      const resp = await fetch('./data/processed/vegetation.json');
+      if (!resp.ok) return;
+      const data = (await resp.json()) as VegetationManifest;
+      if (data && Array.isArray(data.instances) && data.instances.length > 0) {
+        vegetationManifest = data;
+        vegetation.buildFromManifest(data, viewport.camera);
+        const ex = explore.getState();
+        updateRuntimeLod(viewport.camera, ex.active && !ex.mapOpen ? 'explore' : 'overview');
+      }
+    } catch {
+      // 回退到基于场景数据的程序化植被分布
+    }
   };
 
   const loadCollisionWalkable = async (): Promise<void> => {
@@ -142,7 +167,7 @@ function bootstrap(): void {
     ui.updateNavPlaces(navPlaces);
     ui.renderRouteResult(null);
     explore.setSceneData(sceneManager.currentSceneData);
-    await loadCollisionWalkable();
+    await Promise.all([loadCollisionWalkable(), loadVegetationManifest()]);
     if (!enteredExploreOnce) {
       enterExplore();
     } else if (explore.isActive()) {
@@ -348,6 +373,7 @@ function bootstrap(): void {
     getMetrics: (): PerformanceMetrics => viewport.getMetrics(),
     getRuntimeLodStats: () => getRuntimeLodStats(),
     getStaticBatchStats: () => getStaticBatchStats(),
+    getVegetationStats: (): VegetationStats => vegetation.getStats(),
     getLandmarks: (): Array<{ id: string; name: string; isMajor: boolean; buildingId?: string | null }> =>
       landmarks.getItems().map(({ id, name, isMajor, buildingId }) => ({ id, name, isMajor, buildingId })),
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),
