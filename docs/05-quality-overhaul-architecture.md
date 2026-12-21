@@ -104,6 +104,9 @@ data/custom_models/
 | 网格与贴图预算 | 单栋核心地标建议 `≤ 30,000` 三角面、贴图 `≤ 2048×2048`（PBR Metallic-Roughness）、无非法 NaN 顶点与翻转法线 |
 | 协议合规 | 仅允许自建模型或明确可合法分发的开源/CC0/MIT 资产，需在 `manifest.json` 填写 `license` |
 
+
+当前状态：接入规范已定，但 `build.py` 还没有读取外部 `.glb` 的替换逻辑，`data/custom_models/` 也尚未建立。不能把这一节写成已经完成的代码能力。
+
 ### 4.3 替换流程与安全回退
 
 1. **管线构建期（推荐主路径）**：`build.py` 在为 `building` 生成网格前，依次检查 `building["custom_asset"]` 与 `data/custom_models/manifest.json` 中是否存在该 `building.id` 的 `.glb`；若存在，用 `trimesh` 读取并按 `anchor / scale / rotation_deg / offset` 变换到建筑局部 ENU 位置，挂载为 `lod: "custom"` 的子网格集合（沿用同一个 `entity_id`），无缝融入整校 `campus_scene.glb` 与离线几何校验。
@@ -118,3 +121,9 @@ data/custom_models/
 | **第二阶段（P1 真实度）** | 降低默认高度占比、优化重点建筑群与环境细节、评估 DEM | 真实校园资源索引建立；默认高度占比显著下降并标注 `height_source`/`confidence`；补充道路标线/植被/照明等环境细节；DEM 可行性结论落盘 |
 | **第三阶段（P1 性能与视觉）** | Draw Calls 降 60%+、三档画质、优化雾效/天空/光影与材质 | 材质共享缓存 + InstancedMesh + 动态 LOD + 静止降载；全景 Draw Calls 较基线（1,634）大幅下降；提供修改前后同视角截图与实测 FPS 对比 |
 | **第四阶段（全量验收）** | 离线+CI 全量回归、468 条重叠分类、Windows 打包验证、统一整改报告 | Linux + Windows GitHub Actions 全绿；468 条包围盒告警明确区分真穿模与误报；同步更新 README/CHANGELOG/文档；由总负责人交付统一中文整改报告 |
+
+## 6. 界面范围变更（2026-12-21 用户确认）
+
+用户要求默认只标注主要地标，并删除自定义修改控件。`main` 上已去掉左侧「地标建筑标注」「视角切换」「光照与环境」，以及右侧「属性与编辑」。左侧「图层管理」「校园路径导航」和顶部导入、导出、重置视角保留。地面网格和坐标轴默认隐藏。`explore` 分支不在这次界面改动范围内。
+
+数据契约里的实体与网格分离、选中联动仍然有效：点选一栋多子网格建筑时，仍按整栋 `entity_id` 高亮。高度、材质的界面编辑入口已按用户要求移除，不再作为当前界面功能描述。

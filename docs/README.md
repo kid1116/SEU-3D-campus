@@ -14,6 +14,7 @@
 | [v1.2-landmark-modeling.md](./v1.2-landmark-modeling.md) | 地标建筑实景外观建模（LOD2）、原生米制 UV 与 PBR 材质规范 | 生效 |
 | [release-v1.0.0.md](./release-v1.0.0.md) | v1.0.0 发布说明 | 已发布 |
 | [release-v1.1.0.md](./release-v1.1.0.md) | v1.1.0 准备说明（导航漫游、Windows 自动化构建） | 当前版本 |
+| [../CHANGELOG.md](../CHANGELOG.md) | 本轮质量整改的变更记录、界面删减、高度来源与未解决问题 | 进行中 |
 
 ## 共享工作区目录约定
 

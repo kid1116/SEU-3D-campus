@@ -128,7 +128,7 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 | `polygon` | array | 是 | 外环坐标 `[[x, y], ...]` |
 | `holes` | array | 否 | 内环列表 |
 | `height` | number \| null | 否 | 建筑高度（米）；缺失时按 `levels × level_height`，再缺失则用 `defaults.building_height` |
-| `height_source` | string | 否 | **v0.4 新增**：高度来源枚举：`"measured"`（实测）/ `"official"`（官方公开参数）/ `"osm_height"`（OSM height 标签）/ `"osm_levels"`（OSM 层数推算）/ `"photo_estimated"`（实拍估算）/ `"default"`（默认高度回退） |
+| `height_source` | string | 否 | **v0.4 新增**：高度来源枚举：`"measured"`（实测）/ `"official"`（官方公开参数）/ `"osm_height"`（OSM height 标签）/ `"osm_levels"`（OSM 层数推算）/ `"official_levels"`（官方或公开资料只给出层数，高度仍按 `levels × level_height` 推算，不是官方米数）/ `"photo_estimated"`（实拍估算）/ `"default"`（默认高度回退）。`"official"` 仅用于官方公开了建筑高度米数的情况 |
 | `confidence` | string | 否 | **v0.4 新增**：数据可信度枚举：`"high"`（官方/实测核验）/ `"medium"`（多源交叉或 OSM 标签推算）/ `"low"`（默认值或单源推测）/ `"unverified"`（待核实） |
 | `levels` | integer \| null | 否 | 地上层数 |
 | `min_height` | number | 否 | 底部相对建筑地坪高度，默认 `0` |
@@ -336,6 +336,8 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 - 建模与导出规范：Blender 导出 `.glb`，**Y-up（+Y 上、+X 东、-Z 北）、1 单位 = 1 米**，模型原点位于建筑基底中心（`Y = 0` 贴地），面数预算单栋建议 `≤ 30,000` 三角面、贴图 `≤ 2K`。
 - 管线与前端替换优先级：`custom_asset`（存在且校验通过） > 程序化 `lod2` > 程序化 `lod1.5` > 默认 `lod1`；若外部文件缺失或校验失败，记录警告并自动回退到程序化模型，不中断整校构建。
 
+- **当前实现状态（2026-12-21）**：`ingest.py` 会把配置中的 `custom_asset` 写入建筑记录，但 `build.py` 尚未按 `building_id` 加载外部 `.glb` 并替换程序化网格；仓库里也还没有 `data/custom_models/`。以上是后续接入规范，不是已经跑通的替换流程。
+
 ## 6. 模块接口与产物路径约定
 
 ### 6.1 命令行接口（CLI）
@@ -371,3 +373,4 @@ glTF 规定 **Y-up、右手系**。统一转换规则：
 | 2026-12-20 | 补充 LOD2 字段 | `buildings[]` 新增可选 `lod`、`style`、`custom_asset` |
 | 2026-12-21 | 升级至 0.4 | 新增 `entrances`、`height_source`、`confidence`、`aliases`、步行/骑行/机动车通行权限、`elevation`；统一四类 ID 映射与实体/网格分离口径；明确 Blender `custom_asset` 替换与四级搜索规范（完全向后兼容 0.1–0.3） |
 | 2026-12-21 | 补充双侧门楼绑定口径 | 南/北/东门地标绑定主门楼 ID；地标位于通行口时，15 m 距离按主门楼与 `style.pair_polygon` 并集的凸包计算，不按单翼轮廓，也不上调上限 |
+| 2026-12-21 | 区分官方米数与官方层数 | `height_source` 新增 `official_levels`：官方只给层数时不得标 `official`，避免把推算高度计为官方高度 |
