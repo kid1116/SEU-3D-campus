@@ -153,6 +153,69 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "road_asphalt": {
+        "name": "mat_road_asphalt",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.24, 0.25, 0.27, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.90,
+        },
+        "doubleSided": False,
+    },
+    "road_sidewalk": {
+        "name": "mat_road_sidewalk",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.68, 0.66, 0.61, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
+    "road_paving_plaza": {
+        "name": "mat_road_paving_plaza",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.58, 0.56, 0.51, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.88,
+        },
+        "doubleSided": False,
+    },
+    "road_curb": {
+        "name": "mat_road_curb",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.76, 0.75, 0.72, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.80,
+        },
+        "doubleSided": False,
+    },
+    "road_marking_white": {
+        "name": "mat_road_marking_white",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.93, 0.93, 0.91, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.78,
+        },
+        "doubleSided": False,
+    },
+    "campus_ground_transition": {
+        "name": "mat_campus_ground_transition",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.36, 0.52, 0.30, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.95,
+        },
+        "doubleSided": False,
+    },
+    "road_marking_yellow": {
+        "name": "mat_road_marking_yellow",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.88, 0.68, 0.14, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.78,
+        },
+        "doubleSided": False,
+    },
 }
 
 

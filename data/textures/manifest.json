@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-21 23:24:23+08:00",
+  "generated_at": "2026-12-22 00:21:00+08:00",
   "project": "SEU-3D-campus 校园环境 3D 建模软件",
   "base_dir": "data/textures",
   "pipeline": {
@@ -25,7 +25,7 @@
     "hdri_total_bytes": 2741663,
     "asset_total_bytes": 26349590,
     "license": "全部 CC0-1.0（可免费商用、无需署名）",
-    "pbr_count": 8
+    "pbr_count": 9
   },
   "pbr_materials": [
     {
@@ -779,6 +779,104 @@
       "total_bytes": 927140,
       "bytes_without_packed_arm": 927140,
       "recommended": true
+    },
+    {
+      "id": "road_runtime_pack",
+      "type": "pbr_material_pack",
+      "category": "road_and_paving",
+      "title": "校园道路精细化运行时轻量贴图包（人行道方砖 + 路缘石，512px）",
+      "source": "Poly Haven (concrete_pavers_02 + concrete_floor_02)",
+      "source_pages": [
+        "https://polyhaven.com/a/concrete_pavers_02",
+        "https://polyhaven.com/a/concrete_floor_02"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "512x512",
+      "usage": "与已有 pbr/asphalt_road（机动车道沥青）及 pbr/plaza_stone_paving（广场石材）配套：sidewalk_paver_* 用于道路两侧人行道地砖铺装，curb_stone_* 用于路缘石及街角过渡带；斑马线与道路标线建议由渲染端用纯几何/InstancedMesh或程序化白黄漆材质实现，避免拉伸失真。",
+      "directory": "road",
+      "files": [
+        {
+          "path": "road/sidewalk_paver_diff.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 40237,
+          "sha256": "a5165b80a66b2ecfc1980b32ba4fd452684170caaab08ed20b67c47335b470d5",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_diff_1k.jpg"
+        },
+        {
+          "path": "road/sidewalk_paver_nor.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 32773,
+          "sha256": "a1dbfe6ead4da9807e416080e91045221373a36926a74d8f2f53ee120a05f6f1",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_nor_gl_1k.jpg"
+        },
+        {
+          "path": "road/sidewalk_paver_arm.jpg",
+          "channel": "packed ARM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 24550,
+          "sha256": "4d7cce3f2b3c71c25b72ee9d5904b3269249d9f60550f547be443ede92d13880",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_arm_1k.jpg"
+        },
+        {
+          "path": "road/curb_stone_diff.jpg",
+          "channel": "base_color / albedo (map)",
+          "bytes": 99960,
+          "sha256": "f8437f01aa1818d574cda91e628b9057330b3447ccafb9722d4e9cd48e423b70",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_diff_1k.jpg"
+        },
+        {
+          "path": "road/curb_stone_nor.jpg",
+          "channel": "normal (normalMap, OpenGL +Y)",
+          "bytes": 29518,
+          "sha256": "a2c460dc8de79499f4a2838dd2e1ee36fb13a5fcc3db095b5b1e2a3d31ecb8f3",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_nor_gl_1k.jpg"
+        },
+        {
+          "path": "road/curb_stone_arm.jpg",
+          "channel": "packed ARM: R=AO, G=Roughness, B=Metalness",
+          "bytes": 33458,
+          "sha256": "2ea75c0128693ac991e5ac343a0b88fa372feb6d260aa8e87c7012cbdbea6931",
+          "resolution": [
+            512,
+            512
+          ],
+          "mode": "RGB",
+          "color_space": "linear",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_arm_1k.jpg"
+        }
+      ],
+      "file_count": 6,
+      "total_bytes": 260496
     }
   ],
   "hdri": [
