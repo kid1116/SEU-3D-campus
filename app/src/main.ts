@@ -80,14 +80,14 @@ function bootstrap(): void {
     const state = explore.getState();
     const exploreBtn = document.getElementById('btn-explore');
     const mapBtn = document.getElementById('btn-bigmap');
-    if (exploreBtn) exploreBtn.textContent = state.active && !state.mapOpen ? '探索中' : '第一人称探索';
+    if (exploreBtn) exploreBtn.textContent = state.active && !state.mapOpen ? '探索中' : '第三人称探索';
     if (mapBtn) mapBtn.textContent = state.mapOpen ? '返回探索 (M)' : '大地图 (M)';
     selector.setEnabled(!state.active || state.mapOpen);
     hud.hidden = !state.active || state.mapOpen;
     viewport.lighting.setExploreSky(state.active && !state.mapOpen);
     hud.textContent = state.pointerLocked
-      ? 'WASD 移动 · Shift 加速 · 鼠标转动视角 · M 打开大地图'
-      : '点击画面锁定鼠标后可用鼠标转视角 · WASD 移动 · Shift 加速 · M 打开大地图';
+      ? 'WASD 移动 · Shift 奔跑 · 空格 跳跃 · 鼠标转视角 · 滚轮缩放 · M 大地图（Esc 解锁鼠标）'
+      : '左键拖拽或双击锁定鼠标转视角 · 滚轮缩放 · WASD 移动 · Shift 奔跑 · 空格 跳跃 · M 大地图';
   };
 
   const explore = new ExploreController(
@@ -319,6 +319,7 @@ function bootstrap(): void {
     onRoamModeChange: (mode) => roaming.setMode(mode),
     onRoamSpeedChange: (speed) => roaming.setSpeed(speed),
     onRoamSeek: (progress) => roaming.seek(progress),
+    onClearSelection: () => selector.clearSelection(),
   });
 
   document.getElementById('btn-explore')?.addEventListener('click', () => {
@@ -377,8 +378,19 @@ function bootstrap(): void {
       explore.toggleMap();
     },
     getExploreState: () => ({ ...explore.getState(), collisionSource: explore.getCollisionSource() }),
+    toggleSettings: (): void => ui.toggleSettings(),
+    setSettingsOpen: (open: boolean): void => ui.setSettingsOpen(open),
+    isSettingsOpen: (): boolean => ui.isSettingsOpen(),
+    getContractState: () => explore.getContractState(),
+    rotateExploreCamera: (dYawRad: number, dPitchRad: number): void => explore.rotateCamera(dYawRad, dPitchRad),
+    zoomExploreCamera: (deltaDist: number): void => explore.zoomCamera(deltaDist),
+    setExploreCameraDistance: (dist: number): void => explore.setCameraDistance(dist),
+    triggerExploreJump: (): boolean => explore.triggerJump(),
+    setExploreKeys: (keys: string[]): void => explore.setVirtualKeys(keys),
+    teleportExplore: (x: number, y: number, yaw?: number): void => explore.teleport(x, y, yaw),
     get mode() { return explore.getContractState().mode; },
     get player() { return explore.getContractState().player; },
+    get camera() { return explore.getContractState().camera; },
     get speed_mps() { return explore.getContractState().speed_mps; },
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
