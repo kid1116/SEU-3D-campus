@@ -2294,8 +2294,8 @@
           "type": "main",
           "walkable": true,
           "bikeable": false,
-          "confidence": "medium",
-          "source": "boundary_projection"
+          "confidence": "low",
+          "source": "geometric_inference"
         }
       ],
       "roof": "flat",
@@ -81434,7 +81434,7 @@
           ]
         ],
         "access_valid": true,
-        "confidence": "medium",
+        "confidence": "low",
         "position": [
           306.28,
           189.57,

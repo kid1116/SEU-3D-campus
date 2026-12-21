@@ -668,6 +668,17 @@ def _attach_entrances_and_split_edges(
         else:
             conf = "low"
 
+        # West-side access of 教学楼8 is a geometric choice toward the central
+        # corridor footway. There is no official or photo-verified door, so do
+        # not label it as a verified entrance or confidence high.
+        if (
+            b is not None
+            and str(b.get("name") or "") == "教学楼8"
+            and src_tag != "osm_entrance"
+        ):
+            src_tag = "geometric_inference"
+            conf = "low"
+
         # Record entrance on building & landmark
         ent_id = existing_eid
         if b is not None:
