@@ -3,15 +3,15 @@
   "defaultState": {
     "metrics": {
       "fps": 2,
-      "drawCalls": 34,
-      "triangles": 52640,
-      "loadTimeMs": 521,
+      "drawCalls": 35,
+      "triangles": 64864,
+      "loadTimeMs": 624,
       "objectCount": 818,
       "entityCount": 818,
-      "meshCount": 1610
+      "meshCount": 1612
     },
     "lod": {
-      "detailMeshes": 133,
+      "detailMeshes": 134,
       "hidden": 0,
       "distances": [
         3857,
@@ -70,6 +70,7 @@
         2930,
         2928,
         2928,
+        2927,
         2920,
         2918,
         2917,
@@ -169,7 +170,7 @@
     "innerWidth": 1440,
     "scrollHeight": 900,
     "innerHeight": 900,
-    "visibleTextSample": "九龙湖\n九龙湖体育馆\n李文正图书馆\n行政办公楼\n焦廷标馆\n至善亭\n地铁3号线·东大九龙湖校区站\n地铁5号线·九龙湖南站\n九龙湖校区北门\n九龙湖校区东门\n九龙湖校区南门\n九龙湖校区西门\n九龙湖校区东北门\n已加载：seu-jiulonghu-campus（818 个要素，31 处地标，耗时 521 ms）",
+    "visibleTextSample": "九龙湖\n九龙湖体育馆\n李文正图书馆\n行政办公楼\n焦廷标馆\n至善亭\n地铁3号线·东大九龙湖校区站\n地铁5号线·九龙湖南站\n九龙湖校区北门\n九龙湖校区东门\n九龙湖校区南门\n九龙湖校区西门\n九龙湖校区东北门\n已加载：seu-jiulonghu-campus（818 个要素，31 处地标，耗时 624 ms）",
     "visibleLabelsCount": 0,
     "visibleLabelsSample": [],
     "legacyUiPresent": {
@@ -221,12 +222,12 @@
     "hasEditPanel": false,
     "metricsWhileSelected": {
       "fps": 1,
-      "drawCalls": 39,
-      "triangles": 52656,
-      "loadTimeMs": 521,
+      "drawCalls": 42,
+      "triangles": 64880,
+      "loadTimeMs": 624,
       "objectCount": 818,
       "entityCount": 818,
-      "meshCount": 1610
+      "meshCount": 1612
     }
   },
   "badgeAfterBlankClick": true,
@@ -273,30 +274,29 @@
     }
   },
   "exportedGlbAudit": {
-    "bytes": 47647896,
-    "nodes": 1617,
-    "meshes": 1611,
+    "bytes": 48899532,
+    "nodes": 1619,
+    "meshes": 1613,
     "hasSkyDome": false,
     "hasBatched": false,
-    "detailCount": 133
+    "detailCount": 134
   },
   "exportedJsonBytes": 1513799,
   "farState": {
-    "drawCalls": 31,
-    "triangles": 45548,
-    "lodHidden": 129,
-    "lodDetailMeshes": 133
+    "drawCalls": 32,
+    "triangles": 45560,
+    "lodHidden": 130,
+    "lodDetailMeshes": 134
   },
   "resetState": {
-    "drawCalls": 34,
-    "triangles": 52640,
+    "drawCalls": 35,
+    "triangles": 64864,
     "lodHidden": 0
   },
   "errors": [
-    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.glb",
-    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.json",
-    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb",
-    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/favicon.ico",
-    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.json"
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41535/data/processed/seu_jiulonghu_core/campus_scene.glb",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41535/data/processed/seu_jiulonghu_core/campus_scene.json",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41535/data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41535/data/processed/seu_jiulonghu_core/campus_scene.json"
   ]
 }
