@@ -393,6 +393,22 @@ export class CampusSceneManager {
 
     const hint = `${mat.name || ''} ${meshName || ''}`.toLowerCase();
 
+    if (hint.includes('gold')) {
+      mat.roughness = Math.min(mat.roughness, 0.24);
+      mat.metalness = Math.max(mat.metalness, 0.88);
+      mat.envMapIntensity = 1.75;
+      mat.needsUpdate = true;
+      return mat;
+    }
+
+    if (hint.includes('bronze') || hint.includes('caisson') || hint.includes('藻井')) {
+      mat.roughness = Math.min(mat.roughness, 0.36);
+      mat.metalness = Math.max(mat.metalness, 0.72);
+      mat.envMapIntensity = 1.5;
+      mat.needsUpdate = true;
+      return mat;
+    }
+
     if (hint.includes('glass') || hint.includes('curtain') || hint.includes('window') || hint.includes('玻璃')) {
       return applyPbrSetToMaterial(mat, 'glass_curtain_procedural', {
         preserveTint: true,
@@ -739,17 +755,7 @@ export class CampusSceneManager {
       }
     }
 
-    // 校门柱标
-    for (const gate of boundary.gates ?? []) {
-      const [gx, gy, gz] = gate.position;
-      const geo = new THREE.CylinderGeometry(2.2, 2.2, 8, 12);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.2 });
-      const marker = new THREE.Mesh(geo, mat);
-      marker.position.set(gx, (gz ?? 0) + 4, -gy);
-      marker.name = gate.id;
-      this.layerGroups.boundary.add(marker);
-      count += 1;
-    }
+    // 校门已由实景 3D 门楼模型与地标标注呈现，不再叠加黄色占位圆柱避免穿模
 
     return count;
   }

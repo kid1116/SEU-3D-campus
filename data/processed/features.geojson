@@ -581,7 +581,7 @@
       "properties": {
         "id": "osm:way/300020042",
         "name": "行政办公楼",
-        "height": 24.0,
+        "height": 22.0,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -593,6 +593,18 @@
           "landmark_priority": "1",
           "height_source": "landmark_fallback"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_admin_building",
+          "roof": "stepped_cornice",
+          "facade": "classical_granite",
+          "palette": {
+            "wall": "#DAD7D0",
+            "glass": "#223240",
+            "roof": "#343942"
+          }
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -794,7 +806,7 @@
       "properties": {
         "id": "osm:way/300020024",
         "name": "焦廷标馆",
-        "height": 18.0,
+        "height": 20.0,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -807,6 +819,18 @@
           "landmark_priority": "1",
           "height_source": "landmark_fallback"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_jiaotingbiao",
+          "roof": "stepped_pod",
+          "facade": "terracotta_auditorium",
+          "palette": {
+            "wall": "#AE5747",
+            "glass": "#223240",
+            "roof": "#343942"
+          }
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -1639,7 +1663,7 @@
       "properties": {
         "id": "osm:way/300020023",
         "name": "大学生活动中心",
-        "height": 16.0,
+        "height": 21.0,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -1651,6 +1675,18 @@
           "landmark_priority": "2",
           "height_source": "landmark_fallback"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_student_center",
+          "roof": "flat_penthouse",
+          "facade": "curtain_bands",
+          "palette": {
+            "wall": "#D6D4CE",
+            "glass": "#223240",
+            "roof": "#343942"
+          }
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -2199,7 +2235,7 @@
       "properties": {
         "id": "osm:way/300020030",
         "name": "圆形报告厅",
-        "height": 14.0,
+        "height": 16.0,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -2211,6 +2247,18 @@
           "landmark_priority": "2",
           "height_source": "landmark_fallback"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_round_hall",
+          "roof": "shallow_cone",
+          "facade": "stone_drum_fins",
+          "palette": {
+            "wall": "#DCDAD4",
+            "glass": "#223240",
+            "roof": "#C2C8D0"
+          }
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -2296,6 +2344,70 @@
             [
               466.764,
               139.659
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm:way/1315047648",
+      "properties": {
+        "id": "osm:way/1315047648",
+        "name": "至善亭",
+        "height": 12.5,
+        "levels": null,
+        "min_height": 0.0,
+        "roof": "flat",
+        "tags": {
+          "building": "yes",
+          "name": "至善亭",
+          "is_landmark": "true",
+          "landmark_category": "landmark",
+          "landmark_priority": "1",
+          "height_source": "landmark_fallback"
+        },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_zhishan_pavilion",
+          "roof": "coffered_dome",
+          "facade": "granite_yucong",
+          "palette": {
+            "wall": "#E2E0DA",
+            "wood": "#6B3A1A",
+            "bronze": "#C29438"
+          }
+        },
+        "custom_asset": null,
+        "category": "buildings"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -150.315,
+              406.638
+            ],
+            [
+              -180.446,
+              404.975
+            ],
+            [
+              -179.273,
+              372.652
+            ],
+            [
+              -164.704,
+              373.295
+            ],
+            [
+              -149.057,
+              373.728
+            ],
+            [
+              -150.315,
+              406.638
             ]
           ]
         ]
@@ -4801,54 +4913,6 @@
             [
               -729.943,
               -330.766
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "osm:way/1315047648",
-      "properties": {
-        "id": "osm:way/1315047648",
-        "name": "至善亭",
-        "height": null,
-        "levels": null,
-        "min_height": 0.0,
-        "roof": "flat",
-        "tags": {
-          "building": "yes",
-          "name": "至善亭"
-        },
-        "category": "buildings"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              -150.315,
-              406.638
-            ],
-            [
-              -180.446,
-              404.975
-            ],
-            [
-              -179.273,
-              372.652
-            ],
-            [
-              -164.704,
-              373.295
-            ],
-            [
-              -149.057,
-              373.728
-            ],
-            [
-              -150.315,
-              406.638
             ]
           ]
         ]
@@ -9090,7 +9154,7 @@
       "properties": {
         "id": "osm:way/300020032",
         "name": "东南大学九龙湖校区南门",
-        "height": null,
+        "height": 14.5,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -9098,6 +9162,49 @@
           "building": "yes",
           "name": "东南大学九龙湖校区南门"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_south_gate",
+          "roof": "cantilever_eave",
+          "facade": "granite_twin_tower",
+          "palette": {
+            "wall": "#DEDCD6",
+            "glass": "#223240",
+            "bronze": "#C29438"
+          },
+          "pair_building_id": "osm:way/300020037",
+          "pair_polygon": [
+            [
+              -73.315,
+              -644.484
+            ],
+            [
+              -83.827,
+              -645.094
+            ],
+            [
+              -83.07,
+              -657.824
+            ],
+            [
+              -67.733,
+              -656.926
+            ],
+            [
+              -56.853,
+              -656.283
+            ],
+            [
+              -57.184,
+              -650.816
+            ],
+            [
+              -72.88,
+              -651.747
+            ]
+          ]
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -9142,67 +9249,11 @@
     },
     {
       "type": "Feature",
-      "id": "osm:way/300020037",
-      "properties": {
-        "id": "osm:way/300020037",
-        "name": "东南大学九龙湖校区南门",
-        "height": null,
-        "levels": null,
-        "min_height": 0.0,
-        "roof": "flat",
-        "tags": {
-          "building": "yes",
-          "name": "东南大学九龙湖校区南门"
-        },
-        "category": "buildings"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              -73.315,
-              -644.484
-            ],
-            [
-              -83.827,
-              -645.094
-            ],
-            [
-              -83.07,
-              -657.824
-            ],
-            [
-              -67.733,
-              -656.926
-            ],
-            [
-              -56.853,
-              -656.283
-            ],
-            [
-              -57.184,
-              -650.816
-            ],
-            [
-              -72.88,
-              -651.747
-            ],
-            [
-              -73.315,
-              -644.484
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
       "id": "osm:way/300162244",
       "properties": {
         "id": "osm:way/300162244",
         "name": "东南大学九龙湖校区东门",
-        "height": null,
+        "height": 12.5,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -9210,6 +9261,41 @@
           "building": "school",
           "name": "东南大学九龙湖校区东门"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_east_gate",
+          "roof": "flat_cornice",
+          "facade": "granite_twin_tower",
+          "palette": {
+            "wall": "#DBD9D3",
+            "glass": "#223240",
+            "bronze": "#C29438"
+          },
+          "pair_building_id": "osm:way/300162243",
+          "pair_polygon": [
+            [
+              882.137,
+              44.07
+            ],
+            [
+              873.131,
+              43.648
+            ],
+            [
+              873.851,
+              28.49
+            ],
+            [
+              878.269,
+              28.701
+            ],
+            [
+              882.848,
+              28.912
+            ]
+          ]
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -9246,59 +9332,11 @@
     },
     {
       "type": "Feature",
-      "id": "osm:way/300162243",
-      "properties": {
-        "id": "osm:way/300162243",
-        "name": "东南大学九龙湖校区东门",
-        "height": null,
-        "levels": null,
-        "min_height": 0.0,
-        "roof": "flat",
-        "tags": {
-          "building": "school",
-          "name": "东南大学九龙湖校区东门"
-        },
-        "category": "buildings"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              882.137,
-              44.07
-            ],
-            [
-              873.131,
-              43.648
-            ],
-            [
-              873.851,
-              28.49
-            ],
-            [
-              878.269,
-              28.701
-            ],
-            [
-              882.848,
-              28.912
-            ],
-            [
-              882.137,
-              44.07
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
       "id": "osm:way/300165432",
       "properties": {
         "id": "osm:way/300165432",
         "name": "东南大学九龙湖校区北门",
-        "height": null,
+        "height": 12.0,
         "levels": null,
         "min_height": 0.0,
         "roof": "flat",
@@ -9306,6 +9344,37 @@
           "building": "yes",
           "name": "东南大学九龙湖校区北门"
         },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_north_gate",
+          "roof": "flat_parapet",
+          "facade": "granite_tower",
+          "palette": {
+            "wall": "#D6D4CE",
+            "glass": "#223240",
+            "bronze": "#C29438"
+          },
+          "pair_building_id": "osm:way/300165442",
+          "pair_polygon": [
+            [
+              227.258,
+              721.42
+            ],
+            [
+              219.037,
+              720.788
+            ],
+            [
+              219.415,
+              715.842
+            ],
+            [
+              227.636,
+              716.474
+            ]
+          ]
+        },
+        "custom_asset": null,
         "category": "buildings"
       },
       "geometry": {
@@ -9331,50 +9400,6 @@
             [
               256.905,
               724.115
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "osm:way/300165442",
-      "properties": {
-        "id": "osm:way/300165442",
-        "name": "东南大学九龙湖校区北门",
-        "height": null,
-        "levels": null,
-        "min_height": 0.0,
-        "roof": "flat",
-        "tags": {
-          "building": "yes",
-          "name": "东南大学九龙湖校区北门"
-        },
-        "category": "buildings"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              227.258,
-              721.42
-            ],
-            [
-              219.037,
-              720.788
-            ],
-            [
-              219.415,
-              715.842
-            ],
-            [
-              227.636,
-              716.474
-            ],
-            [
-              227.258,
-              721.42
             ]
           ]
         ]
@@ -13874,6 +13899,123 @@
             [
               590.129,
               543.593
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gate_struct:west",
+      "properties": {
+        "id": "gate_struct:west",
+        "name": "九龙湖校区西门",
+        "height": 11.5,
+        "levels": null,
+        "min_height": 0.0,
+        "roof": "neoclassical_portal",
+        "tags": {
+          "barrier": "gate",
+          "is_landmark": "true",
+          "landmark_category": "gate",
+          "source": "lod2_poi_structure"
+        },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_west_gate",
+          "roof": "neoclassical_portal",
+          "facade": "granite_colonnade",
+          "palette": {
+            "wall": "#DCDAD4",
+            "bronze": "#C29438"
+          },
+          "road_angle_deg": 3.5
+        },
+        "custom_asset": null,
+        "category": "buildings"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -842.515,
+              -111.963
+            ],
+            [
+              -837.325,
+              -111.646
+            ],
+            [
+              -839.645,
+              -73.717
+            ],
+            [
+              -844.835,
+              -74.034
+            ],
+            [
+              -842.515,
+              -111.963
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gate_struct:northeast",
+      "properties": {
+        "id": "gate_struct:northeast",
+        "name": "九龙湖校区东北门",
+        "height": 6.2,
+        "levels": null,
+        "min_height": 0.0,
+        "roof": "flat_canopy",
+        "tags": {
+          "barrier": "gate",
+          "is_landmark": "true",
+          "landmark_category": "gate",
+          "source": "lod2_poi_structure"
+        },
+        "lod": "lod2",
+        "style": {
+          "preset": "seu_northeast_gate",
+          "roof": "flat_canopy",
+          "facade": "granite_portal",
+          "palette": {
+            "wall": "#DCDAD4",
+            "glass": "#223240",
+            "bronze": "#C29438"
+          },
+          "road_angle_deg": -0.7
+        },
+        "custom_asset": null,
+        "category": "buildings"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              884.949,
+              741.043
+            ],
+            [
+              888.548,
+              740.999
+            ],
+            [
+              888.731,
+              755.997
+            ],
+            [
+              885.132,
+              756.041
+            ],
+            [
+              884.949,
+              741.043
             ]
           ]
         ]

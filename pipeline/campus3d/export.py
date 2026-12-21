@@ -117,6 +117,42 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "bronze_accent": {
+        "name": "mat_bronze_accent",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.38, 0.21, 0.10, 1.0],
+            "metallicFactor": 0.58,
+            "roughnessFactor": 0.42,
+        },
+        "doubleSided": False,
+    },
+    "red_brick": {
+        "name": "mat_red_brick",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.68, 0.34, 0.28, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.84,
+        },
+        "doubleSided": False,
+    },
+    "concrete_wall": {
+        "name": "mat_concrete_wall",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.76, 0.75, 0.73, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.82,
+        },
+        "doubleSided": False,
+    },
+    "gold_accent": {
+        "name": "mat_gold_accent",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.82, 0.64, 0.22, 1.0],
+            "metallicFactor": 0.86,
+            "roughnessFactor": 0.24,
+        },
+        "doubleSided": False,
+    },
 }
 
 

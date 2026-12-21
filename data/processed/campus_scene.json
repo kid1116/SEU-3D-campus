@@ -662,7 +662,7 @@
         ]
       ],
       "holes": [],
-      "height": 24.0,
+      "height": 22.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -673,7 +673,19 @@
         "landmark_category": "landmark",
         "landmark_priority": "1",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_admin_building",
+        "roof": "stepped_cornice",
+        "facade": "classical_granite",
+        "palette": {
+          "wall": "#DAD7D0",
+          "glass": "#223240",
+          "roof": "#343942"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/171399649",
@@ -829,7 +841,7 @@
         ]
       ],
       "holes": [],
-      "height": 18.0,
+      "height": 20.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -841,7 +853,19 @@
         "landmark_category": "landmark",
         "landmark_priority": "1",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_jiaotingbiao",
+        "roof": "stepped_pod",
+        "facade": "terracotta_auditorium",
+        "palette": {
+          "wall": "#AE5747",
+          "glass": "#223240",
+          "roof": "#343942"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/299961605",
@@ -1555,7 +1579,7 @@
         ]
       ],
       "holes": [],
-      "height": 16.0,
+      "height": 21.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -1566,7 +1590,19 @@
         "landmark_category": "landmark",
         "landmark_priority": "2",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_student_center",
+        "roof": "flat_penthouse",
+        "facade": "curtain_bands",
+        "palette": {
+          "wall": "#D6D4CE",
+          "glass": "#223240",
+          "roof": "#343942"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300010619",
@@ -2052,7 +2088,7 @@
         ]
       ],
       "holes": [],
-      "height": 14.0,
+      "height": 16.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
@@ -2063,7 +2099,70 @@
         "landmark_category": "landmark",
         "landmark_priority": "2",
         "height_source": "landmark_fallback"
-      }
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_round_hall",
+        "roof": "shallow_cone",
+        "facade": "stone_drum_fins",
+        "palette": {
+          "wall": "#DCDAD4",
+          "glass": "#223240",
+          "roof": "#C2C8D0"
+        }
+      },
+      "custom_asset": null
+    },
+    {
+      "id": "osm:way/1315047648",
+      "name": "至善亭",
+      "polygon": [
+        [
+          -150.315,
+          406.638
+        ],
+        [
+          -180.446,
+          404.975
+        ],
+        [
+          -179.273,
+          372.652
+        ],
+        [
+          -164.704,
+          373.295
+        ],
+        [
+          -149.057,
+          373.728
+        ]
+      ],
+      "holes": [],
+      "height": 12.5,
+      "levels": null,
+      "min_height": 0.0,
+      "roof": "flat",
+      "tags": {
+        "building": "yes",
+        "name": "至善亭",
+        "is_landmark": "true",
+        "landmark_category": "landmark",
+        "landmark_priority": "1",
+        "height_source": "landmark_fallback"
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_zhishan_pavilion",
+        "roof": "coffered_dome",
+        "facade": "granite_yucong",
+        "palette": {
+          "wall": "#E2E0DA",
+          "wood": "#6B3A1A",
+          "bronze": "#C29438"
+        }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300010601",
@@ -4074,41 +4173,6 @@
       "tags": {
         "building": "dormitory",
         "name": "橘园6舍"
-      }
-    },
-    {
-      "id": "osm:way/1315047648",
-      "name": "至善亭",
-      "polygon": [
-        [
-          -150.315,
-          406.638
-        ],
-        [
-          -180.446,
-          404.975
-        ],
-        [
-          -179.273,
-          372.652
-        ],
-        [
-          -164.704,
-          373.295
-        ],
-        [
-          -149.057,
-          373.728
-        ]
-      ],
-      "holes": [],
-      "height": null,
-      "levels": null,
-      "min_height": 0.0,
-      "roof": "flat",
-      "tags": {
-        "building": "yes",
-        "name": "至善亭"
       }
     },
     {
@@ -7244,57 +7308,57 @@
         ]
       ],
       "holes": [],
-      "height": null,
+      "height": 14.5,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
       "tags": {
         "building": "yes",
         "name": "东南大学九龙湖校区南门"
-      }
-    },
-    {
-      "id": "osm:way/300020037",
-      "name": "东南大学九龙湖校区南门",
-      "polygon": [
-        [
-          -73.315,
-          -644.484
-        ],
-        [
-          -83.827,
-          -645.094
-        ],
-        [
-          -83.07,
-          -657.824
-        ],
-        [
-          -67.733,
-          -656.926
-        ],
-        [
-          -56.853,
-          -656.283
-        ],
-        [
-          -57.184,
-          -650.816
-        ],
-        [
-          -72.88,
-          -651.747
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_south_gate",
+        "roof": "cantilever_eave",
+        "facade": "granite_twin_tower",
+        "palette": {
+          "wall": "#DEDCD6",
+          "glass": "#223240",
+          "bronze": "#C29438"
+        },
+        "pair_building_id": "osm:way/300020037",
+        "pair_polygon": [
+          [
+            -73.315,
+            -644.484
+          ],
+          [
+            -83.827,
+            -645.094
+          ],
+          [
+            -83.07,
+            -657.824
+          ],
+          [
+            -67.733,
+            -656.926
+          ],
+          [
+            -56.853,
+            -656.283
+          ],
+          [
+            -57.184,
+            -650.816
+          ],
+          [
+            -72.88,
+            -651.747
+          ]
         ]
-      ],
-      "holes": [],
-      "height": null,
-      "levels": null,
-      "min_height": 0.0,
-      "roof": "flat",
-      "tags": {
-        "building": "yes",
-        "name": "东南大学九龙湖校区南门"
-      }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300162244",
@@ -7322,49 +7386,49 @@
         ]
       ],
       "holes": [],
-      "height": null,
+      "height": 12.5,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
       "tags": {
         "building": "school",
         "name": "东南大学九龙湖校区东门"
-      }
-    },
-    {
-      "id": "osm:way/300162243",
-      "name": "东南大学九龙湖校区东门",
-      "polygon": [
-        [
-          882.137,
-          44.07
-        ],
-        [
-          873.131,
-          43.648
-        ],
-        [
-          873.851,
-          28.49
-        ],
-        [
-          878.269,
-          28.701
-        ],
-        [
-          882.848,
-          28.912
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_east_gate",
+        "roof": "flat_cornice",
+        "facade": "granite_twin_tower",
+        "palette": {
+          "wall": "#DBD9D3",
+          "glass": "#223240",
+          "bronze": "#C29438"
+        },
+        "pair_building_id": "osm:way/300162243",
+        "pair_polygon": [
+          [
+            882.137,
+            44.07
+          ],
+          [
+            873.131,
+            43.648
+          ],
+          [
+            873.851,
+            28.49
+          ],
+          [
+            878.269,
+            28.701
+          ],
+          [
+            882.848,
+            28.912
+          ]
         ]
-      ],
-      "holes": [],
-      "height": null,
-      "levels": null,
-      "min_height": 0.0,
-      "roof": "flat",
-      "tags": {
-        "building": "school",
-        "name": "东南大学九龙湖校区东门"
-      }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/300165432",
@@ -7388,45 +7452,45 @@
         ]
       ],
       "holes": [],
-      "height": null,
+      "height": 12.0,
       "levels": null,
       "min_height": 0.0,
       "roof": "flat",
       "tags": {
         "building": "yes",
         "name": "东南大学九龙湖校区北门"
-      }
-    },
-    {
-      "id": "osm:way/300165442",
-      "name": "东南大学九龙湖校区北门",
-      "polygon": [
-        [
-          227.258,
-          721.42
-        ],
-        [
-          219.037,
-          720.788
-        ],
-        [
-          219.415,
-          715.842
-        ],
-        [
-          227.636,
-          716.474
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_north_gate",
+        "roof": "flat_parapet",
+        "facade": "granite_tower",
+        "palette": {
+          "wall": "#D6D4CE",
+          "glass": "#223240",
+          "bronze": "#C29438"
+        },
+        "pair_building_id": "osm:way/300165442",
+        "pair_polygon": [
+          [
+            227.258,
+            721.42
+          ],
+          [
+            219.037,
+            720.788
+          ],
+          [
+            219.415,
+            715.842
+          ],
+          [
+            227.636,
+            716.474
+          ]
         ]
-      ],
-      "holes": [],
-      "height": null,
-      "levels": null,
-      "min_height": 0.0,
-      "roof": "flat",
-      "tags": {
-        "building": "yes",
-        "name": "东南大学九龙湖校区北门"
-      }
+      },
+      "custom_asset": null
     },
     {
       "id": "osm:way/1301015352",
@@ -10769,6 +10833,97 @@
         "building": "school",
         "building:levels": "2"
       }
+    },
+    {
+      "id": "gate_struct:west",
+      "name": "九龙湖校区西门",
+      "polygon": [
+        [
+          -842.515,
+          -111.963
+        ],
+        [
+          -837.325,
+          -111.646
+        ],
+        [
+          -839.645,
+          -73.717
+        ],
+        [
+          -844.835,
+          -74.034
+        ]
+      ],
+      "holes": [],
+      "height": 11.5,
+      "levels": null,
+      "min_height": 0.0,
+      "roof": "neoclassical_portal",
+      "tags": {
+        "barrier": "gate",
+        "is_landmark": "true",
+        "landmark_category": "gate",
+        "source": "lod2_poi_structure"
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_west_gate",
+        "roof": "neoclassical_portal",
+        "facade": "granite_colonnade",
+        "palette": {
+          "wall": "#DCDAD4",
+          "bronze": "#C29438"
+        },
+        "road_angle_deg": 3.5
+      },
+      "custom_asset": null
+    },
+    {
+      "id": "gate_struct:northeast",
+      "name": "九龙湖校区东北门",
+      "polygon": [
+        [
+          884.949,
+          741.043
+        ],
+        [
+          888.548,
+          740.999
+        ],
+        [
+          888.731,
+          755.997
+        ],
+        [
+          885.132,
+          756.041
+        ]
+      ],
+      "holes": [],
+      "height": 6.2,
+      "levels": null,
+      "min_height": 0.0,
+      "roof": "flat_canopy",
+      "tags": {
+        "barrier": "gate",
+        "is_landmark": "true",
+        "landmark_category": "gate",
+        "source": "lod2_poi_structure"
+      },
+      "lod": "lod2",
+      "style": {
+        "preset": "seu_northeast_gate",
+        "roof": "flat_canopy",
+        "facade": "granite_portal",
+        "palette": {
+          "wall": "#DCDAD4",
+          "glass": "#223240",
+          "bronze": "#C29438"
+        },
+        "road_angle_deg": -0.7
+      },
+      "custom_asset": null
     }
   ],
   "roads": [
@@ -32793,6 +32948,18 @@
     },
     {
       "id": "lm:24",
+      "name": "至善亭",
+      "category": "landmark",
+      "priority": 1,
+      "position": [
+        -164.77,
+        389.35,
+        12.5
+      ],
+      "building_id": "osm:way/1315047648"
+    },
+    {
+      "id": "lm:25",
       "name": "地铁3号线·东大九龙湖校区站",
       "category": "transit",
       "priority": 1,
@@ -32809,7 +32976,7 @@
       }
     },
     {
-      "id": "lm:25",
+      "id": "lm:26",
       "name": "地铁5号线·九龙湖南站",
       "category": "transit",
       "priority": 1,
@@ -32826,7 +32993,7 @@
       }
     },
     {
-      "id": "lm:26",
+      "id": "lm:27",
       "name": "九龙湖校区北门",
       "category": "gate",
       "priority": 1,
@@ -32838,7 +33005,7 @@
       "building_id": null
     },
     {
-      "id": "lm:27",
+      "id": "lm:28",
       "name": "九龙湖校区东门",
       "category": "gate",
       "priority": 1,
@@ -32850,7 +33017,7 @@
       "building_id": null
     },
     {
-      "id": "lm:28",
+      "id": "lm:29",
       "name": "九龙湖校区南门",
       "category": "gate",
       "priority": 1,
@@ -32862,28 +33029,28 @@
       "building_id": null
     },
     {
-      "id": "lm:29",
+      "id": "lm:30",
       "name": "九龙湖校区西门",
       "category": "gate",
       "priority": 1,
       "position": [
         -841.08,
         -92.84,
-        6.0
+        11.5
       ],
-      "building_id": null
+      "building_id": "gate_struct:west"
     },
     {
-      "id": "lm:30",
+      "id": "lm:31",
       "name": "九龙湖校区东北门",
       "category": "gate",
       "priority": 1,
       "position": [
         886.84,
         748.52,
-        6.0
+        6.2
       ],
-      "building_id": null
+      "building_id": "gate_struct:northeast"
     }
   ],
   "routing_graph": {

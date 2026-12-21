@@ -654,6 +654,8 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
 
     # Apply LOD2 landmark style & height metadata (v1.2 contract)
     lod2_cfg: dict[str, Any] = cfg.get("lod2_landmarks") or {}
+    bldg_by_id = {b["id"]: b for b in buildings}
+    gate_lm_to_bldg: dict[str, str] = {}
     if lod2_cfg:
         for b in buildings:
             if b["id"] in lod2_cfg:
@@ -661,13 +663,25 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 b["lod"] = "lod2"
                 if lcfg.get("height"):
                     b["height"] = float(lcfg["height"])
-                b["style"] = {
+                style_obj: dict[str, Any] = {
                     "preset": lcfg.get("preset"),
                     "roof": lcfg.get("roof", "flat"),
                     "facade": lcfg.get("facade", "standard"),
                     "palette": lcfg.get("palette") or {},
                 }
+                pair_id = lcfg.get("pair_building_id")
+                if pair_id and pair_id in bldg_by_id:
+                    style_obj["pair_building_id"] = pair_id
+                    style_obj["pair_polygon"] = bldg_by_id[pair_id]["polygon"]
+                b["style"] = style_obj
                 b["custom_asset"] = lcfg.get("custom_asset")
+                if lcfg.get("gate_landmark_name"):
+                    gate_lm_to_bldg[str(lcfg["gate_landmark_name"])] = b["id"]
+
+    # Suppress secondary paired OSM buildings so twin gatehouses do not overlap
+    suppress_ids = set(cfg.get("suppress_building_ids") or [])
+    if suppress_ids:
+        buildings = [b for b in buildings if b["id"] not in suppress_ids]
 
     # Add configured POI landmarks (e.g. nearby metro stations), linking to existing OSM building if present
     for poi in cfg.get("poi_landmarks") or []:
@@ -778,6 +792,59 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 "polygon": b_ring,
                 "gates": gates_out,
             }
+
+    # Note: paired gate landmarks sit on road centerline (>15m from single wing polygon), so keep building_id=None
+
+    # Instantiate lod2_poi_structures (gates without OSM building polygons, e.g. west/northeast gates)
+    for poi_s in cfg.get("lod2_poi_structures") or []:
+        lm_name = str(poi_s.get("landmark_name") or poi_s.get("name") or "")
+        target_lm = next((lm for lm in landmarks if lm.get("name") == lm_name), None)
+        if target_lm is None:
+            continue
+        gx, gy = float(target_lm["position"][0]), float(target_lm["position"][1])
+        road_ang_deg = float(poi_s.get("road_angle_deg", 0.0))
+        # Span axis u is perpendicular to the incoming road; depth axis v is along the road
+        rad = math.radians(road_ang_deg)
+        vx, vy = math.cos(rad), math.sin(rad)
+        ux, uy = -vy, vx
+        fp_size = poi_s.get("footprint_size") or [16.0, 4.0]
+        hu, hv = float(fp_size[0]) * 0.5, float(fp_size[1]) * 0.5
+        corners = [
+            [round(gx - hu * ux - hv * vx, 3), round(gy - hu * uy - hv * vy, 3)],
+            [round(gx + hu * ux - hv * vx, 3), round(gy + hu * uy - hv * vy, 3)],
+            [round(gx + hu * ux + hv * vx, 3), round(gy + hu * uy + hv * vy, 3)],
+            [round(gx - hu * ux + hv * vx, 3), round(gy - hu * uy + hv * vy, 3)],
+        ]
+        # Ensure CCW polygon orientation
+        poly_check = orient(Polygon(corners), sign=1.0)
+        ring = _round_coords(list(poly_check.exterior.coords))
+        sid = str(poi_s.get("id") or f"poi_struct:{lm_idx}")
+        sh = float(poi_s.get("height", 8.0))
+        buildings.append(
+            {
+                "id": sid,
+                "name": str(poi_s.get("name") or lm_name),
+                "polygon": ring,
+                "holes": [],
+                "height": sh,
+                "levels": None,
+                "min_height": 0.0,
+                "roof": str(poi_s.get("roof", "flat")),
+                "tags": {"barrier": "gate", "is_landmark": "true", "landmark_category": "gate", "source": "lod2_poi_structure"},
+                "lod": "lod2",
+                "style": {
+                    "preset": poi_s.get("preset"),
+                    "roof": poi_s.get("roof", "flat"),
+                    "facade": poi_s.get("facade", "standard"),
+                    "palette": poi_s.get("palette") or {},
+                    "road_angle_deg": road_ang_deg,
+                },
+                "custom_asset": poi_s.get("custom_asset"),
+            }
+        )
+        record_bounds(ring)
+        target_lm["building_id"] = sid
+        target_lm["position"] = [round(gx, 2), round(gy, 2), round(sh, 2)]
 
     if all_xs and all_ys:
         bounds = {

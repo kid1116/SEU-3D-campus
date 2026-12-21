@@ -696,7 +696,693 @@ def build_seu_gym_lod2(
     return parts
 
 
+def _local_extrude_uz(
+    origin: np.ndarray,
+    u: np.ndarray,
+    v: np.ndarray,
+    profile_uz: list[tuple[float, float]],
+    v0: float,
+    v1: float,
+) -> trimesh.Trimesh:
+    """Extrude a 2D (u, z) polygon along local v in [v0, v1] into ENU coordinates."""
+    poly2d = orient(Polygon(profile_uz), sign=1.0)
+    dv = abs(v1 - v0)
+    vmin = min(v0, v1)
+    m = trimesh.creation.extrude_polygon(poly2d, height=dv, engine="earcut")
+    # trimesh extrudes (x=u, y=z) along local +Z_extrude in [0, dv] -> map to ENU (u, v, z)
+    verts = np.asarray(m.vertices, dtype=np.float64)
+    u_c = verts[:, 0]
+    z_c = verts[:, 1]
+    v_c = vmin + verts[:, 2]
+    enu = np.empty_like(verts)
+    enu[:, 0] = origin[0] + u_c * u[0] + v_c * v[0]
+    enu[:, 1] = origin[1] + u_c * u[1] + v_c * v[1]
+    enu[:, 2] = z_c
+    out = trimesh.Trimesh(vertices=enu, faces=np.asarray(m.faces, dtype=np.int32), process=False)
+    if out.volume < 0:
+        out.invert()
+    return out
+
+
+def _local_extrude_vz(
+    origin: np.ndarray,
+    u: np.ndarray,
+    v: np.ndarray,
+    profile_vz: list[tuple[float, float]],
+    u0: float,
+    u1: float,
+) -> trimesh.Trimesh:
+    """Extrude a 2D (v, z) polygon along local u in [u0, u1] into ENU coordinates."""
+    poly2d = orient(Polygon(profile_vz), sign=1.0)
+    du = abs(u1 - u0)
+    umin = min(u0, u1)
+    m = trimesh.creation.extrude_polygon(poly2d, height=du, engine="earcut")
+    verts = np.asarray(m.vertices, dtype=np.float64)
+    v_c = verts[:, 0]
+    z_c = verts[:, 1]
+    u_c = umin + verts[:, 2]
+    enu = np.empty_like(verts)
+    enu[:, 0] = origin[0] + u_c * u[0] + v_c * v[0]
+    enu[:, 1] = origin[1] + u_c * u[1] + v_c * v[1]
+    enu[:, 2] = z_c
+    out = trimesh.Trimesh(vertices=enu, faces=np.asarray(m.faces, dtype=np.int32), process=False)
+    if out.volume < 0:
+        out.invert()
+    return out
+
+
+def _local_medallion_on_v(
+    origin: np.ndarray,
+    u: np.ndarray,
+    v: np.ndarray,
+    cu: float,
+    cz: float,
+    radius: float,
+    v0: float,
+    v1: float,
+    sections: int = 16,
+) -> trimesh.Trimesh:
+    angles = np.linspace(0.0, 2.0 * math.pi, sections, endpoint=False)
+    prof = [(cu + radius * math.cos(a), cz + radius * math.sin(a)) for a in angles]
+    return _local_extrude_uz(origin, u, v, prof, v0, v1)
+
+
+def _local_medallion_on_u(
+    origin: np.ndarray,
+    u: np.ndarray,
+    v: np.ndarray,
+    cv: float,
+    cz: float,
+    radius: float,
+    u0: float,
+    u1: float,
+    sections: int = 16,
+) -> trimesh.Trimesh:
+    angles = np.linspace(0.0, 2.0 * math.pi, sections, endpoint=False)
+    prof = [(cv + radius * math.cos(a), cz + radius * math.sin(a)) for a in angles]
+    return _local_extrude_vz(origin, u, v, prof, u0, u1)
+
+
+def _paired_gate_frame(
+    main_poly: Polygon,
+    style: dict[str, Any] | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Compute centered frame (mid, u, v, half_span) across a paired twin-gatehouse OSM complex."""
+    c0 = np.array([main_poly.centroid.x, main_poly.centroid.y], dtype=np.float64)
+    pair_coords = (style or {}).get("pair_polygon")
+    if pair_coords and len(pair_coords) >= 3:
+        pair_poly = Polygon(pair_coords)
+        c1 = np.array([pair_poly.centroid.x, pair_poly.centroid.y], dtype=np.float64)
+        diff = c1 - c0
+        dist = float(np.linalg.norm(diff))
+        if dist > 1.0:
+            u = diff / dist
+            # Keep u consistently oriented (prefer +X or +Y)
+            if abs(u[0]) >= abs(u[1]):
+                if u[0] < 0:
+                    u = -u
+            else:
+                if u[1] < 0:
+                    u = -u
+            v = np.array([-u[1], u[0]], dtype=np.float64)
+            mid = 0.5 * (c0 + c1)
+            return mid, u, v, dist * 0.5
+    origin, u, v, half_u, _ = _principal_frame(main_poly)
+    return origin, u, v, max(half_u, 10.0)
+
+
+def _poi_gate_frame(
+    main_poly: Polygon,
+    style: dict[str, Any] | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute frame (center, u_span, v_road) for a POI gate structure perpendicular to road_angle_deg."""
+    origin = np.array([main_poly.centroid.x, main_poly.centroid.y], dtype=np.float64)
+    road_ang = float((style or {}).get("road_angle_deg", 0.0))
+    rad = math.radians(road_ang)
+    v = np.array([math.cos(rad), math.sin(rad)], dtype=np.float64)
+    u = np.array([-v[1], v[0]], dtype=np.float64)
+    return origin, u, v
+
+
+def _merge_material_parts(
+    ordered_lists: tuple[tuple[str, list[trimesh.Trimesh]], ...],
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    parts: list[tuple[str, np.ndarray, np.ndarray]] = []
+    for mat_key, mlist in ordered_lists:
+        merged = _concat_meshes(mlist)
+        if merged is not None:
+            parts.append((mat_key, merged[0], merged[1]))
+    return parts
+
+
+def build_seu_zhishan_pavilion_lod2(
+    footprint: Polygon,
+    total_height: float = 12.5,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Photo-calibrated LOD2 builder for 至善亭 (osm:way/1315047648).
+
+    Calibrated to 4 verified SEU official site photos (data/references/zhishan_pavilion/):
+      - Cruciform multi-tiered white granite terrace & 4-way grand steps fitting the ~30x30m OSM plaza
+      - 10x10m square light-grey granite Yucong (玉琮) pavilion body (12.5m total height)
+      - 4 monumental stepped-moulding pointed pentagonal (圭璋形) open archways
+      - 4 circular bronze SEU emblem medallions centered above each archway
+      - Interior 5-tier stepped octagonal warm dark-wood/bronze coffered dome (藻井) with central octagonal skylight
+      - Recessed flat square top crown cap with octagonal oculus opening
+    """
+    origin, u, v, half_u, half_v = _principal_frame(footprint)
+    H = max(float(total_height), 10.0)
+    z_base = 1.15  # Top of raised central pavilion podium
+    z_eave = H - 0.55
+    z_top = H
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    bronze_meshes: list[trimesh.Trimesh] = []
+
+    # 1. Cruciform white granite plaza terrace & 4-way grand steps (fits inside ~30x30m OSM footprint)
+    arm_len = min(half_u, half_v, 13.8)
+    # Lower cruciform terrace arms (z = 0.0..0.40)
+    plinth_meshes.append(_local_box(origin, u, v, -9.2, 9.2, -9.2, 9.2, 0.0, 0.42))
+    plinth_meshes.append(_local_box(origin, u, v, -arm_len, arm_len, -5.0, 5.0, 0.005, 0.36))
+    plinth_meshes.append(_local_box(origin, u, v, -5.0, 5.0, -arm_len, arm_len, 0.01, 0.355))
+    # Upper square pavilion podium (z = 0.42..z_base)
+    plinth_meshes.append(_local_box(origin, u, v, -6.8, 6.8, -6.8, 6.8, 0.415, z_base))
+    # 4-way 5-step grand stairs & flanking low granite parapet cheek blocks
+    n_steps = 5
+    for step_i in range(n_steps):
+        sz0 = 0.35 + step_i * 0.006
+        sz1 = 0.36 + (step_i + 1) * (z_base - 0.36) / n_steps - 0.004
+        reach = 8.9 - step_i * 0.42
+        hw = 3.6 - step_i * 0.006
+        # South / North steps
+        plinth_meshes.append(_local_box(origin, u, v, -hw, hw, -reach, -6.81, sz0, sz1))
+        plinth_meshes.append(_local_box(origin, u, v, -hw, hw, 6.81, reach, sz0, sz1))
+        # West / East steps
+        plinth_meshes.append(_local_box(origin, u, v, -reach, -6.81, -hw, hw, sz0, sz1))
+        plinth_meshes.append(_local_box(origin, u, v, 6.81, reach, -hw, hw, sz0, sz1))
+    # 8 corner wing planter/balustrade plinths framing the stairs (matching aerial photo)
+    for su in (-1.0, 1.0):
+        for sv in (-1.0, 1.0):
+            u_a, u_b = sorted((su * 6.82, su * 9.0))
+            v_a, v_b = sorted((sv * 3.82, sv * 6.78))
+            plinth_meshes.append(_local_box(origin, u, v, u_a, u_b, v_a, v_b, 0.425, 1.65))
+            u_c, u_d = sorted((su * 3.82, su * 6.78))
+            v_c, v_d = sorted((sv * 6.82, sv * 9.0))
+            plinth_meshes.append(_local_box(origin, u, v, u_c, u_d, v_c, v_d, 0.425, 1.65))
+
+    # 2. Square Yucong (玉琮) granite pavilion body (10.0 x 10.0 m: u,v in [-5.0, +5.0])
+    pw = 5.0   # half outer width
+    iw = 2.85  # half inner open archway width (5.7m clear opening)
+    z_jamb = z_base + 5.45   # vertical jamb top (6.60m)
+    z_apex = z_base + 7.25   # pointed pentagonal arch apex (8.40m)
+
+    # 4 corner piers (2.15 x 2.15 m) with crisp Yucong stepped vertical corner flanges
+    for su in (-1.0, 1.0):
+        for sv in (-1.0, 1.0):
+            u0, u1 = sorted((su * iw, su * pw))
+            v0, v1 = sorted((sv * iw, sv * pw))
+            stone_meshes.append(_local_box(origin, u, v, u0, u1, v0, v1, z_base, z_eave))
+            # Outer stepped vertical flange reveal (Yucong silhouette)
+            fu0, fu1 = sorted((su * (pw - 0.55), su * (pw + 0.16)))
+            fv0, fv1 = sorted((sv * (pw - 0.95), sv * (pw - 0.12)))
+            cream_meshes.append(_local_box(origin, u, v, fu0, fu1, fv0, fv1, z_base, z_eave))
+            fu2, fu3 = sorted((su * (pw - 0.95), su * (pw - 0.12)))
+            fv2, fv3 = sorted((sv * (pw - 0.55), sv * (pw + 0.16)))
+            cream_meshes.append(_local_box(origin, u, v, fu2, fu3, fv2, fv3, z_base, z_eave))
+            # Base plinth collar at foot of each pier
+            cream_meshes.append(_local_box(origin, u, v, u0 - 0.12, u1 + 0.12, v0 - 0.12, v1 + 0.12, z_base, z_base + 0.48))
+
+    # 4 pointed pentagonal (圭璋形) arch spandrels above each open facade
+    spandrel_prof = [
+        (-iw, z_jamb),
+        (0.0, z_apex),
+        (iw, z_jamb),
+        (iw, z_eave),
+        (-iw, z_eave),
+    ]
+    # South (v in [-pw, -iw]) and North (v in [iw, pw]) - 6mm inset avoids shared pier edges
+    stone_meshes.append(_local_extrude_uz(origin, u, v, spandrel_prof, -pw + 0.008, -iw - 0.008))
+    stone_meshes.append(_local_extrude_uz(origin, u, v, spandrel_prof, iw + 0.008, pw - 0.008))
+    # West (u in [-pw, -iw]) and East (u in [iw, pw])
+    stone_meshes.append(_local_extrude_vz(origin, u, v, spandrel_prof, -pw + 0.008, -iw - 0.008))
+    stone_meshes.append(_local_extrude_vz(origin, u, v, spandrel_prof, iw + 0.008, pw - 0.008))
+
+    # 2-step recessed inner pointed-arch moulding frames (colonnade_cream) on all 4 facades
+    for step_idx, (inset_w, inset_z, d_out, d_in) in enumerate(
+        (
+            (0.28, 0.22, pw + 0.08, pw - 0.45),
+            (0.56, 0.44, pw - 0.45, iw + 0.15),
+        )
+    ):
+        # Left & right vertical jamb mouldings + left & right pitched chevron mouldings
+        ow = iw - inset_w
+        oz_j = z_jamb - inset_z * 0.6
+        oz_a = z_apex - inset_z
+        jamb_w = 0.28
+        # Left & right jambs + gable chevrons in (coord, z)
+        arch_chev = [(-iw, z_jamb), (-ow, oz_j), (0.0, oz_a), (ow, oz_j), (iw, z_jamb), (0.0, z_apex)]
+        eps = 0.008 * (step_idx + 1)
+        for sign in (-1.0, 1.0):
+            v_a, v_b = sorted((sign * (d_out - eps), sign * (d_in + eps)))
+            # South/North jambs & continuous chevron
+            cream_meshes.append(_local_box(origin, u, v, -iw + eps, -ow - eps, v_a, v_b, z_base + 0.01, z_jamb - 0.01))
+            cream_meshes.append(_local_box(origin, u, v, ow + eps, iw - eps, v_a, v_b, z_base + 0.01, z_jamb - 0.01))
+            cream_meshes.append(_local_extrude_uz(origin, u, v, arch_chev, v_a + 0.004, v_b - 0.004))
+            # West/East jambs & continuous chevron
+            u_a, u_b = sorted((sign * (d_out - eps), sign * (d_in + eps)))
+            cream_meshes.append(_local_box(origin, u, v, u_a, u_b, -iw + eps, -ow - eps, z_base + 0.01, z_jamb - 0.01))
+            cream_meshes.append(_local_box(origin, u, v, u_a, u_b, ow + eps, iw - eps, z_base + 0.01, z_jamb - 0.01))
+            cream_meshes.append(_local_extrude_vz(origin, u, v, arch_chev, u_a + 0.004, u_b - 0.004))
+
+    # 3. Recessed flat square crown cap with central octagonal oculus skylight (z = z_eave..z_top)
+    crown_outer = _local_rect_poly(origin, u, v, -4.35, 4.35, -4.35, 4.35)
+    oc_angles = np.linspace(math.pi / 8.0, 2.0 * math.pi + math.pi / 8.0, 8, endpoint=False)
+    oc_r = 0.85
+    oc_hole = [
+        (
+            float(origin[0] + oc_r * math.cos(a) * u[0] + oc_r * math.sin(a) * v[0]),
+            float(origin[1] + oc_r * math.cos(a) * u[1] + oc_r * math.sin(a) * v[1]),
+        )
+        for a in oc_angles
+    ]
+    crown_poly = orient(Polygon(list(crown_outer.exterior.coords), [oc_hole]), sign=1.0)
+    crown_mesh = _extrude_poly(crown_poly, z_eave, z_top)
+    if crown_mesh is not None:
+        cream_meshes.append(crown_mesh)
+
+    # 4. Circular bronze SEU emblem medallions on all 4 facades (z = 10.35m, r = 0.66m)
+    emb_z = z_apex + 0.56 * (z_eave - z_apex)
+    bronze_meshes.append(_local_medallion_on_v(origin, u, v, 0.0, emb_z, 0.66, -pw - 0.14, -pw + 0.04))
+    bronze_meshes.append(_local_medallion_on_v(origin, u, v, 0.0, emb_z, 0.66, pw - 0.04, pw + 0.14))
+    bronze_meshes.append(_local_medallion_on_u(origin, u, v, 0.0, emb_z, 0.66, -pw - 0.14, -pw + 0.04))
+    bronze_meshes.append(_local_medallion_on_u(origin, u, v, 0.0, emb_z, 0.66, pw - 0.04, pw + 0.14))
+
+    # 5. Interior 5-tier stepped octagonal warm bronze/dark-wood coffered dome (藻井)
+    n_tiers = 5
+    r_start, r_end = 2.95, 0.85
+    z_d0, z_d1 = z_apex, z_eave
+    for t_i in range(n_tiers):
+        tz0 = z_d0 + t_i * (z_d1 - z_d0) / n_tiers
+        tz1 = z_d0 + (t_i + 1) * (z_d1 - z_d0) / n_tiers
+        r_out = r_start - t_i * (r_start - r_end) / n_tiers + 0.15
+        r_in = r_start - (t_i + 1) * (r_start - r_end) / n_tiers
+        out_ring = [
+            (
+                float(origin[0] + r_out * math.cos(a) * u[0] + r_out * math.sin(a) * v[0]),
+                float(origin[1] + r_out * math.cos(a) * u[1] + r_out * math.sin(a) * v[1]),
+            )
+            for a in oc_angles
+        ]
+        in_ring = [
+            (
+                float(origin[0] + r_in * math.cos(a) * u[0] + r_in * math.sin(a) * v[0]),
+                float(origin[1] + r_in * math.cos(a) * u[1] + r_in * math.sin(a) * v[1]),
+            )
+            for a in oc_angles
+        ]
+        tier_poly = orient(Polygon(out_ring, [in_ring]), sign=1.0)
+        tm = _extrude_poly(tier_poly, tz0, tz1)
+        if tm is not None:
+            bronze_meshes.append(tm)
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("bronze_accent", bronze_meshes),
+        )
+    )
+
+
+def build_seu_south_gate_lod2(
+    footprint: Polygon,
+    total_height: float = 14.5,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Photo-calibrated LOD2 builder for 九龙湖校区南门 (osm:way/300020032 + 300020037).
+
+    Calibrated to 3 HD site photos (data/references/south_gate/):
+      - Twin symmetrical tall square granite gatehouse towers with wide overhanging cantilever eaves
+      - Recessed flat top crown cap, horizontal stone reveal bands, circular bronze emblem, dark-glass guard windows
+      - Flanking outer single-story flat-roof guardroom wings matching both real OSM footprints
+      - Central low horizontal granite "東南大學" sign wall flanked by twin medium stone piers
+      - Partially retracted dark-metal gate bars keeping both carriageways completely clear
+    """
+    origin, u, v, half_span = _paired_gate_frame(footprint, style)
+    H = max(float(total_height), 12.0)
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    glass_meshes: list[trimesh.Trimesh] = []
+    rib_meshes: list[trimesh.Trimesh] = []
+    gold_meshes: list[trimesh.Trimesh] = []
+
+    # Tower centers sit at inner edge of the two real OSM gatehouses (span ~61.3m -> half_span ~30.6m)
+    t_center = max(half_span - 11.5, 16.0)
+    tw = 3.2  # tower half-width (6.4 x 6.4 m)
+
+    for sign in (-1.0, 1.0):
+        cu = sign * t_center
+        # Tower plinth
+        plinth_meshes.append(_local_box(origin, u, v, cu - tw - 0.3, cu + tw + 0.3, -tw - 0.3, tw + 0.3, 0.0, 0.65))
+        # Main granite tower shaft
+        stone_meshes.append(_local_box(origin, u, v, cu - tw, cu + tw, -tw, tw, 0.65, H - 2.3))
+        # Ground-floor dark glass guardroom window wrap
+        glass_meshes.append(_local_box(origin, u, v, cu - tw + 0.55, cu + tw - 0.55, -tw - 0.12, tw + 0.12, 1.15, 3.65))
+        # Horizontal decorative granite belt courses
+        for bz in (4.1, 7.6, 11.2):
+            cream_meshes.append(_local_box(origin, u, v, cu - tw - 0.14, cu + tw + 0.14, -tw - 0.14, tw + 0.14, bz, bz + 0.28))
+        # Wide overhanging flat cantilever eave slab (9.4 x 9.4 m, iconic South Gate silhouette)
+        cream_meshes.append(_local_box(origin, u, v, cu - tw - 1.5, cu + tw + 1.5, -tw - 1.5, tw + 1.5, H - 2.3, H - 1.65))
+        # Stepped soffit collar under cantilever eave
+        stone_meshes.append(_local_box(origin, u, v, cu - tw - 0.55, cu + tw + 0.55, -tw - 0.55, tw + 0.55, H - 2.75, H - 2.3))
+        # Recessed flat crown cap above eave
+        stone_meshes.append(_local_box(origin, u, v, cu - tw + 0.15, cu + tw - 0.15, -tw + 0.15, tw - 0.15, H - 1.65, H))
+        cream_meshes.append(_local_box(origin, u, v, cu - tw + 0.05, cu + tw - 0.05, -tw + 0.05, tw - 0.05, H - 0.22, H + 0.04))
+        # Circular SEU emblem medallion on both South (-v) & North (+v) faces
+        gold_meshes.append(_local_medallion_on_v(origin, u, v, cu, H - 4.0, 0.72, -tw - 0.14, -tw + 0.04))
+        gold_meshes.append(_local_medallion_on_v(origin, u, v, cu, H - 4.0, 0.72, tw - 0.04, tw + 0.14))
+
+        # Outer single-story flat-roof guardroom wing extending outward from tower
+        w_in = sign * (t_center + tw)
+        w_out = sign * (t_center + tw + 13.0)
+        wu0, wu1 = sorted((w_in, w_out))
+        plinth_meshes.append(_local_box(origin, u, v, wu0, wu1, -4.8, 4.8, 0.0, 0.5))
+        stone_meshes.append(_local_box(origin, u, v, wu0, wu1, -4.6, 4.6, 0.5, 4.5))
+        cream_meshes.append(_local_box(origin, u, v, wu0 - 0.2, wu1 + 0.2, -4.95, 4.95, 4.5, 4.95))
+        glass_meshes.append(_local_box(origin, u, v, wu0 + 1.2, wu1 - 1.2, -4.72, 4.72, 1.3, 3.6))
+
+    # Central horizontal granite sign wall ("東南大學") + twin medium square piers
+    plinth_meshes.append(_local_box(origin, u, v, -9.2, 9.2, -1.5, 1.5, 0.0, 0.45))
+    stone_meshes.append(_local_box(origin, u, v, -6.8, 6.8, -0.75, 0.75, 0.45, 2.85))
+    cream_meshes.append(_local_box(origin, u, v, -7.0, 7.0, -0.9, 0.9, 2.85, 3.12))
+    # 4 gilded bronze character plaque blocks ("東南大學") on both South & North faces
+    for gu in (-4.0, -1.35, 1.35, 4.0):
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.55, gu + 0.55, -0.88, -0.72, 1.35, 2.35))
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.55, gu + 0.55, 0.72, 0.88, 1.35, 2.35))
+    # Twin central stone piers flanking the sign wall
+    for sign in (-1.0, 1.0):
+        pu = sign * 7.9
+        stone_meshes.append(_local_box(origin, u, v, pu - 1.15, pu + 1.15, -1.25, 1.25, 0.45, 4.55))
+        cream_meshes.append(_local_box(origin, u, v, pu - 1.3, pu + 1.3, -1.4, 1.4, 4.55, 4.9))
+        # Retracted dark-metal accordion gate neatly docked beside each pier (leaves >6m carriageway open)
+        g0, g1 = sorted((sign * 9.05, sign * 11.4))
+        rib_meshes.append(_local_box(origin, u, v, g0, g1, -0.25, 0.25, 0.2, 1.85))
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("glass_curtain", glass_meshes),
+            ("rib_steel", rib_meshes),
+            ("gold_accent", gold_meshes),
+        )
+    )
+
+
+def build_seu_north_gate_lod2(
+    footprint: Polygon,
+    total_height: float = 12.0,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Photo-calibrated LOD2 builder for 九龙湖校区北门 (osm:way/300165432 + 300165442).
+
+    Calibrated to verified site photo (data/references/north_gate/north_gate_exterior.jpg):
+      - Clean monolithic vertical light-grey granite towers (NO wide cantilever eaves)
+      - Crisp flat cornice cap + vertical gilded bronze "東南大學" lettering strip on outer face
+      - Attached single-story flat-roof guardrooms with corner dark-glass windows
+      - Two low central granite gate piers + barrier posts leaving wide central carriageway open
+    """
+    origin, u, v, half_span = _paired_gate_frame(footprint, style)
+    H = max(float(total_height), 10.0)
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    glass_meshes: list[trimesh.Trimesh] = []
+    rib_meshes: list[trimesh.Trimesh] = []
+    gold_meshes: list[trimesh.Trimesh] = []
+
+    t_center = max(half_span - 2.6, 10.0)
+    tw_u, tw_v = 2.0, 1.85
+
+    for sign in (-1.0, 1.0):
+        cu = sign * t_center
+        plinth_meshes.append(_local_box(origin, u, v, cu - tw_u - 0.25, cu + tw_u + 0.25, -tw_v - 0.25, tw_v + 0.25, 0.0, 0.5))
+        # Monolithic granite tower (no wide cantilever eave)
+        stone_meshes.append(_local_box(origin, u, v, cu - tw_u, cu + tw_u, -tw_v, tw_v, 0.5, H - 0.65))
+        cream_meshes.append(_local_box(origin, u, v, cu - tw_u - 0.18, cu + tw_u + 0.18, -tw_v - 0.18, tw_v + 0.18, H - 0.65, H))
+        # Vertical gilded bronze "東南大學" plaque blocks on outer north (+v) & south (-v) faces
+        for gz in (6.1, 7.25, 8.4, 9.55):
+            gold_meshes.append(_local_box(origin, u, v, cu - 0.42, cu + 0.42, tw_v - 0.02, tw_v + 0.14, gz - 0.36, gz + 0.36))
+            gold_meshes.append(_local_box(origin, u, v, cu - 0.42, cu + 0.42, -tw_v - 0.14, -tw_v + 0.02, gz - 0.36, gz + 0.36))
+
+        # Attached outer single-story flat-roof guardroom
+        w0, w1 = sorted((sign * (t_center + tw_u), sign * (t_center + tw_u + 6.4)))
+        plinth_meshes.append(_local_box(origin, u, v, w0, w1, -2.5, 2.5, 0.0, 0.45))
+        stone_meshes.append(_local_box(origin, u, v, w0, w1, -2.35, 2.35, 0.45, 3.85))
+        cream_meshes.append(_local_box(origin, u, v, w0 - 0.2, w1 + 0.2, -2.65, 2.65, 3.85, 4.35))
+        glass_meshes.append(_local_box(origin, u, v, w0 + 0.6, w1 - 0.6, -2.45, 2.45, 1.35, 3.25))
+
+    # Two low central granite gate piers + flanking barrier gate posts (wide open carriageway)
+    for sign in (-1.0, 1.0):
+        pu = sign * 3.8
+        plinth_meshes.append(_local_box(origin, u, v, pu - 1.05, pu + 1.05, -1.05, 1.05, 0.0, 0.35))
+        stone_meshes.append(_local_box(origin, u, v, pu - 0.9, pu + 0.9, -0.9, 0.9, 0.35, 2.45))
+        cream_meshes.append(_local_box(origin, u, v, pu - 1.0, pu + 1.0, -1.0, 1.0, 2.45, 2.7))
+        # Retracted dark-metal gate beside outer tower
+        g0, g1 = sorted((sign * (t_center - tw_u - 1.8), sign * (t_center - tw_u)))
+        rib_meshes.append(_local_box(origin, u, v, g0, g1, -0.2, 0.2, 0.2, 1.65))
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("glass_curtain", glass_meshes),
+            ("rib_steel", rib_meshes),
+            ("gold_accent", gold_meshes),
+        )
+    )
+
+
+def build_seu_east_gate_lod2(
+    footprint: Polygon,
+    total_height: float = 12.5,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Transitional LOD2 builder for 九龙湖校区东门 (osm:way/300162244 + 300162243).
+
+    Aligned to real OSM twin gatehouse footprints (145 m2 official GFA) in matching SEU
+    light-grey granite twin-tower style while keeping both carriageways on 南工路 clear.
+    """
+    origin, u, v, half_span = _paired_gate_frame(footprint, style)
+    H = max(float(total_height), 10.5)
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    glass_meshes: list[trimesh.Trimesh] = []
+    rib_meshes: list[trimesh.Trimesh] = []
+    gold_meshes: list[trimesh.Trimesh] = []
+
+    t_center = max(half_span - 5.5, 13.5)
+    tw = 2.75
+
+    for sign in (-1.0, 1.0):
+        cu = sign * t_center
+        plinth_meshes.append(_local_box(origin, u, v, cu - tw - 0.25, cu + tw + 0.25, -tw - 0.25, tw + 0.25, 0.0, 0.55))
+        stone_meshes.append(_local_box(origin, u, v, cu - tw, cu + tw, -tw, tw, 0.55, H - 1.5))
+        glass_meshes.append(_local_box(origin, u, v, cu - tw + 0.5, cu + tw - 0.5, -tw - 0.1, tw + 0.1, 1.15, 3.45))
+        cream_meshes.append(_local_box(origin, u, v, cu - tw - 0.75, cu + tw + 0.75, -tw - 0.75, tw + 0.75, H - 1.5, H - 0.95))
+        stone_meshes.append(_local_box(origin, u, v, cu - tw + 0.15, cu + tw - 0.15, -tw + 0.15, tw - 0.15, H - 0.95, H))
+        gold_meshes.append(_local_medallion_on_v(origin, u, v, cu, H - 3.2, 0.6, -tw - 0.12, -tw + 0.04))
+        gold_meshes.append(_local_medallion_on_v(origin, u, v, cu, H - 3.2, 0.6, tw - 0.04, tw + 0.12))
+
+        # Outer guardroom wing matching OSM footprint
+        w0, w1 = sorted((sign * (t_center + tw), sign * (t_center + tw + 9.2)))
+        plinth_meshes.append(_local_box(origin, u, v, w0, w1, -4.3, 4.3, 0.0, 0.45))
+        stone_meshes.append(_local_box(origin, u, v, w0, w1, -4.1, 4.1, 0.45, 4.2))
+        cream_meshes.append(_local_box(origin, u, v, w0 - 0.2, w1 + 0.2, -4.4, 4.4, 4.2, 4.65))
+        glass_meshes.append(_local_box(origin, u, v, w0 + 1.0, w1 - 1.0, -4.22, 4.22, 1.25, 3.4))
+
+    # Central low granite sign wall & twin piers (leaves two ~7.5m carriageways clear)
+    plinth_meshes.append(_local_box(origin, u, v, -5.8, 5.8, -1.2, 1.2, 0.0, 0.4))
+    stone_meshes.append(_local_box(origin, u, v, -4.2, 4.2, -0.65, 0.65, 0.4, 2.45))
+    cream_meshes.append(_local_box(origin, u, v, -4.35, 4.35, -0.8, 0.8, 2.45, 2.7))
+    for gu in (-2.7, -0.9, 0.9, 2.7):
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.42, gu + 0.42, -0.78, -0.63, 1.15, 2.05))
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.42, gu + 0.42, 0.63, 0.78, 1.15, 2.05))
+    for sign in (-1.0, 1.0):
+        pu = sign * 5.0
+        stone_meshes.append(_local_box(origin, u, v, pu - 0.9, pu + 0.9, -1.0, 1.0, 0.4, 3.6))
+        cream_meshes.append(_local_box(origin, u, v, pu - 1.05, pu + 1.05, -1.15, 1.15, 3.6, 3.9))
+        g0, g1 = sorted((sign * 5.9, sign * 7.6))
+        rib_meshes.append(_local_box(origin, u, v, g0, g1, -0.2, 0.2, 0.2, 1.65))
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("glass_curtain", glass_meshes),
+            ("rib_steel", rib_meshes),
+            ("gold_accent", gold_meshes),
+        )
+    )
+
+
+def build_seu_west_gate_lod2(
+    footprint: Polygon,
+    total_height: float = 11.5,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """Photo-calibrated LOD2 builder for 九龙湖校区西门 (gate:west, lm:29).
+
+    Calibrated to verified site photo (data/references/west_gate/west_gate_close.jpg):
+      - Replica of SEU Sipailou classic neoclassical 3-bay 4-column monumental granite portal
+      - Massive light-grey granite outer portal frame + stepped cornice
+      - Recessed classical entablature beam with gilded bronze "東南大學" lettering on both faces
+      - 4 pairs of classical fluted columns (8 columns total) with square plinth bases & capitals
+      - Flanking side vehicle-lane portal wings keeping >6m clear height over side carriageways
+    """
+    origin, u, v = _poi_gate_frame(footprint, style)
+    H = max(float(total_height), 9.5)
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    rib_meshes: list[trimesh.Trimesh] = []
+    gold_meshes: list[trimesh.Trimesh] = []
+
+    z_podium = 0.58
+    z_ent_bot = H * 0.66   # ~7.6m
+    z_ent_top = H * 0.84   # ~9.65m
+
+    # 1. Low stepped granite podium under main 3-bay portal (u in [-11.4, +11.4])
+    plinth_meshes.append(_local_box(origin, u, v, -11.4, 11.4, -2.35, 2.35, 0.0, z_podium))
+
+    # 2. Massive outer granite portal frame: twin end piers + heavy top lintel header
+    for sign in (-1.0, 1.0):
+        u0, u1 = sorted((sign * 7.4, sign * 11.0))
+        stone_meshes.append(_local_box(origin, u, v, u0, u1, -1.6, 1.6, z_podium, z_ent_top - 0.01))
+    stone_meshes.append(_local_box(origin, u, v, -11.02, 11.02, -1.61, 1.61, z_ent_top, H))
+    cream_meshes.append(_local_box(origin, u, v, -11.2, 11.2, -1.78, 1.78, H - 0.35, H + 0.08))
+
+    # 3. Recessed classical entablature beam + stepped cornice moulding + gilded "東南大學" plaques
+    cream_meshes.append(_local_box(origin, u, v, -7.4, 7.4, -1.25, 1.25, z_ent_bot, z_ent_top))
+    cream_meshes.append(_local_box(origin, u, v, -7.5, 7.5, -1.42, 1.42, z_ent_top - 0.48, z_ent_top))
+    cream_meshes.append(_local_box(origin, u, v, -7.5, 7.5, -1.36, 1.36, z_ent_bot, z_ent_bot + 0.25))
+    for gu in (-4.3, -1.45, 1.45, 4.3):
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.48, gu + 0.48, -1.36, -1.22, z_ent_bot + 0.45, z_ent_top - 0.65))
+        gold_meshes.append(_local_box(origin, u, v, gu - 0.48, gu + 0.48, 1.22, 1.36, z_ent_bot + 0.45, z_ent_top - 0.65))
+
+    # 4. Four pairs of fluted classical columns (u = -6.0, -2.5, +2.5, +6.0; v = ±0.68)
+    for col_u in (-6.0, -2.5, 2.5, 6.0):
+        # Shared plinth pedestal block for each front/back column pair
+        cream_meshes.append(_local_box(origin, u, v, col_u - 0.72, col_u + 0.72, -1.28, 1.28, z_podium, z_podium + 0.88))
+        for col_v in (-0.68, 0.68):
+            # 12-sided fluted classical column shaft
+            cream_meshes.append(
+                _local_cylinder(origin, u, v, col_u, col_v, 0.44, z_podium + 0.88, z_ent_bot - 0.42, sections=12)
+            )
+            # Doric-style square abacus capital
+            cream_meshes.append(
+                _local_box(origin, u, v, col_u - 0.58, col_u + 0.58, col_v - 0.58, col_v + 0.58, z_ent_bot - 0.42, z_ent_bot)
+            )
+
+    # Low metal railings in the two outer pedestrian bays (matching west_gate_close.jpg)
+    for r0, r1 in ((-5.3, -3.2), (3.2, 5.3)):
+        rib_meshes.append(_local_box(origin, u, v, r0, r1, -0.08, 0.08, z_podium + 1.45, z_podium + 1.58))
+        rib_meshes.append(_local_box(origin, u, v, r0, r1, -0.08, 0.08, z_podium + 0.25, z_podium + 0.36))
+        for ru in np.linspace(r0 + 0.25, r1 - 0.25, 4):
+            rib_meshes.append(_local_box(origin, u, v, ru - 0.05, ru + 0.05, -0.06, 0.06, z_podium, z_podium + 1.58))
+
+    # 5. Flanking side vehicle-lane wing portals (clear height 6.1m above road)
+    for sign in (-1.0, 1.0):
+        wu0, wu1 = sorted((sign * 11.0, sign * 18.6))
+        stone_meshes.append(_local_box(origin, u, v, wu0, wu1, -1.15, 1.15, 6.1, 7.6))
+        cream_meshes.append(_local_box(origin, u, v, wu0, wu1, -1.28, 1.28, 7.6, 7.88))
+        pu0, pu1 = sorted((sign * 16.8, sign * 18.6))
+        plinth_meshes.append(_local_box(origin, u, v, pu0 - 0.15, pu1 + 0.15, -1.35, 1.35, 0.0, 0.5))
+        stone_meshes.append(_local_box(origin, u, v, pu0, pu1, -1.2, 1.2, 0.5, 7.6))
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("rib_steel", rib_meshes),
+            ("gold_accent", gold_meshes),
+        )
+    )
+
+
+def build_seu_northeast_gate_lod2(
+    footprint: Polygon,
+    total_height: float = 6.2,
+    style: dict[str, Any] | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """LOD2 builder for 九龙湖校区东北门 (gate:northeast, lm:30).
+
+    Clean modern light-grey granite pedestrian campus portal aligned perpendicular to
+    connector:northeast-gate (3.0m footway), preserving 5.4m clear walkway opening +
+    compact glass-and-granite guard kiosk on the side.
+    """
+    origin, u, v = _poi_gate_frame(footprint, style)
+    H = max(float(total_height), 5.5)
+
+    plinth_meshes: list[trimesh.Trimesh] = []
+    stone_meshes: list[trimesh.Trimesh] = []
+    cream_meshes: list[trimesh.Trimesh] = []
+    glass_meshes: list[trimesh.Trimesh] = []
+    rib_meshes: list[trimesh.Trimesh] = []
+    gold_meshes: list[trimesh.Trimesh] = []
+
+    # Twin square granite gate piers leaving 5.4m clear opening centered on footway
+    for sign in (-1.0, 1.0):
+        cu = sign * 3.4
+        plinth_meshes.append(_local_box(origin, u, v, cu - 0.85, cu + 0.85, -0.95, 0.95, 0.0, 0.4))
+        stone_meshes.append(_local_box(origin, u, v, cu - 0.72, cu + 0.72, -0.82, 0.82, 0.4, H - 0.85))
+        # Compact low pedestrian turnstile stanchion inside pier
+        rib_meshes.append(_local_box(origin, u, v, cu - sign * 1.1, cu - sign * 0.75, -0.45, 0.45, 0.0, 1.05))
+
+    # Slim cantilevered granite portal canopy beam spanning both piers (clear height ~5.35m)
+    cream_meshes.append(_local_box(origin, u, v, -4.9, 4.9, -1.35, 1.35, H - 0.85, H))
+    # Gilded bronze sign plaque on both outer & inner faces
+    gold_meshes.append(_local_box(origin, u, v, -2.1, 2.1, -1.45, -1.32, H - 0.68, H - 0.18))
+    gold_meshes.append(_local_box(origin, u, v, -2.1, 2.1, 1.32, 1.45, H - 0.68, H - 0.18))
+
+    # Compact single-story glass-and-granite guard kiosk on one side (u in [4.15, 7.35])
+    plinth_meshes.append(_local_box(origin, u, v, 4.15, 7.35, -1.65, 1.65, 0.0, 0.35))
+    stone_meshes.append(_local_box(origin, u, v, 4.15, 7.35, -1.5, 1.5, 0.35, 3.15))
+    cream_meshes.append(_local_box(origin, u, v, 4.0, 7.55, -1.75, 1.75, 3.15, 3.5))
+    glass_meshes.append(_local_box(origin, u, v, 4.55, 6.95, -1.6, 1.6, 1.1, 2.75))
+
+    return _merge_material_parts(
+        (
+            ("plinth_granite", plinth_meshes),
+            ("stone_wall", stone_meshes),
+            ("colonnade_cream", cream_meshes),
+            ("glass_curtain", glass_meshes),
+            ("rib_steel", rib_meshes),
+            ("gold_accent", gold_meshes),
+        )
+    )
+
+
 LOD2_BUILDERS = {
     "seu_library": build_seu_library_lod2,
     "seu_gym": build_seu_gym_lod2,
+    "seu_zhishan_pavilion": build_seu_zhishan_pavilion_lod2,
+    "seu_south_gate": build_seu_south_gate_lod2,
+    "seu_north_gate": build_seu_north_gate_lod2,
+    "seu_east_gate": build_seu_east_gate_lod2,
+    "seu_west_gate": build_seu_west_gate_lod2,
+    "seu_northeast_gate": build_seu_northeast_gate_lod2,
 }

@@ -44,6 +44,10 @@ landmarks:
     category: "landmark"
     priority: 2
     fallback_height: 14.0
+  - match: "至善亭"
+    category: "landmark"
+    priority: 1
+    fallback_height: 12.5
   - match: "行政办公楼"
     category: "landmark"
     priority: 1
@@ -180,3 +184,116 @@ lod2_landmarks:
       wall: "#C7CCD4"
       glass: "#223240"
       roof: "#C7CCD4"
+  "osm:way/1315047648":
+    preset: "seu_zhishan_pavilion"
+    height: 12.5
+    roof: "coffered_dome"
+    facade: "granite_yucong"
+    palette:
+      wall: "#E2E0DA"
+      wood: "#6B3A1A"
+      bronze: "#C29438"
+  "osm:way/300020032":
+    preset: "seu_south_gate"
+    height: 14.5
+    roof: "cantilever_eave"
+    facade: "granite_twin_tower"
+    pair_building_id: "osm:way/300020037"
+    gate_landmark_name: "九龙湖校区南门"
+    palette:
+      wall: "#DEDCD6"
+      glass: "#223240"
+      bronze: "#C29438"
+  "osm:way/300165432":
+    preset: "seu_north_gate"
+    height: 12.0
+    roof: "flat_parapet"
+    facade: "granite_tower"
+    pair_building_id: "osm:way/300165442"
+    gate_landmark_name: "九龙湖校区北门"
+    palette:
+      wall: "#D6D4CE"
+      glass: "#223240"
+      bronze: "#C29438"
+  "osm:way/300162244":
+    preset: "seu_east_gate"
+    height: 12.5
+    roof: "flat_cornice"
+    facade: "granite_twin_tower"
+    pair_building_id: "osm:way/300162243"
+    gate_landmark_name: "九龙湖校区东门"
+    palette:
+      wall: "#DBD9D3"
+      glass: "#223240"
+      bronze: "#C29438"
+
+  "osm:way/300020024":
+    preset: "seu_jiaotingbiao"
+    height: 20.0
+    roof: "stepped_pod"
+    facade: "terracotta_auditorium"
+    palette:
+      wall: "#AE5747"
+      glass: "#223240"
+      roof: "#343942"
+  "osm:way/300020030":
+    preset: "seu_round_hall"
+    height: 16.0
+    roof: "shallow_cone"
+    facade: "stone_drum_fins"
+    palette:
+      wall: "#DCDAD4"
+      glass: "#223240"
+      roof: "#C2C8D0"
+  "osm:way/300020023":
+    preset: "seu_student_center"
+    height: 21.0
+    roof: "flat_penthouse"
+    facade: "curtain_bands"
+    palette:
+      wall: "#D6D4CE"
+      glass: "#223240"
+      roof: "#343942"
+  "osm:way/300020042":
+    preset: "seu_admin_building"
+    height: 22.0
+    roof: "stepped_cornice"
+    facade: "classical_granite"
+    palette:
+      wall: "#DAD7D0"
+      glass: "#223240"
+      roof: "#343942"
+
+# 双门楼组合中被主 ID 合并的副 OSM 建筑（跳过默认挤出，防止重叠）
+suppress_building_ids:
+  - "osm:way/300020037"
+  - "osm:way/300165442"
+  - "osm:way/300162243"
+
+# 无 OSM 建筑面的校门地标点挂载（按道路朝向生成并挂入 buildings 分组）
+lod2_poi_structures:
+  - id: "gate_struct:west"
+    name: "九龙湖校区西门"
+    landmark_name: "九龙湖校区西门"
+    preset: "seu_west_gate"
+    height: 11.5
+    footprint_size: [38.0, 5.2]
+    road_angle_deg: 3.5
+    roof: "neoclassical_portal"
+    facade: "granite_colonnade"
+    palette:
+      wall: "#DCDAD4"
+      bronze: "#C29438"
+  - id: "gate_struct:northeast"
+    name: "九龙湖校区东北门"
+    landmark_name: "九龙湖校区东北门"
+    preset: "seu_northeast_gate"
+    height: 6.2
+    footprint_size: [15.0, 3.6]
+    road_angle_deg: -0.7
+    roof: "flat_canopy"
+    facade: "granite_portal"
+    palette:
+      wall: "#DCDAD4"
+      glass: "#223240"
+      bronze: "#C29438"

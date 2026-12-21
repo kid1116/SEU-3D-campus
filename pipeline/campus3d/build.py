@@ -10,7 +10,10 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.geometry.polygon import orient
 from shapely.validation import make_valid
 
+from .buildings_lod2_extra import EXTRA_LOD2_BUILDERS, build_campus_building_lod15
 from .landmarks_mesh import LOD2_BUILDERS
+
+ALL_LOD2_BUILDERS = {**LOD2_BUILDERS, **EXTRA_LOD2_BUILDERS}
 from .scene import MeshItem, SceneMeshes
 
 
@@ -91,9 +94,9 @@ def _build_building(item: dict[str, Any], defaults: dict[str, Any]) -> MeshItem 
     # LOD2 multi-material procedural landmark path
     style = item.get("style") or {}
     preset = style.get("preset") if item.get("lod") == "lod2" else None
-    if preset and preset in LOD2_BUILDERS and polys:
+    if preset and preset in ALL_LOD2_BUILDERS and polys:
         main_poly = max(polys, key=lambda p: p.area)
-        parts = LOD2_BUILDERS[preset](main_poly, height)
+        parts = ALL_LOD2_BUILDERS[preset](main_poly, height, style)
         if parts:
             props = {
                 "id": item["id"],
@@ -117,6 +120,29 @@ def _build_building(item: dict[str, Any], defaults: dict[str, Any]) -> MeshItem 
                 properties=props,
                 parts=parts,
             )
+
+    # Campus-wide LOD1.5 architectural upgrade for all remaining regular buildings
+    lod15_parts = build_campus_building_lod15(polys, height, min_h, item)
+    if lod15_parts:
+        props = {
+            "id": item["id"],
+            "name": item.get("name"),
+            "category": "buildings",
+            "height": round(height, 2),
+            "levels": item.get("levels"),
+            "min_height": round(min_h, 2),
+            "roof": item.get("roof", "flat"),
+            "lod": "lod1.5",
+        }
+        return MeshItem(
+            id=item["id"],
+            category="buildings",
+            vertices=lod15_parts[0][1],
+            faces=lod15_parts[0][2],
+            name=item.get("name"),
+            properties=props,
+            parts=lod15_parts,
+        )
 
     meshes: list[trimesh.Trimesh] = []
     for poly in polys:

@@ -836,6 +836,124 @@
         "多角度",
         "尺寸数据"
       ]
+    },
+    {
+      "id": "zhishan_pavilion",
+      "name": "东南大学九龙湖校区至善亭",
+      "aliases": [
+        "至善亭"
+      ],
+      "project_mapping": {
+        "osm_ids": [
+          "osm:way/1315047648"
+        ],
+        "lod2_preset": "seu_zhishan_pavilion"
+      },
+      "parameters": {
+        "floors_above_ground": {
+          "value": 1,
+          "note": "单层四面通透纪念亭",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "height_m": {
+          "value": 12.5,
+          "note": "官方披露高 12.5 米",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "gross_floor_area_m2": {
+          "value": 100,
+          "note": "官方披露建筑面积 100 平方米",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "architect": {
+          "value": "成玉宁（东南大学建筑学院景观学系主任）",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "completed_date": {
+          "value": "2024-06-08",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "orientation": {
+          "value": "位于九龙湖校区中轴线北端，南北通透、东西对称，坐落于大片草坪中央",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        },
+        "plan_and_massing": {
+          "value": "外方内圆玉琮造型主体（方形实体四角墩 + 四面通透），坐落于十字形多层白色石材基座平台与四向大台阶之上",
+          "source": "实景图 + 东大新闻网"
+        },
+        "facade_material": {
+          "value": "浅灰白色花岗岩大板（卯榫结构连接，清晰石材拼缝）；四面为多层阶梯线脚的圭璋形尖顶五边形门洞；南北门额正中镶嵌圆形深青铜色东南大学校徽",
+          "source": "实景图 + 东大新闻网"
+        },
+        "roof_features": {
+          "value": "外部为平顶微收分方形女儿墙冠；内部为八角形逐层收分的深木/古铜色藻井穹顶，顶心开八角形采光天窗",
+          "source": "实景图 zs_hist_6 + zs_open_1"
+        },
+        "surrounding_plaza": {
+          "value": "十字形多层白色花岗岩基座与四向台阶，四周为开阔草坪与东西向步道，北侧广场阴刻《至善亭记》",
+          "source": "https://www.seu.edu.cn/2024/0608/c154a493326/page.htm"
+        }
+      },
+      "modeling_notes": [
+        "高度 12.5 m，底面方形主体约 10×10 m（建面 100 m²），外扩十字形多层白色花岗岩基座台与四向台阶",
+        "四面开尖顶五边形（圭璋形）高大门洞，带 2–3 层内收阶梯线脚框",
+        "门洞上方正中嵌入圆形深青铜色校徽圆盘",
+        "内部顶棚做八角形逐层内收深木/古铜色藻井穹顶 + 顶心八角透光孔，避免从门洞仰看内部发空"
+      ],
+      "reference_images": [
+        "zhishan_pavilion/aerial_oblique_plaza_and_lawn.jpg",
+        "zhishan_pavilion/oblique_facade_and_emblem.jpg",
+        "zhishan_pavilion/front_elevation_and_steps.jpg",
+        "zhishan_pavilion/interior_octagonal_coffered_dome.jpg"
+      ],
+      "gaps": [
+        "北侧《至善亭记》阴刻石碑近景特写"
+      ]
+    },
+    {
+      "id": "east_gate",
+      "name": "东南大学九龙湖校区东门（东大门）",
+      "aliases": [
+        "东大门"
+      ],
+      "project_mapping": {
+        "osm_ids": [
+          "osm:way/300162243",
+          "osm:way/300162244"
+        ],
+        "lod2_preset": "seu_east_gate"
+      },
+      "parameters": {
+        "gross_floor_area_m2": {
+          "value": 145,
+          "note": "官方竣工验收披露建筑面积 145 平方米",
+          "source": "https://xxgk.seu.edu.cn/2014/0121/c10805a68680/page.htm"
+        },
+        "completed_date": {
+          "value": "2013-12 竣工验收，2014-06-11 正式启用",
+          "source": "https://bwc.seu.edu.cn/2014/0610/c3026a31587/page.htm"
+        },
+        "orientation": {
+          "value": "校园东侧，外接江宁区双龙大道，为九龙湖体育馆配套工程；OSM 为南北对称两段门房/门楼轮廓",
+          "source": "https://xxgk.seu.edu.cn/2014/0121/c10805a68680/page.htm"
+        },
+        "height_m": {
+          "value": null,
+          "note": "未公开/待核实"
+        },
+        "facade_material": {
+          "value": null,
+          "note": "公网暂无无水印高清实拍图，待补充实拍核验"
+        }
+      },
+      "modeling_notes": [
+        "公网暂无无水印实拍图，建议先按 OSM 真实双侧门房轮廓 + 与南门/北门一致的浅灰白花岗岩门楼风格做过渡版，待补拍实景后精校"
+      ],
+      "reference_images": [],
+      "gaps": [
+        "缺少东大门无水印实拍图（外侧/内侧）；东北门在 OSM 中仅为通道节点无建筑体块且缺实拍图"
+      ]
     }
-  ]
+  ],
+  "updated_at": "2026-12-21"
 }

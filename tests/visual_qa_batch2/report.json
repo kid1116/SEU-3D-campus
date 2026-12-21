@@ -1,0 +1,9 @@
+{
+  "metrics": {
+    "fps": 2,
+    "drawCalls": 326,
+    "triangles": 17225,
+    "loadTimeMs": 293,
+    "objectCount": 1609
+  }
+}
