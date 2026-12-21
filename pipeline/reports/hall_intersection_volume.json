@@ -1,0 +1,343 @@
+{
+  "glb": "data/processed/campus_scene.glb",
+  "glb_sha256": "721d27d568e2c909de0d8be744d48db2a66a0524a4840ef3d6f6ae033f18111e",
+  "pair": [
+    "osm:way/300020024",
+    "osm:way/300020030"
+  ],
+  "names": [
+    "焦廷标馆",
+    "圆形报告厅"
+  ],
+  "method": "从当前 GLB 取出两栋楼的全部子网格，应用节点变换后按位置合并因 UV/法线拆开的重合顶点。合并后各子网格为闭合体。对焦廷标馆 6 个子网格与圆形报告厅 6 个子网格做两两 manifold 布尔相交，累加相交实体体积。体积为 0 表示没有实体穿入；贴在表面上的接触点不产生体积。",
+  "engine": "trimesh.boolean intersection, engine=manifold",
+  "vertex_merge": "merge_vertices(merge_tex=True, merge_norm=True)",
+  "pair_count": 36,
+  "intersection_volume_m3_total": 0.0,
+  "pairs": [
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__colonnade_cream",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 114.9146,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__glass_curtain",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 1224.4302,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__plinth_granite",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 7153.3191,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__red_brick",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 48230.6749,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__rib_steel",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 46.6414,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__colonnade_cream",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 260.0279,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__glass_curtain",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 8975.3408,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__plinth_granite",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 2003.461,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__roof_silver",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 335.6184,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__roof_slate",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 681.8925,
+      "intersection_volume_m3": 0.0
+    },
+    {
+      "jiaotingbiao_part": "osm:way/300020024__roof_slate",
+      "round_hall_part": "osm:way/300020030__stone_wall",
+      "a_watertight": true,
+      "b_watertight": true,
+      "a_volume_m3": 2531.5351,
+      "b_volume_m3": 3604.2533,
+      "intersection_volume_m3": 0.0
+    }
+  ]
+}

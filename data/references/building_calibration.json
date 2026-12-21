@@ -16,11 +16,12 @@
       "building_id": "osm:way/1056927536",
       "name": "信息电子教学综合楼",
       "levels": 14,
-      "height_m": null,
+      "height_m": 55.8,
       "height_source": "official",
       "confidence": "high",
-      "note": "主体14层、裙楼3层；实测总高度待确认",
-      "source_url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/pagem.htm"
+      "note": "官方项目档案：建筑高度55.80m，女儿墙高度59.39m；主体14层、裙楼3层",
+      "source_url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/pagem.htm",
+      "parapet_height_m": 59.39
     },
     {
       "building_id": "osm:way/630686661",
@@ -31,7 +32,7 @@
       ],
       "levels": 2,
       "height_m": null,
-      "height_source": "official",
+      "height_source": "official_levels",
       "confidence": "high",
       "source_url": "https://xxgk.seu.edu.cn/2016/1107/c10807a174616/page.htm"
     },
@@ -45,7 +46,7 @@
       ],
       "levels": 6,
       "height_m": null,
-      "height_source": "official",
+      "height_source": "official_levels",
       "confidence": "high",
       "source_url": "https://xxgk.seu.edu.cn/2012/0611/c10805a68610/page.htm"
     },
@@ -61,7 +62,7 @@
       "name": "橘园9–14舍（研究生宿舍三号院6栋）",
       "levels": 6,
       "height_m": null,
-      "height_source": "official",
+      "height_source": "official_levels",
       "confidence": "high",
       "source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm"
     },
@@ -76,9 +77,63 @@
       ],
       "levels": 5,
       "height_m": null,
-      "height_source": "official",
+      "height_source": "official_levels",
       "confidence": "high",
       "source_url": "https://zwc.seu.edu.cn/2019/1202/c60881a297369/pagem.htm"
+    },
+    {
+      "building_id": "osm:way/1056927534",
+      "name": "能环科研综合楼",
+      "levels": 14,
+      "levels_detail": {
+        "north_tower": 14,
+        "south_tower": 9,
+        "west_podium": 3
+      },
+      "height_m": 57.0,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://power.seu.edu.cn/2020/1021/c9515a350637/page.htm",
+      "note": "官方封顶公告：建筑高度57m，总面积3.87万㎡；北侧地上14层、南侧地上9层、西侧裙房3层。整栋挤出若只能用一个高度，用57m对应最高塔楼。"
+    },
+    {
+      "building_id": "osm:way/1056927514",
+      "name": "土木交通教学科研楼",
+      "levels": 16,
+      "levels_detail": {
+        "north_tower": 16,
+        "south_tower": 14,
+        "annex": 3
+      },
+      "height_m": null,
+      "height_source": "official_levels",
+      "confidence": "high",
+      "source_url": "https://www.seu.edu.cn/2015/0104/c154a114263/page.htm",
+      "note": "官方封顶公告：北楼16层（土木）、南楼14层（交通），三层附楼相连，另有四联跨试验大厅。总建面50203㎡。精确米数待确认，不要把层数换算成实测高度。"
+    },
+    {
+      "building_id": "osm:way/1056927537",
+      "name": "生医科研综合楼",
+      "levels": 13,
+      "levels_detail": {
+        "main_tower": 13,
+        "annex": 4
+      },
+      "height_m": null,
+      "height_source": "official_levels",
+      "confidence": "high",
+      "source_url": "https://bme.seu.edu.cn/2019/0423/c478a270592/pagem.htm",
+      "note": "官方开工公告：主楼高13层、辅楼高4层，总建筑面积约33000㎡。精确米数待确认。"
+    },
+    {
+      "building_id": "osm:way/300030319",
+      "name": "经管楼",
+      "levels": 6,
+      "height_m": null,
+      "height_source": "official_levels",
+      "confidence": "medium",
+      "source_url": "https://em.seu.edu.cn/9398/list.htm",
+      "note": "学院官网房间号含经管楼B-603，只能确认地上至少6层；是否还有更高层及精确米数待确认。"
     }
   ],
   "five_gates_verification": [
@@ -164,11 +219,12 @@
     "橘园1A–4D、橘园5–7舍逐栋官方层数（目前无逐栋官方公告链接，待确认）",
     "教二至教八逐栋精确层高与实测出入口精确坐标（已确认西列教1/3/5/7与东列教2/4/6/8夹中央25m南北通道）",
     "东门与东北门无水印实景照片（外侧/内侧）",
-    "纪忠楼、经管楼、机械楼、材料A/B楼、化工楼、能环科研综合楼、生医科研综合楼、新大楼、九龙湖宾馆、青教公寓精确层数与高度",
+    "纪忠楼、机械楼、材料A/B楼、化工楼、新大楼、九龙湖宾馆、青教公寓精确层数与高度",
     "各教学楼间空中连廊/雨棚的精确起止坐标与净高",
-    "教学楼8朝向中央通道的入口：无官方或实拍依据，待确认"
+    "教学楼8朝向中央通道的入口：无官方或实拍依据，待确认",
+    "土木交通教学科研楼、生医科研综合楼的精确米制高度，以及经管楼是否高于6层（待确认）"
   ],
-  "contract_alignment": "Aligned with docs/03-data-contracts.md v0.4 enums (height_source, confidence)",
+  "contract_alignment": "Aligned with docs/03-data-contracts.md: height_source=official only when official height in meters is known; official_levels when only official floor count is known.",
   "teaching_building_8_entrance": {
     "building_id": "osm:way/299961586",
     "name": "教学楼8",

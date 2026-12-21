@@ -1078,9 +1078,9 @@
           "教学楼一"
         ],
         "height": 18.0,
-        "height_source": "photo_estimated",
-        "confidence": "low",
-        "levels": null,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 5,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [
@@ -1105,7 +1105,9 @@
           "is_landmark": "true",
           "landmark_category": "teaching",
           "landmark_priority": "2",
-          "height_source": "landmark_fallback"
+          "height_source": "landmark_fallback",
+          "height_source_url": "https://zwc.seu.edu.cn/2019/1202/c60881a297369/pagem.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3284,17 +3286,20 @@
         "id": "osm:way/1056927534",
         "name": "能环科研综合楼",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 57.0,
+        "height_source": "official",
+        "confidence": "high",
+        "levels": 14,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "university",
-          "name": "能环科研综合楼"
+          "name": "能环科研综合楼",
+          "height_source_url": "https://power.seu.edu.cn/2020/1021/c9515a350637/page.htm",
+          "height_note": "官方封顶公告：建筑高度57m，总面积3.87万㎡；北侧地上14层、南侧地上9层、西侧裙房3层。整栋挤出若只能用一个高度，用57m对应最高塔楼。",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3462,10 +3467,10 @@
         "id": "osm:way/851764288",
         "name": "游泳馆",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 11.05,
+        "height_source": "official",
+        "confidence": "high",
+        "levels": 2,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
@@ -3474,7 +3479,9 @@
           "building": "construction",
           "leisure": "sports_centre",
           "name": "游泳馆",
-          "sport": "swimming"
+          "sport": "swimming",
+          "height_source_url": "https://xxgk.seu.edu.cn/2019/0430/c10804a271243/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3521,17 +3528,20 @@
         "id": "osm:way/1056927536",
         "name": "信息电子教学综合楼",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 55.8,
+        "height_source": "official",
+        "confidence": "high",
+        "levels": 14,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "university",
-          "name": "信息电子教学综合楼"
+          "name": "信息电子教学综合楼",
+          "height_source_url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/pagem.htm",
+          "height_note": "官方项目档案：建筑高度55.80m，女儿墙高度59.39m；主体14层、裙楼3层",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3618,17 +3628,20 @@
         "id": "osm:way/1056927514",
         "name": "土木交通教学科研楼",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 57.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 16,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "university",
-          "name": "土木交通教学科研楼"
+          "name": "土木交通教学科研楼",
+          "height_source_url": "https://www.seu.edu.cn/2015/0104/c154a114263/page.htm",
+          "height_note": "官方封顶公告：北楼16层（土木）、南楼14层（交通），三层附楼相连，另有四联跨试验大厅。总建面50203㎡。精确米数待确认，不要把层数换算成实测高度。",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3683,10 +3696,10 @@
         "id": "osm:way/630686661",
         "name": "桃园北食堂",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 7.2,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 2,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
@@ -3694,7 +3707,9 @@
         "tags": {
           "amenity": "restaurant",
           "building": "yes",
-          "name": "桃园北食堂"
+          "name": "桃园北食堂",
+          "height_source_url": "https://xxgk.seu.edu.cn/2016/1107/c10807a174616/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -3749,17 +3764,20 @@
         "id": "osm:way/1056927537",
         "name": "生医科研综合楼",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 46.8,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 13,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "university",
-          "name": "生医科研综合楼"
+          "name": "生医科研综合楼",
+          "height_source_url": "https://bme.seu.edu.cn/2019/0423/c478a270592/pagem.htm",
+          "height_note": "官方开工公告：主楼高13层、辅楼高4层，总建筑面积约33000㎡。精确米数待确认。",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -4319,17 +4337,20 @@
         "id": "osm:way/300030319",
         "name": "经管楼",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "medium",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "yes",
-          "name": "经管楼"
+          "name": "经管楼",
+          "height_source_url": "https://em.seu.edu.cn/9398/list.htm",
+          "height_note": "学院官网房间号含经管楼B-603，只能确认地上至少6层；是否还有更高层及精确米数待确认。",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5057,17 +5078,19 @@
         "id": "osm:way/1056927549",
         "name": "橘园13舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园13舍"
+          "name": "橘园13舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5106,17 +5129,19 @@
         "id": "osm:way/1056927548",
         "name": "橘园12舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园12舍"
+          "name": "橘园12舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5155,17 +5180,19 @@
         "id": "osm:way/299961590",
         "name": "橘园8舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园8舍"
+          "name": "橘园8舍",
+          "height_source_url": "https://xxgk.seu.edu.cn/2012/0611/c10805a68610/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5204,17 +5231,19 @@
         "id": "osm:way/1056927547",
         "name": "橘园11舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园11舍"
+          "name": "橘园11舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5253,17 +5282,19 @@
         "id": "osm:way/1056927545",
         "name": "橘园9舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园9舍"
+          "name": "橘园9舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5302,17 +5333,19 @@
         "id": "osm:way/1056927546",
         "name": "橘园10舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园10舍"
+          "name": "橘园10舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },
@@ -5433,17 +5466,19 @@
         "id": "osm:way/1056927551",
         "name": "橘园14舍",
         "aliases": [],
-        "height": null,
-        "height_source": "default",
-        "confidence": "low",
-        "levels": null,
+        "height": 21.6,
+        "height_source": "official_levels",
+        "confidence": "high",
+        "levels": 6,
         "min_height": 0.0,
         "elevation": 0.0,
         "entrances": [],
         "roof": "flat",
         "tags": {
           "building": "dormitory",
-          "name": "橘园14舍"
+          "name": "橘园14舍",
+          "height_source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+          "height_calibration": "data/references/building_calibration.json"
         },
         "category": "buildings"
       },

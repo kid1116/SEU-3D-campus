@@ -426,6 +426,65 @@ def _write_debug_geojson(scene: dict[str, Any], out_path: Path) -> None:
         json.dump(fc, f, ensure_ascii=False, indent=2)
 
 
+
+def _apply_building_calibration(
+    buildings: list[dict[str, Any]],
+    landmarks: list[dict[str, Any]],
+    defaults: dict[str, Any],
+    cfg_path: Path,
+    cfg: dict[str, Any],
+) -> None:
+    """Apply verified official heights/levels. official = meters from an official source; official_levels = official floor count, height still levels × level_height."""
+    rel = cfg.get("building_calibration") or "data/references/building_calibration.json"
+    cal_path = Path(rel)
+    if not cal_path.is_absolute():
+        cal_path = (cfg_path.parent / cal_path).resolve()
+        if not cal_path.exists():
+            cal_path = (cfg_path.parent.parent / rel).resolve()
+    if not cal_path.exists():
+        return
+    with open(cal_path, "r", encoding="utf-8") as f:
+        cal = json.load(f)
+    by_id = {b["id"]: b for b in buildings}
+    level_h = float(defaults.get("level_height", 3.6))
+    updated: dict[str, float] = {}
+    for row in cal.get("verified_upgrades_from_default") or []:
+        ids = list(row.get("building_ids") or [])
+        if row.get("building_id"):
+            ids.append(row["building_id"])
+        height_m = row.get("height_m")
+        levels = row.get("levels")
+        for bid in ids:
+            b = by_id.get(bid)
+            if b is None:
+                continue
+            if height_m is not None:
+                b["height"] = float(height_m)
+                b["height_source"] = "official"
+                if levels is not None:
+                    b["levels"] = int(levels)
+            elif levels is not None:
+                b["levels"] = int(levels)
+                b["height"] = round(float(levels) * level_h, 2)
+                b["height_source"] = "official_levels"
+            else:
+                continue
+            if row.get("confidence"):
+                b["confidence"] = str(row["confidence"])
+            tags = b.setdefault("tags", {})
+            if isinstance(tags, dict):
+                if row.get("source_url"):
+                    tags["height_source_url"] = row["source_url"]
+                if row.get("note"):
+                    tags["height_note"] = row["note"]
+                tags["height_calibration"] = "data/references/building_calibration.json"
+            updated[bid] = float(b["height"])
+    for lm in landmarks:
+        bid = lm.get("building_id")
+        if bid in updated and isinstance(lm.get("position"), list) and len(lm["position"]) >= 3:
+            lm["position"][2] = round(updated[bid], 2)
+
+
 def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
     """Read YAML config and raw OSM/GeoJSON, return standardized v0.2 scene dict, and write campus_scene.json."""
     cfg_path = Path(config_path).resolve()
@@ -990,6 +1049,8 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                     if a not in b_al:
                         b_al.append(a)
         lm.setdefault("confidence", "high" if lm.get("category") in ("gate", "transit") else "medium")
+
+    _apply_building_calibration(buildings, landmarks, defaults, cfg_path, cfg)
 
     scene: dict[str, Any] = {
         "schema_version": "0.4",

@@ -4,7 +4,7 @@
   "project": "SEU-3D-campus",
   "priority_policy": "东南大学官网/信息公开网 > 校园官方地图与基建资料 > 合法公开地理与实景资料 > 其他可核实公开来源",
   "licensing_rule": "所有 can_bundle_in_release=false 的参考图仅用于内部 3D 建模与参数核验，禁止直接打入发布包或公开分发；发布包仅可使用 CC0/MIT 等明确授权素材。",
-  "total_resources": 38,
+  "total_resources": 42,
   "resources": [
     {
       "resource_name": "li_wenzheng_library - front_south_entrance_from_lawn.jpg",
@@ -459,7 +459,7 @@
         "gross_floor_area_m2": 5649.03,
         "above_ground_area_m2": 4601.91,
         "structure_note": "地上2层（裙房2层、泳池主厅1层），地下1层，曲面钢筋混凝土筒拱屋面",
-        "height_source": "seu_official_xxgk"
+        "height_source": "official"
       }
     },
     {
@@ -477,9 +477,10 @@
         "levels": 14,
         "annex_levels": 3,
         "gross_floor_area_m2": 56300,
-        "height_m": null,
+        "height_m": 55.8,
         "height_note": "实测米数待确认；按14层科研楼可据层高推算，裙楼3层",
-        "height_source": "seu_official_levels"
+        "height_source": "official",
+        "parapet_height_m": 59.39
       }
     },
     {
@@ -498,7 +499,7 @@
         "gross_floor_area_m2": 8869,
         "height_m": null,
         "height_note": "实测米数待确认；官方确认地上2层框架结构",
-        "height_source": "seu_official_levels"
+        "height_source": "official_levels"
       }
     },
     {
@@ -547,7 +548,7 @@
       "calibration_params": {
         "levels": 6,
         "entrance_orientation": "组团入口位于南北面，东西面以围墙连接，平行式外廊围合院落",
-        "height_source": "seu_official_levels"
+        "height_source": "official_levels"
       }
     },
     {
@@ -565,7 +566,7 @@
         "levels": 6,
         "gross_floor_area_m2": 10000,
         "height_m": null,
-        "height_source": "seu_official_levels"
+        "height_source": "official_levels"
       }
     },
     {
@@ -589,7 +590,7 @@
         "total_buildings": 6,
         "gross_floor_area_m2": 23043,
         "structure_note": "6层高，西侧1栋、东侧5栋，部分底层架空作自行车停车与活动空间",
-        "height_source": "seu_official_levels"
+        "height_source": "official_levels"
       }
     },
     {
@@ -607,7 +608,7 @@
         "levels": 5,
         "height_m_current_scene": 18.0,
         "layout_note": "教一至教八呈南北双列布局：西列教1/3/5/7、东列教2/4/6/8，中间为约25米宽南北主通道，出入口朝向中央南北通道及外侧环路；严禁跨楼体中心直连",
-        "height_source": "seu_official_levels"
+        "height_source": "official_levels"
       }
     },
     {
@@ -777,6 +778,83 @@
         "resolution_m": 30,
         "type": "DSM（含建筑物与树冠表面回波）",
         "recommendation": "九龙湖为人工平整平原校区，30m DSM易引入建筑/树冠伪起伏，建议契约预留elevation字段、现阶段保持平地并待获取<=2m实测DEM后再启用"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区能环科研综合楼主体结构封顶官方参数（能源与环境学院）",
+      "building_ids": [
+        "osm:way/1056927534"
+      ],
+      "source_url": "https://power.seu.edu.cn/2020/1021/c9515a350637/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方封顶工程参数",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "height_m": 57.0,
+        "levels_north_tower": 14,
+        "levels_south_tower": 9,
+        "levels_west_podium": 3,
+        "gross_floor_area_m2": 38700,
+        "height_source": "official"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区土木交通教学科研楼主体结构封顶官方参数（东南大学新闻网）",
+      "building_ids": [
+        "osm:way/1056927514"
+      ],
+      "source_url": "https://www.seu.edu.cn/2015/0104/c154a114263/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方封顶工程参数",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels_north_tower": 16,
+        "levels_south_tower": 14,
+        "levels_annex": 3,
+        "gross_floor_area_m2": 50203,
+        "height_m": null,
+        "height_source": "official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区生医科研综合楼开工官方参数（生物科学与医学工程学院）",
+      "building_ids": [
+        "osm:way/1056927537"
+      ],
+      "source_url": "https://bme.seu.edu.cn/2019/0423/c478a270592/pagem.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方开工工程参数",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels_main_tower": 13,
+        "levels_annex": 4,
+        "gross_floor_area_m2": 33000,
+        "height_m": null,
+        "height_source": "official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区经管楼楼层分布参考（经济管理学院官网）",
+      "building_ids": [
+        "osm:way/300030319"
+      ],
+      "source_url": "https://em.seu.edu.cn/9398/list.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方房间号分布",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels_min_verified": 6,
+        "evidence": "含经管楼B-603",
+        "height_m": null,
+        "height_source": "official_levels"
       }
     }
   ]
