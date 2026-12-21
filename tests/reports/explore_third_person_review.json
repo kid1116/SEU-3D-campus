@@ -1,0 +1,241 @@
+{
+  "viewport": "1440x900",
+  "spawnCheck": {
+    "metrics": {
+      "fps": 1,
+      "drawCalls": 487,
+      "triangles": 20455,
+      "loadTimeMs": 465,
+      "objectCount": 1609
+    },
+    "exploreState": {
+      "active": true,
+      "mapOpen": false,
+      "pointerLocked": false,
+      "x": -144.5,
+      "y": -120,
+      "z": 0,
+      "grounded": true,
+      "animState": "idle",
+      "yawDeg": 0,
+      "characterYawDeg": 0,
+      "cameraPitchDeg": 13.8,
+      "cameraDistance": 5.8,
+      "speed": 0,
+      "collisionSource": "collision_walkable"
+    },
+    "contract": {
+      "mode": "explore",
+      "player": {
+        "x": -144.5,
+        "y": -120,
+        "z": 0,
+        "heading_deg": 0,
+        "anim": "idle"
+      },
+      "camera": {
+        "distance_m": 5.8,
+        "yaw_deg": 0,
+        "pitch_deg": 13.8
+      },
+      "speed_mps": 0
+    },
+    "canvasRect": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+    },
+    "fabRect": {
+      "x": 1382,
+      "y": 16,
+      "w": 42,
+      "h": 42
+    },
+    "drawerHidden": true,
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "legacyUi": {
+      "topbar": false,
+      "sidebar": false,
+      "statusbar": false
+    }
+  },
+  "settingsOpenCheck": {
+    "hidden": false,
+    "headings": [
+      "设置",
+      "探索与地图",
+      "图层管理",
+      "文件与场景"
+    ],
+    "buttons": [
+      "btn-settings-close",
+      "btn-explore",
+      "btn-bigmap",
+      "btn-map-mode",
+      "btn-import",
+      "btn-load-processed",
+      "btn-load-demo",
+      "btn-reset-view",
+      "btn-export-glb",
+      "btn-export-obj",
+      "btn-export-json"
+    ],
+    "layers": 5
+  },
+  "settingsClosedByEsc": true,
+  "walkCheck": {
+    "mode": "explore",
+    "player": {
+      "x": -144.5,
+      "y": -119.46,
+      "z": 0,
+      "heading_deg": 0,
+      "anim": "walk"
+    },
+    "camera": {
+      "distance_m": 5.8,
+      "yaw_deg": 0,
+      "pitch_deg": 13.8
+    },
+    "speed_mps": 3.4
+  },
+  "runCheck": {
+    "mode": "explore",
+    "player": {
+      "x": -144.5,
+      "y": -118.3,
+      "z": 0,
+      "heading_deg": 0,
+      "anim": "run"
+    },
+    "camera": {
+      "distance_m": 5.8,
+      "yaw_deg": 0,
+      "pitch_deg": 13.8
+    },
+    "speed_mps": 7.2
+  },
+  "jumpAirCheck": {
+    "mode": "explore",
+    "player": {
+      "x": -144.5,
+      "y": -114.85,
+      "z": 0,
+      "heading_deg": 0,
+      "anim": "idle"
+    },
+    "camera": {
+      "distance_m": 5.8,
+      "yaw_deg": 0,
+      "pitch_deg": 13.8
+    },
+    "speed_mps": 0
+  },
+  "jumpLandCheck": {
+    "mode": "explore",
+    "player": {
+      "x": -144.5,
+      "y": -114.85,
+      "z": 0.31,
+      "heading_deg": 0,
+      "anim": "jump"
+    },
+    "camera": {
+      "distance_m": 5.8,
+      "yaw_deg": 0,
+      "pitch_deg": 13.8
+    },
+    "speed_mps": 0
+  },
+  "cameraChecks": {
+    "beforeDrag": {
+      "distance_m": 5.8,
+      "yaw_deg": 0,
+      "pitch_deg": 13.8
+    },
+    "afterDrag": {
+      "distance_m": 5.8,
+      "yaw_deg": 51.6,
+      "pitch_deg": -2.8
+    },
+    "zoomNear": {
+      "distance_m": 2.6,
+      "yaw_deg": 51.6,
+      "pitch_deg": -2.8
+    },
+    "zoomFar": {
+      "distance_m": 14,
+      "yaw_deg": 51.6,
+      "pitch_deg": -2.8
+    }
+  },
+  "collisionCheck": {
+    "before": {
+      "x": -141.5,
+      "y": 18,
+      "z": 0,
+      "heading_deg": 0,
+      "anim": "idle"
+    },
+    "after": {
+      "x": -141.5,
+      "y": 18,
+      "z": 0,
+      "heading_deg": 0,
+      "anim": "idle"
+    }
+  },
+  "bigMapOpenCheck": {
+    "exploreState": {
+      "active": true,
+      "mapOpen": true,
+      "pointerLocked": false,
+      "x": -141.5,
+      "y": 18,
+      "z": 0,
+      "grounded": true,
+      "animState": "idle",
+      "yawDeg": 0,
+      "characterYawDeg": 0,
+      "cameraPitchDeg": -2.8,
+      "cameraDistance": 14,
+      "speed": 0,
+      "collisionSource": "collision_walkable"
+    },
+    "contract": {
+      "mode": "map",
+      "player": {
+        "x": -141.5,
+        "y": 18,
+        "z": 0,
+        "heading_deg": 0,
+        "anim": "idle"
+      },
+      "camera": {
+        "distance_m": 14,
+        "yaw_deg": 0,
+        "pitch_deg": -2.8
+      },
+      "speed_mps": 0
+    }
+  },
+  "bigMapClosedCheck": {
+    "active": true,
+    "mapOpen": false,
+    "pointerLocked": false,
+    "x": -141.5,
+    "y": 18,
+    "z": 0,
+    "grounded": true,
+    "animState": "idle",
+    "yawDeg": 0,
+    "characterYawDeg": 0,
+    "cameraPitchDeg": -2.8,
+    "cameraDistance": 14,
+    "speed": 0,
+    "collisionSource": "collision_walkable"
+  },
+  "errors": []
+}
