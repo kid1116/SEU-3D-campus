@@ -1,0 +1,27 @@
+{
+  "label": "road_after",
+  "viewport": "1440x900",
+  "renderer": "headless-chrome-angle-swiftshader",
+  "spawn": {
+    "drawCalls": 93,
+    "triangles": 151526,
+    "fps": 1,
+    "loadTimeMs": 378,
+    "objectCount": 817,
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 131
+    }
+  },
+  "bigmap": {
+    "drawCalls": 93,
+    "triangles": 151526,
+    "fps": 1,
+    "objectCount": 817,
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 131
+    }
+  },
+  "errors": []
+}

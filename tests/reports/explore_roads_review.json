@@ -1,0 +1,110 @@
+{
+  "viewport": "1440x900",
+  "roadStats": {
+    "motorRoads": 0,
+    "footways": 0,
+    "intersections": 0,
+    "crosswalks": 0,
+    "curbSegments": 0,
+    "sidewalkSegments": 0,
+    "markingSegments": 0,
+    "hasCampusInfill": true
+  },
+  "views": {
+    "spawn": {
+      "drawCalls": 93,
+      "triangles": 151526,
+      "loadTimeMs": 397,
+      "fps": 1
+    },
+    "intersection": {
+      "drawCalls": 100,
+      "triangles": 251734,
+      "loadTimeMs": 397,
+      "fps": 1
+    },
+    "avenue_sidewalk": {
+      "drawCalls": 99,
+      "triangles": 239618,
+      "loadTimeMs": 397,
+      "fps": 0
+    },
+    "building_paving": {
+      "drawCalls": 102,
+      "triangles": 181877,
+      "loadTimeMs": 397,
+      "fps": 0
+    },
+    "lakeside": {
+      "drawCalls": 96,
+      "triangles": 174781,
+      "loadTimeMs": 397,
+      "fps": 1
+    }
+  },
+  "bigmap": {
+    "mapOpen": true,
+    "drawCalls": 111,
+    "triangles": 212610,
+    "badge": "李文正图书馆\n          \n            ×"
+  },
+  "controls": {
+    "walk": {
+      "anim": "idle",
+      "speed": 0,
+      "y": -120
+    },
+    "run": {
+      "anim": "idle",
+      "speed": 0,
+      "y": -120
+    },
+    "jump": {
+      "maxZ": 0.93,
+      "land": {
+        "z": 0.93,
+        "grounded": false,
+        "anim": "jump"
+      }
+    },
+    "collision": {
+      "x": -141.5,
+      "y": 24,
+      "source": "collision_walkable"
+    }
+  },
+  "layerToggles": {
+    "before": {
+      "drawCalls": 93,
+      "triangles": 151526
+    },
+    "roadsOff": {
+      "drawCalls": 86,
+      "triangles": 107826
+    },
+    "roadsOn": {
+      "drawCalls": 93,
+      "triangles": 151526
+    },
+    "greenOff": {
+      "drawCalls": 84,
+      "triangles": 58418
+    },
+    "greenOn": {
+      "drawCalls": 93,
+      "triangles": 151526
+    }
+  },
+  "exportCheck": {
+    "exported": true,
+    "sizeMB": 37.4,
+    "nodeCount": 1155,
+    "meshCount": 1150,
+    "batchedNodes": 0,
+    "roadDetailNodes": 0,
+    "vegetationNodes": 0,
+    "skyDomeNodes": 0,
+    "characterNodes": 0
+  },
+  "errors": []
+}
