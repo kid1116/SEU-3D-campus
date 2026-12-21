@@ -1,0 +1,25 @@
+{
+  "metric_schema_version": "0.1",
+  "dataset_id": "jiulonghu",
+  "label": "stage4_after_hall_trim",
+  "repeats": 1,
+  "timestamp_utc": "2026-12-21T05:13:05.538164+00:00",
+  "metrics": {
+    "scene_json_bytes": 1515987,
+    "scene_load_ms": 199.8599,
+    "glb_bytes": 6969388,
+    "glb_validate_ms": 6509.1779,
+    "obj_bytes": 10761264,
+    "obj_validate_ms": 921.7409,
+    "peak_tracemalloc_mb": 23.865,
+    "process_max_rss_mb": 108.38,
+    "vertex_count": 152706,
+    "triangle_count": 50902,
+    "node_count": 1854
+  },
+  "validation": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": true
+  }
+}

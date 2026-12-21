@@ -255,6 +255,114 @@ def _point_strictly_inside_closed_mesh(
     return (int(np.sum(hits)) % 2) == 1
 
 
+def _points_to_mesh_distance(
+    points: np.ndarray,
+    tri_v0: np.ndarray,
+    tri_v1: np.ndarray,
+    tri_v2: np.ndarray,
+) -> np.ndarray:
+    """Distance from each point to the closest point on any triangle."""
+    pts = np.asarray(points, dtype=np.float64).reshape(-1, 3)
+    if len(pts) == 0 or len(tri_v0) == 0:
+        return np.full(len(pts), np.inf)
+    out = np.full(len(pts), np.inf)
+    # Closest-point regions, vectorized over triangles for one point at a time.
+    for i, p in enumerate(pts):
+        ab = tri_v1 - tri_v0
+        ac = tri_v2 - tri_v0
+        ap = p - tri_v0
+        d1 = np.einsum("ij,ij->i", ab, ap)
+        d2 = np.einsum("ij,ij->i", ac, ap)
+        bp = p - tri_v1
+        d3 = np.einsum("ij,ij->i", ab, bp)
+        d4 = np.einsum("ij,ij->i", ac, bp)
+        cp = p - tri_v2
+        d5 = np.einsum("ij,ij->i", ab, cp)
+        d6 = np.einsum("ij,ij->i", ac, cp)
+        vc = d1 * d4 - d3 * d2
+        vb = d5 * d2 - d1 * d6
+        va = d3 * d6 - d5 * d4
+        closest = np.empty_like(tri_v0)
+        assigned = np.zeros(len(tri_v0), dtype=bool)
+
+        mask = (d1 <= 0.0) & (d2 <= 0.0)
+        closest[mask] = tri_v0[mask]
+        assigned |= mask
+
+        mask = (~assigned) & (d3 >= 0.0) & (d4 <= d3)
+        closest[mask] = tri_v1[mask]
+        assigned |= mask
+
+        mask = (~assigned) & (d6 >= 0.0) & (d5 <= d6)
+        closest[mask] = tri_v2[mask]
+        assigned |= mask
+
+        denom = d1 - d3
+        mask = (~assigned) & (vc <= 0.0) & (d1 >= 0.0) & (d3 <= 0.0) & (np.abs(denom) > 1e-18)
+        v = np.zeros(len(tri_v0))
+        v[mask] = d1[mask] / denom[mask]
+        closest[mask] = tri_v0[mask] + v[mask, None] * ab[mask]
+        assigned |= mask
+
+        denom = d2 - d6
+        mask = (~assigned) & (vb <= 0.0) & (d2 >= 0.0) & (d6 <= 0.0) & (np.abs(denom) > 1e-18)
+        w = np.zeros(len(tri_v0))
+        w[mask] = d2[mask] / denom[mask]
+        closest[mask] = tri_v0[mask] + w[mask, None] * ac[mask]
+        assigned |= mask
+
+        denom = (d4 - d3) + (d5 - d6)
+        mask = (~assigned) & (va <= 0.0) & ((d4 - d3) >= 0.0) & ((d5 - d6) >= 0.0) & (np.abs(denom) > 1e-18)
+        w = np.zeros(len(tri_v0))
+        w[mask] = (d4[mask] - d3[mask]) / denom[mask]
+        closest[mask] = tri_v1[mask] + w[mask, None] * (tri_v2[mask] - tri_v1[mask])
+        assigned |= mask
+
+        mask = ~assigned
+        denom = va + vb + vc
+        safe = mask & (np.abs(denom) > 1e-18)
+        v = np.zeros(len(tri_v0))
+        w = np.zeros(len(tri_v0))
+        v[safe] = vb[safe] / denom[safe]
+        w[safe] = vc[safe] / denom[safe]
+        closest[safe] = tri_v0[safe] + ab[safe] * v[safe, None] + ac[safe] * w[safe, None]
+        # Degenerate leftover triangles: fall back to the nearest vertex.
+        leftover = mask & ~safe
+        if np.any(leftover):
+            dv = np.minimum(
+                np.minimum(np.linalg.norm(tri_v0[leftover] - p, axis=1), np.linalg.norm(tri_v1[leftover] - p, axis=1)),
+                np.linalg.norm(tri_v2[leftover] - p, axis=1),
+            )
+            out[i] = float(np.min(dv)) if len(dv) else np.inf
+            if np.any(safe) or np.any(assigned):
+                dist = np.linalg.norm(closest[assigned | safe] - p, axis=1)
+                if len(dist):
+                    out[i] = min(out[i], float(np.min(dist)))
+            continue
+        out[i] = float(np.min(np.linalg.norm(closest - p, axis=1)))
+    return out
+
+
+def _vertex_inside_beyond_boundary(
+    point: np.ndarray,
+    tri_v0: np.ndarray,
+    tri_v1: np.ndarray,
+    tri_v2: np.ndarray,
+    *,
+    boundary_tol: float = 1e-4,
+) -> bool:
+    """True only when a point is inside the mesh and not merely on its surface.
+
+    Ray casting can count a vertex that lies on the other mesh's surface as
+    strictly inside. Surface contact has zero intersection volume, so points
+    within boundary_tol of the surface are treated as touching, not penetration.
+    """
+    if not _point_strictly_inside_closed_mesh(point, tri_v0, tri_v1, tri_v2):
+        return False
+    dist = float(_points_to_mesh_distance(point, tri_v0, tri_v1, tri_v2)[0])
+    return dist > boundary_tol
+
+
 def _mesh_pair_true_interpenetration(
     pos_a: np.ndarray,
     tris_a: np.ndarray,
@@ -313,16 +421,38 @@ def _mesh_pair_true_interpenetration(
     cand_pts_a = pos_a[np.all((pos_a >= ov_min) & (pos_a <= ov_max), axis=1)]
     if len(cand_pts_a) > 0:
         all_bv0, all_bv1, all_bv2 = pos_b[tris_b[:, 0]], pos_b[tris_b[:, 1]], pos_b[tris_b[:, 2]]
-        for pt in cand_pts_a[:8]:
-            if _point_strictly_inside_closed_mesh(pt, all_bv0, all_bv1, all_bv2):
+        for pt in cand_pts_a:
+            if _vertex_inside_beyond_boundary(pt, all_bv0, all_bv1, all_bv2):
                 return "true_interpenetration"
 
     cand_pts_b = pos_b[np.all((pos_b >= ov_min) & (pos_b <= ov_max), axis=1)]
     if len(cand_pts_b) > 0:
         all_av0, all_av1, all_av2 = pos_a[tris_a[:, 0]], pos_a[tris_a[:, 1]], pos_a[tris_a[:, 2]]
-        for pt in cand_pts_b[:8]:
-            if _point_strictly_inside_closed_mesh(pt, all_av0, all_av1, all_av2):
+        for pt in cand_pts_b:
+            if _vertex_inside_beyond_boundary(pt, all_av0, all_av1, all_av2):
                 return "true_interpenetration"
+
+    # Vertices can sit on the other surface while an edge or face still enters
+    # the interior. Sample edge midpoints and triangle centroids, and count a
+    # hit only when the sample is inside and clearly away from the surface.
+    def _interior_samples(v0: np.ndarray, v1: np.ndarray, v2: np.ndarray) -> np.ndarray:
+        if len(v0) == 0:
+            return np.zeros((0, 3))
+        mids = np.concatenate([(v0 + v1) * 0.5, (v1 + v2) * 0.5, (v2 + v0) * 0.5], axis=0)
+        cents = (v0 + v1 + v2) / 3.0
+        samples = np.concatenate([mids, cents], axis=0)
+        inside_box = np.all((samples >= ov_min) & (samples <= ov_max), axis=1)
+        return samples[inside_box]
+
+    all_bv0, all_bv1, all_bv2 = pos_b[tris_b[:, 0]], pos_b[tris_b[:, 1]], pos_b[tris_b[:, 2]]
+    for pt in _interior_samples(av0, av1, av2):
+        if _vertex_inside_beyond_boundary(pt, all_bv0, all_bv1, all_bv2):
+            return "true_interpenetration"
+
+    all_av0, all_av1, all_av2 = pos_a[tris_a[:, 0]], pos_a[tris_a[:, 1]], pos_a[tris_a[:, 2]]
+    for pt in _interior_samples(bv0, bv1, bv2):
+        if _vertex_inside_beyond_boundary(pt, all_av0, all_av1, all_av2):
+            return "true_interpenetration"
 
     return "aabb_false_positive"
 

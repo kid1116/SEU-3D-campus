@@ -1,0 +1,53 @@
+{
+  "scope": "第4阶段重叠告警分类，校验器修正贴合点误判之后",
+  "validator": "tests/validators/mesh_validator.py",
+  "rule": "顶点落在对方表面上、到表面距离不超过 0.0001 m 时，不再算作内部点。边中点和三角面重心若深入对方内部且离表面超过该距离，仍记为真穿模。边严格穿过对方面的判定未放宽。",
+  "current": {
+    "glb": "data/processed/campus_scene.glb",
+    "sha256": "1f0c6161c2373fb2d7b31a1c8d0458bd6b5e8ee5d2a059b500e595fc74418f3d",
+    "ok": true,
+    "warnings": 472,
+    "building_3d_aabb_overlaps": 472,
+    "unique_pairs": 103,
+    "true_interpenetration_pairs": 0,
+    "touching_pairs": 0,
+    "aabb_false_positive_pairs": 103,
+    "true_examples": [],
+    "boolean_intersection_volume_m3_jiao_roundhall": 0.0,
+    "classification": "472 条是子网格 3D AABB 重叠警告，对应 103 对建筑。103 对全部是包围盒误报，真穿模 0 对。"
+  },
+  "contact_case_before_geometry_gap": {
+    "glb_sha256": "721d27d568e2c909de0d8be744d48db2a66a0524a4840ef3d6f6ae033f18111e",
+    "note": "裁剪前的 GLB，焦廷标馆与圆形报告厅贴合。被标记顶点到对方表面的距离为 0 到 5.7e-7 m，边没有严格穿过对方面。",
+    "ok": true,
+    "warnings": 472,
+    "building_3d_aabb_overlaps": 472,
+    "unique_pairs": 103,
+    "true_interpenetration_pairs": 0,
+    "touching_pairs": 0,
+    "aabb_false_positive_pairs": 103,
+    "true_examples": [],
+    "boolean_intersection_volume_m3_jiao_roundhall": 0.0,
+    "before_fix_true_interpenetration_pairs": 1,
+    "judgment": "贴合点被射线检测算成内部，不是实体穿入。修正后这一对不再记为真穿模。"
+  },
+  "real_penetration_baseline_2d09bd5": {
+    "glb_sha256": "ab328259d4d88d8116d4e5370194b134eb6fa8ab6a885e47e47c9d37d0c4d2a8",
+    "ok": true,
+    "warnings": 468,
+    "building_3d_aabb_overlaps": 468,
+    "unique_pairs": 103,
+    "true_interpenetration_pairs": 1,
+    "touching_pairs": 0,
+    "aabb_false_positive_pairs": 102,
+    "true_examples": [
+      "osm:way/300020024 <-> osm:way/300020030"
+    ],
+    "boolean_intersection_volume_m3_jiao_roundhall": 14.484281,
+    "judgment": "这一版同一对建筑有实体相交，修正后仍记为 1 对真穿模。"
+  },
+  "offline_tests": {
+    "ran": 26,
+    "ok": 26
+  }
+}

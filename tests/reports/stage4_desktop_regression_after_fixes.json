@@ -1,0 +1,160 @@
+{
+  "label": "stage4_desktop_regression_after_fixes",
+  "head": "2d09bd5",
+  "committed": false,
+  "pushed": false,
+  "explore": "0825327",
+  "offline_tests": {
+    "ran": 26,
+    "ok": 26
+  },
+  "overlap": "tests/reports/stage4_overlap_classification.json",
+  "glb_sha256": "1f0c6161c2373fb2d7b31a1c8d0458bd6b5e8ee5d2a059b500e595fc74418f3d",
+  "desktop_frontend": {
+    "viewport": "1440x900",
+    "drawCalls": 33,
+    "triangles": 51424,
+    "previous_settled_triangles": 51412,
+    "lod_hidden": 0,
+    "headings": [
+      "图层管理",
+      "校园路径导航"
+    ],
+    "removed_panels_present": [],
+    "searches": {
+      "东门": [
+        "九龙湖校区东门"
+      ],
+      "图书馆": [
+        "李文正图书馆"
+      ],
+      "南门": [
+        "九龙湖校区南门"
+      ],
+      "地铁3号线": [
+        "地铁3号线·东大九龙湖校区站"
+      ],
+      "地铁5号线": [
+        "地铁5号线·九龙湖南站"
+      ],
+      "东北门": [
+        "九龙湖校区东北门"
+      ],
+      "李文正图书馆": [
+        "李文正图书馆"
+      ],
+      "不存在的地方xyz": []
+    },
+    "routes": [
+      {
+        "from": "九龙湖校区东门",
+        "to": "李文正图书馆",
+        "ok": true,
+        "totalDistanceM": 1172,
+        "buildingCollisions": 0,
+        "groundViolations": 0
+      },
+      {
+        "from": "计算机楼",
+        "to": "软件楼",
+        "ok": true,
+        "totalDistanceM": 176,
+        "buildingCollisions": 0,
+        "groundViolations": 0
+      },
+      {
+        "from": "教学楼2",
+        "to": "圆形报告厅",
+        "ok": true,
+        "totalDistanceM": 488,
+        "buildingCollisions": 0,
+        "groundViolations": 0
+      },
+      {
+        "from": "九龙湖校区南门",
+        "to": "九龙湖校区北门",
+        "ok": true,
+        "totalDistanceM": 1769,
+        "buildingCollisions": 0,
+        "groundViolations": 0
+      },
+      {
+        "from": "地铁3号线·东大九龙湖校区站",
+        "to": "地铁5号线·九龙湖南站",
+        "ok": true,
+        "totalDistanceM": 2169,
+        "buildingCollisions": 0,
+        "groundViolations": 0
+      }
+    ],
+    "errors": []
+  },
+  "search_extra": {
+    "东门": [
+      "九龙湖校区东门"
+    ],
+    "西门": [
+      "九龙湖校区西门"
+    ],
+    "北门": [
+      "九龙湖校区北门"
+    ],
+    "南门": [
+      "九龙湖校区南门"
+    ],
+    "东北门": [
+      "九龙湖校区东北门"
+    ],
+    "快递": [
+      "东南大学东门快递服务中心"
+    ],
+    "东门快递": [
+      "东南大学东门快递服务中心"
+    ],
+    "东南大学东门快递服务中心": [
+      "东南大学东门快递服务中心"
+    ]
+  },
+  "navigation": {
+    "landmark_pairs_reachable": "465/465",
+    "edge_building_pierce_count": 24,
+    "edge_building_pierce_classes": {
+      "metro_station_footprint": 8,
+      "gate_passage": 4,
+      "building_crossing": 1,
+      "tunnel_tagged_building_crossing": 11
+    },
+    "high_detour_pairs": [
+      {
+        "from": "计算机楼",
+        "to": "软件楼",
+        "detour_ratio": 2.56
+      },
+      {
+        "from": "教学楼2",
+        "to": "圆形报告厅",
+        "detour_ratio": 2.51
+      }
+    ],
+    "note": "路网未改。这 24 条和 2 组绕行仍在，按既有分类保留，不补造道路。"
+  },
+  "windows_packaging": {
+    "host": "Linux，使用 Wine 10.0 交叉打包，不是在 Windows 上启动",
+    "command": "CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --win portable nsis --publish never",
+    "exit_code": 0,
+    "portable": {
+      "file": "app/release/SEU-3D-Campus 1.1.0.exe",
+      "bytes": 95414423,
+      "sha256": "141c50f0f3336f2b607445fb754d813134f297a2f1d2589a23902e2df9c581d9"
+    },
+    "nsis": {
+      "file": "app/release/SEU-3D-Campus Setup 1.1.0.exe",
+      "bytes": 95580089,
+      "sha256": "60f8ee9f54eb9bf4b18543915154ba0d7bd02ed2f8943d334cb0106ac39677f3"
+    },
+    "embedded_glb_sha256": "1f0c6161c2373fb2d7b31a1c8d0458bd6b5e8ee5d2a059b500e595fc74418f3d",
+    "launched_on_windows": false,
+    "note": "两个安装包都已生成，且都大于 CI 要求的 10 MB。包内 GLB 是当前场景。没有在真实 Windows 上启动验证。app/release/ 已被 gitignore。"
+  },
+  "github_actions": "未推送，Windows 与 Linux Actions 结果还看不到"
+}

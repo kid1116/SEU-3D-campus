@@ -1,0 +1,25 @@
+{
+  "metric_schema_version": "0.1",
+  "dataset_id": "seu-jiulonghu-campus",
+  "label": "stage4_preupload",
+  "repeats": 5,
+  "timestamp_utc": "2026-12-21T05:03:29.884913+00:00",
+  "metrics": {
+    "scene_json_bytes": 1515987,
+    "scene_load_ms": 207.9208,
+    "glb_bytes": 6968164,
+    "glb_validate_ms": 6449.8087,
+    "obj_bytes": 10758579,
+    "obj_validate_ms": 915.7491,
+    "peak_tracemalloc_mb": 24.0095,
+    "process_max_rss_mb": 120.22,
+    "vertex_count": 152670,
+    "triangle_count": 50890,
+    "node_count": 1854
+  },
+  "validation": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": true
+  }
+}

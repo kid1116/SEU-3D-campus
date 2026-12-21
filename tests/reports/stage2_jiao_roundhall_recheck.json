@@ -1,0 +1,20 @@
+{
+  "glb": "data/processed/campus_scene.glb",
+  "glb_mtime": "2026-12-21 11:58:04 +0800",
+  "glb_sha256": "721d27d568e2c909de0d8be744d48db2a66a0524a4840ef3d6f6ae033f18111e",
+  "pair": [
+    "osm:way/300020024",
+    "osm:way/300020030"
+  ],
+  "names": [
+    "焦廷标馆",
+    "圆形报告厅"
+  ],
+  "validator_true_interpenetration_pairs": 1,
+  "validator_reason": "vertex-in-mesh check treats boundary contact vertices as strictly inside; default segment test margin 1e-3 finds no strict piercing",
+  "boolean_intersection_volume_m3_current": 0.0,
+  "boolean_intersection_volume_m3_2d09bd5": 14.4843,
+  "current_flagged_vertices_distance_to_other_surface_m": 0.0,
+  "inward_face_samples_inside_other_current": 0,
+  "conclusion": "口径不同：当前 GLB 上这对没有实体相交体积，校验器把贴合接触判成了真实穿模。分离后不再有修复前那种实体穿入。"
+}

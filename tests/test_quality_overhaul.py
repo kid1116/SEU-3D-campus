@@ -190,6 +190,18 @@ class TestMeshOverlapAndObjPerformance(unittest.TestCase):
         cls_hit = _mesh_pair_true_interpenetration(ba_pos, ba_tris, bb_pos, bb_tris)
         self.assertEqual(cls_hit, "true_interpenetration")
 
+        # Shared face contact is not solid penetration.
+        ta_pos, ta_tris = _make_box_mesh(0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
+        tb_pos, tb_tris = _make_box_mesh(10.0, 0.0, 0.0, 20.0, 10.0, 10.0)
+        cls_touch = _mesh_pair_true_interpenetration(ta_pos, ta_tris, tb_pos, tb_tris)
+        self.assertNotEqual(cls_touch, "true_interpenetration")
+
+        # A shallow but real volume overlap must still be reported.
+        sa_pos, sa_tris = _make_box_mesh(0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
+        sb_pos, sb_tris = _make_box_mesh(9.5, 0.0, 0.0, 20.0, 10.0, 10.0)
+        cls_shallow = _mesh_pair_true_interpenetration(sa_pos, sa_tris, sb_pos, sb_tris)
+        self.assertEqual(cls_shallow, "true_interpenetration")
+
     def test_windows_resource_fallback_in_benchmark(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(benchmark_mod, "resource", None):

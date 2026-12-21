@@ -1,0 +1,28 @@
+{
+  "metrics": {
+    "fps": 1,
+    "drawCalls": 13,
+    "triangles": 18774,
+    "loadTimeMs": 1623,
+    "objectCount": 818,
+    "entityCount": 818,
+    "meshCount": 1610
+  },
+  "title": "校园环境 3D 建模软件 v1.1.0 · 东南大学九龙湖校区",
+  "mobile": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "canvases": [
+      {
+        "w": 258,
+        "h": 711,
+        "left": 132,
+        "attrW": 258,
+        "attrH": 711,
+        "clientW": 258
+      }
+    ],
+    "title": "校园环境 3D 建模软件 v1.1.0 · 东南大学九龙湖校区"
+  }
+}

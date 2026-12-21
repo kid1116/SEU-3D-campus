@@ -1,0 +1,187 @@
+{
+  "viewport": "1440x900",
+  "url": "http://127.0.0.1:4199/",
+  "distAsset": "index-CD466aSa.js",
+  "default": [
+    {
+      "drawCalls": 33,
+      "triangles": 51412,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 2125,
+      "distanceMax": 3857,
+      "distanceMedian": 2893
+    },
+    {
+      "drawCalls": 33,
+      "triangles": 51412,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 2125,
+      "distanceMax": 3857,
+      "distanceMedian": 2893
+    },
+    {
+      "drawCalls": 33,
+      "triangles": 51412,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 2125,
+      "distanceMax": 3857,
+      "distanceMedian": 2893
+    },
+    {
+      "drawCalls": 33,
+      "triangles": 51412,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 2125,
+      "distanceMax": 3857,
+      "distanceMedian": 2893
+    }
+  ],
+  "far": [
+    {
+      "drawCalls": 32,
+      "triangles": 45216,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 100,
+      "distanceMin": 3721,
+      "distanceMax": 5465,
+      "distanceMedian": 4467
+    },
+    {
+      "drawCalls": 32,
+      "triangles": 45216,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 100,
+      "distanceMin": 3721,
+      "distanceMax": 5465,
+      "distanceMedian": 4467
+    },
+    {
+      "drawCalls": 32,
+      "triangles": 45216,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 100,
+      "distanceMin": 3721,
+      "distanceMax": 5465,
+      "distanceMedian": 4467
+    },
+    {
+      "drawCalls": 32,
+      "triangles": 45216,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 100,
+      "distanceMin": 3721,
+      "distanceMax": 5465,
+      "distanceMedian": 4467
+    }
+  ],
+  "back": [
+    {
+      "drawCalls": 12,
+      "triangles": 7290,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 130,
+      "distanceMax": 1291,
+      "distanceMedian": 782
+    },
+    {
+      "drawCalls": 12,
+      "triangles": 7290,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 130,
+      "distanceMax": 1291,
+      "distanceMedian": 782
+    },
+    {
+      "drawCalls": 12,
+      "triangles": 7290,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 130,
+      "distanceMax": 1291,
+      "distanceMedian": 782
+    },
+    {
+      "drawCalls": 12,
+      "triangles": 7290,
+      "meshCount": 1610,
+      "entityCount": 818,
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distanceMin": 130,
+      "distanceMax": 1291,
+      "distanceMedian": 782
+    }
+  ],
+  "selection": {
+    "chosen": "osm:way/300020024",
+    "places": [
+      {
+        "id": "lm:9",
+        "name": "焦廷标馆",
+        "buildingId": "osm:way/300020024"
+      }
+    ],
+    "partCount": 6,
+    "meshNames": [
+      "osmway300020024__plinth_granite",
+      "osmway300020024__red_brick",
+      "osmway300020024__glass_curtain",
+      "osmway300020024__colonnade_cream",
+      "osmway300020024__roof_slate",
+      "osmway300020024__rib_steel"
+    ],
+    "metrics": {
+      "fps": 2,
+      "drawCalls": 12,
+      "triangles": 7290,
+      "loadTimeMs": 323,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 0
+    }
+  },
+  "afterSelect": {
+    "drawCalls": 12,
+    "triangles": 7290,
+    "meshCount": 1610,
+    "entityCount": 818,
+    "detailMeshes": 133,
+    "hidden": 0,
+    "distanceMin": 130,
+    "distanceMax": 1291,
+    "distanceMedian": 782
+  },
+  "pageErrors": []
+}

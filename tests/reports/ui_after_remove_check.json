@@ -1,0 +1,202 @@
+{
+  "loaded": false,
+  "sceneTitle": "seu-jiulonghu-campus（GLB 模型）",
+  "titles": [
+    "图层管理",
+    "校园路径导航"
+  ],
+  "has": {
+    "landmarkPanel": false,
+    "viewSwitch": false,
+    "lighting": false,
+    "layers": true,
+    "nav": true,
+    "props": false,
+    "gridToggle": false,
+    "axesToggle": false
+  },
+  "landmarks": [
+    {
+      "id": "lm:25",
+      "name": "地铁3号线·东大九龙湖校区站",
+      "isMajor": true
+    },
+    {
+      "id": "lm:26",
+      "name": "地铁5号线·九龙湖南站",
+      "isMajor": true
+    },
+    {
+      "id": "lm:9",
+      "name": "焦廷标馆",
+      "isMajor": true
+    },
+    {
+      "id": "lm:1",
+      "name": "九龙湖",
+      "isMajor": true
+    },
+    {
+      "id": "lm:3",
+      "name": "九龙湖体育馆",
+      "isMajor": true
+    },
+    {
+      "id": "lm:27",
+      "name": "九龙湖校区北门",
+      "isMajor": true
+    },
+    {
+      "id": "lm:31",
+      "name": "九龙湖校区东北门",
+      "isMajor": true
+    },
+    {
+      "id": "lm:28",
+      "name": "九龙湖校区东门",
+      "isMajor": true
+    },
+    {
+      "id": "lm:29",
+      "name": "九龙湖校区南门",
+      "isMajor": true
+    },
+    {
+      "id": "lm:30",
+      "name": "九龙湖校区西门",
+      "isMajor": true
+    },
+    {
+      "id": "lm:4",
+      "name": "李文正图书馆",
+      "isMajor": true
+    },
+    {
+      "id": "lm:7",
+      "name": "行政办公楼",
+      "isMajor": true
+    },
+    {
+      "id": "lm:24",
+      "name": "至善亭",
+      "isMajor": true
+    },
+    {
+      "id": "lm:16",
+      "name": "大学生活动中心",
+      "isMajor": false
+    },
+    {
+      "id": "lm:19",
+      "name": "计算机楼",
+      "isMajor": false
+    },
+    {
+      "id": "lm:10",
+      "name": "教学楼1",
+      "isMajor": false
+    },
+    {
+      "id": "lm:11",
+      "name": "教学楼2",
+      "isMajor": false
+    },
+    {
+      "id": "lm:13",
+      "name": "教学楼3",
+      "isMajor": false
+    },
+    {
+      "id": "lm:14",
+      "name": "教学楼4",
+      "isMajor": false
+    },
+    {
+      "id": "lm:22",
+      "name": "教学楼5",
+      "isMajor": false
+    },
+    {
+      "id": "lm:15",
+      "name": "教学楼6",
+      "isMajor": false
+    },
+    {
+      "id": "lm:12",
+      "name": "教学楼7",
+      "isMajor": false
+    },
+    {
+      "id": "lm:21",
+      "name": "教学楼8",
+      "isMajor": false
+    },
+    {
+      "id": "lm:18",
+      "name": "金智楼",
+      "isMajor": false
+    },
+    {
+      "id": "lm:6",
+      "name": "橘园食堂",
+      "isMajor": false
+    },
+    {
+      "id": "lm:8",
+      "name": "梅园食堂",
+      "isMajor": false
+    },
+    {
+      "id": "lm:20",
+      "name": "软件楼",
+      "isMajor": false
+    },
+    {
+      "id": "lm:5",
+      "name": "桃园食堂",
+      "isMajor": false
+    },
+    {
+      "id": "lm:17",
+      "name": "田家炳楼",
+      "isMajor": false
+    },
+    {
+      "id": "lm:23",
+      "name": "圆形报告厅",
+      "isMajor": false
+    },
+    {
+      "id": "lm:2",
+      "name": "月牙湾",
+      "isMajor": false
+    }
+  ],
+  "majorCount": 13,
+  "minorCount": 18,
+  "labelCount": 13,
+  "visibleLabels": [
+    "九龙湖 | landmark-pin landmark-major landmark-water",
+    "九龙湖体育馆 | landmark-pin landmark-major",
+    "李文正图书馆 | landmark-pin landmark-major",
+    "行政办公楼 | landmark-pin landmark-major",
+    "焦廷标馆 | landmark-pin landmark-major",
+    "至善亭 | landmark-pin landmark-major",
+    "地铁3号线·东大九龙湖校区站 | landmark-pin landmark-major landmark-metro landmark-metro-line3",
+    "地铁5号线·九龙湖南站 | landmark-pin landmark-major landmark-metro landmark-metro-line5",
+    "九龙湖校区北门 | landmark-pin landmark-major landmark-gate",
+    "九龙湖校区东门 | landmark-pin landmark-major landmark-gate",
+    "九龙湖校区南门 | landmark-pin landmark-major landmark-gate",
+    "九龙湖校区西门 | landmark-pin landmark-major landmark-gate",
+    "九龙湖校区东北门 | landmark-pin landmark-major landmark-gate"
+  ],
+  "metrics": {
+    "fps": 5,
+    "drawCalls": 1627,
+    "triangles": 51458,
+    "loadTimeMs": 476,
+    "objectCount": 818,
+    "entityCount": 818,
+    "meshCount": 1610
+  }
+}

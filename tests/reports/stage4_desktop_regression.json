@@ -1,0 +1,71 @@
+{
+  "label": "stage4_desktop_regression",
+  "head": "2d09bd5",
+  "origin_main": "07308e0",
+  "explore": "0825327",
+  "committed": false,
+  "pushed": false,
+  "offline_tests": {
+    "ran": 26,
+    "ok": 26
+  },
+  "scene_glb_obj": {
+    "scene_ok": true,
+    "glb_ok": true,
+    "obj_ok": true,
+    "glb_warnings": 472,
+    "aabb_unique_pairs": 103,
+    "true_interpenetration_pairs_validator": 1,
+    "aabb_false_positive_pairs": 102,
+    "true_pair": "osm:way/300020024 <-> osm:way/300020030"
+  },
+  "navigation": {
+    "landmark_count": 31,
+    "landmark_pairs_total": 465,
+    "landmark_pairs_reachable": 465,
+    "access_building_pierce_count": 0,
+    "access_water_pierce_count": 0,
+    "edge_building_pierce_count": 24,
+    "edge_building_pierce_classes": {
+      "metro_station_footprint": 8,
+      "gate_passage": 4,
+      "building_crossing": 1,
+      "tunnel_tagged_building_crossing": 11
+    },
+    "edge_water_pierce_count": 10,
+    "edge_water_pierce_classes": {
+      "bridge": 10
+    },
+    "high_detour_pair_count": 2,
+    "buildings_with_entrances": 47,
+    "high_detour_pairs_top15": [
+      {
+        "from": "计算机楼",
+        "to": "软件楼",
+        "euclid_m": 68.56,
+        "graph_m": 143.21,
+        "planned_m": 175.55,
+        "detour_ratio": 2.56
+      },
+      {
+        "from": "教学楼2",
+        "to": "圆形报告厅",
+        "euclid_m": 193.96,
+        "graph_m": 475.67,
+        "planned_m": 487.69,
+        "detour_ratio": 2.51
+      }
+    ]
+  },
+  "typescript_and_production_build": "passed",
+  "desktop_frontend": "tests/reports/stage4_desktop_frontend.json",
+  "windows_packaging": "not run: electron-builder and wine are not installed locally; GitHub Actions Windows job has not run because changes are unpushed",
+  "height_source": {
+    "official": 3,
+    "official_levels": 12,
+    "photo_estimated": 24,
+    "osm_levels": 93,
+    "default": 107,
+    "missing": 2
+  }
+}

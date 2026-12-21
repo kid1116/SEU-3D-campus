@@ -1,0 +1,38 @@
+{
+  "landmark_count": 31,
+  "landmark_pairs_total": 465,
+  "landmark_pairs_reachable": 465,
+  "access_building_pierce_count": 0,
+  "access_water_pierce_count": 0,
+  "edge_building_pierce_count": 24,
+  "edge_building_pierce_classes": {
+    "metro_station_footprint": 8,
+    "gate_passage": 4,
+    "building_crossing": 1,
+    "tunnel_tagged_building_crossing": 11
+  },
+  "edge_water_pierce_count": 10,
+  "edge_water_pierce_classes": {
+    "bridge": 10
+  },
+  "high_detour_pair_count": 2,
+  "buildings_with_entrances": 47,
+  "high_detour_pairs_top15": [
+    {
+      "from": "计算机楼",
+      "to": "软件楼",
+      "euclid_m": 68.56,
+      "graph_m": 143.21,
+      "planned_m": 175.55,
+      "detour_ratio": 2.56
+    },
+    {
+      "from": "教学楼2",
+      "to": "圆形报告厅",
+      "euclid_m": 193.96,
+      "graph_m": 475.67,
+      "planned_m": 487.69,
+      "detour_ratio": 2.51
+    }
+  ]
+}

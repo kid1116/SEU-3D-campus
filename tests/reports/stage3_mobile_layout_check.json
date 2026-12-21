@@ -1,0 +1,90 @@
+{
+  "loaded": {
+    "fps": 2,
+    "drawCalls": 13,
+    "triangles": 17036,
+    "loadTimeMs": 0,
+    "objectCount": 0,
+    "entityCount": 0,
+    "meshCount": 0
+  },
+  "samples": [
+    {
+      "fps": 1,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    {
+      "fps": 1,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    {
+      "fps": 2,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    {
+      "fps": 2,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    {
+      "fps": 2,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    {
+      "fps": 2,
+      "drawCalls": 33,
+      "triangles": 51412,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    }
+  ],
+  "mobile": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "canvases": [
+      {
+        "w": 390,
+        "h": 504,
+        "left": 0,
+        "right": 390
+      }
+    ],
+    "heads": [],
+    "metrics": {
+      "fps": 8,
+      "drawCalls": 30,
+      "triangles": 49827,
+      "loadTimeMs": 306,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    }
+  }
+}

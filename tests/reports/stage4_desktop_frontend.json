@@ -1,0 +1,303 @@
+{
+  "viewport": "1440x900",
+  "settled": {
+    "metrics": {
+      "fps": 2,
+      "drawCalls": 33,
+      "triangles": 51424,
+      "loadTimeMs": 379,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distances": [
+        3857,
+        3607,
+        3571,
+        3567,
+        3545,
+        3316,
+        3314,
+        3313,
+        3232,
+        3229,
+        3229,
+        3228,
+        3178,
+        3176,
+        3174,
+        3166,
+        3153,
+        3129,
+        3124,
+        3114,
+        3105,
+        3087,
+        3078,
+        3068,
+        3059,
+        3052,
+        3051,
+        3050,
+        3048,
+        3043,
+        3019,
+        3003,
+        3003,
+        2995,
+        2986,
+        2984,
+        2984,
+        2981,
+        2976,
+        2972,
+        2969,
+        2966,
+        2959,
+        2956,
+        2955,
+        2952,
+        2949,
+        2947,
+        2943,
+        2940,
+        2935,
+        2934,
+        2932,
+        2930,
+        2928,
+        2928,
+        2920,
+        2918,
+        2917,
+        2911,
+        2911,
+        2908,
+        2905,
+        2900,
+        2900,
+        2896,
+        2893,
+        2883,
+        2882,
+        2876,
+        2865,
+        2863,
+        2858,
+        2851,
+        2840,
+        2823,
+        2817,
+        2799,
+        2789,
+        2782,
+        2771,
+        2766,
+        2748,
+        2737,
+        2719,
+        2716,
+        2714,
+        2711,
+        2696,
+        2688,
+        2674,
+        2672,
+        2669,
+        2665,
+        2646,
+        2646,
+        2552,
+        2530,
+        2527,
+        2525,
+        2472,
+        2469,
+        2468,
+        2389,
+        2366,
+        2302,
+        2294,
+        2284,
+        2275,
+        2272,
+        2271,
+        2263,
+        2257,
+        2249,
+        2247,
+        2245,
+        2236,
+        2228,
+        2224,
+        2223,
+        2217,
+        2207,
+        2207,
+        2205,
+        2197,
+        2188,
+        2183,
+        2179,
+        2167,
+        2164,
+        2149,
+        2143,
+        2125
+      ]
+    }
+  },
+  "ui": {
+    "headings": [
+      "图层管理",
+      "校园路径导航"
+    ],
+    "hasLayer": true,
+    "hasNav": true,
+    "removed": [],
+    "scrollWidth": 1440,
+    "innerWidth": 1440
+  },
+  "searches": {
+    "东门": [
+      {
+        "id": "lm:28",
+        "name": "九龙湖校区东门",
+        "buildingId": "osm:way/300162244"
+      }
+    ],
+    "图书馆": [
+      {
+        "id": "lm:4",
+        "name": "李文正图书馆",
+        "buildingId": "osm:way/300030310"
+      }
+    ],
+    "南门": [
+      {
+        "id": "lm:29",
+        "name": "九龙湖校区南门",
+        "buildingId": "osm:way/300020032"
+      }
+    ],
+    "地铁3号线": [
+      {
+        "id": "lm:25",
+        "name": "地铁3号线·东大九龙湖校区站",
+        "buildingId": "osm:way/863326702"
+      }
+    ],
+    "地铁5号线": [
+      {
+        "id": "lm:26",
+        "name": "地铁5号线·九龙湖南站",
+        "buildingId": "osm:way/1056855662"
+      }
+    ],
+    "东北门": [
+      {
+        "id": "lm:31",
+        "name": "九龙湖校区东北门",
+        "buildingId": "gate_struct:northeast"
+      }
+    ],
+    "李文正图书馆": [
+      {
+        "id": "lm:4",
+        "name": "李文正图书馆",
+        "buildingId": "osm:way/300030310"
+      }
+    ],
+    "不存在的地方xyz": []
+  },
+  "routes": [
+    {
+      "from": "九龙湖校区东门",
+      "to": "李文正图书馆",
+      "ok": true,
+      "start": "九龙湖校区东门",
+      "end": "李文正图书馆",
+      "totalDistanceM": 1172,
+      "points": 42,
+      "firstPerson": {
+        "samples": 121,
+        "buildingCollisions": 0,
+        "groundViolations": 0,
+        "maxLateralDeviationM": 7.654
+      }
+    },
+    {
+      "from": "计算机楼",
+      "to": "软件楼",
+      "ok": true,
+      "start": "计算机楼",
+      "end": "软件楼",
+      "totalDistanceM": 176,
+      "points": 9,
+      "firstPerson": {
+        "samples": 121,
+        "buildingCollisions": 0,
+        "groundViolations": 0,
+        "maxLateralDeviationM": 0
+      }
+    },
+    {
+      "from": "教学楼2",
+      "to": "圆形报告厅",
+      "ok": true,
+      "start": "教学楼2",
+      "end": "圆形报告厅",
+      "totalDistanceM": 488,
+      "points": 26,
+      "firstPerson": {
+        "samples": 121,
+        "buildingCollisions": 0,
+        "groundViolations": 0,
+        "maxLateralDeviationM": 4.087
+      }
+    },
+    {
+      "from": "九龙湖校区南门",
+      "to": "九龙湖校区北门",
+      "ok": true,
+      "start": "九龙湖校区南门",
+      "end": "九龙湖校区北门",
+      "totalDistanceM": 1769,
+      "points": 75,
+      "firstPerson": {
+        "samples": 121,
+        "buildingCollisions": 0,
+        "groundViolations": 0,
+        "maxLateralDeviationM": 0
+      }
+    },
+    {
+      "from": "地铁3号线·东大九龙湖校区站",
+      "to": "地铁5号线·九龙湖南站",
+      "ok": true,
+      "start": "地铁3号线·东大九龙湖校区站",
+      "end": "地铁5号线·九龙湖南站",
+      "totalDistanceM": 2169,
+      "points": 20,
+      "firstPerson": {
+        "samples": 121,
+        "buildingCollisions": 0,
+        "groundViolations": 0,
+        "maxLateralDeviationM": 10.919
+      }
+    }
+  ],
+  "afterReset": {
+    "fps": 1,
+    "drawCalls": 33,
+    "triangles": 51424,
+    "loadTimeMs": 379,
+    "objectCount": 818,
+    "entityCount": 818,
+    "meshCount": 1610
+  },
+  "errors": []
+}
