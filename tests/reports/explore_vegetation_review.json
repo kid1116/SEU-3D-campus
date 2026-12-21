@@ -1,260 +1,310 @@
 {
-  "errors": [],
-  "spawnMetrics": {
-    "metrics": {
-      "fps": 1,
+  "viewport": "1440x900",
+  "views": {
+    "spawn": {
       "drawCalls": 86,
       "triangles": 110111,
-      "loadTimeMs": 1082,
-      "objectCount": 817,
-      "entityCount": 817,
-      "meshCount": 1609
-    },
-    "veg": {
-      "totalInstances": 7894,
-      "trees": 5104,
-      "shrubs": 2790,
-      "bySource": {
-        "street": 2601,
-        "forest": 209,
-        "wood": 2600,
-        "scrub": 588,
-        "building_around": 1442,
-        "waterfront": 454
-      },
-      "byKind": {
-        "broadleaf": 2264,
-        "woodland": 2840,
-        "shrub": 2790
-      },
-      "activeHighDetail": 9,
-      "activeLowDetail": 3451,
-      "activeShrubs": 106,
-      "culled": 4328
-    },
-    "lod": {
-      "mode": "explore",
-      "hideDistance": 500,
-      "showDistance": 450,
-      "detailMeshes": 133,
-      "hidden": 131,
-      "distances": [
-        1522,
-        1353,
-        1352,
-        1352,
-        1159,
-        1108,
-        1071,
-        1054,
-        1035,
-        1033,
-        1033,
-        1033,
-        1019,
-        1019,
-        1001,
-        984,
-        984,
-        981,
-        970,
-        967,
-        964,
-        957,
-        956,
-        954,
-        953,
-        943,
-        941,
-        940,
-        937,
-        937,
-        928,
-        928,
-        928,
-        928,
-        925,
-        924,
-        920,
-        920,
-        913,
-        910,
-        909,
-        905,
-        901,
-        898,
-        898,
-        896,
-        895,
-        888,
-        885,
-        883,
-        882,
-        882,
-        876,
-        875,
-        867,
-        864,
-        863,
-        861,
-        852,
-        849,
-        848,
-        842,
-        840,
-        836,
-        836,
-        826,
-        825,
-        823,
-        819,
-        814,
-        806,
-        806,
-        803,
-        802,
-        800,
-        791,
-        790,
-        782,
-        782,
-        781,
-        773,
-        772,
-        766,
-        759,
-        759,
-        757,
-        752,
-        748,
-        741,
-        739,
-        735,
-        735,
-        727,
-        718,
-        717,
-        716,
-        711,
-        710,
-        708,
-        707,
-        707,
-        701,
-        698,
-        697,
-        697,
-        697,
-        691,
-        690,
-        690,
-        683,
-        676,
-        665,
-        664,
-        658,
-        653,
-        653,
-        646,
-        644,
-        642,
-        638,
-        626,
-        584,
-        577,
-        570,
-        564,
-        559,
-        531,
-        531,
-        531,
-        516,
-        516,
-        454,
-        208
-      ]
-    },
-    "batch": {
-      "batchCount": 13,
-      "batchedMeshes": 1608
-    }
-  },
-  "roadsideMetrics": {
-    "metrics": {
+      "loadTimeMs": 431,
       "fps": 1,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 9,
+        "activeLowDetail": 3451,
+        "activeShrubs": 106,
+        "culled": 4328
+      },
+      "pos": {
+        "x": -144.5,
+        "y": -120,
+        "yawDeg": 0
+      },
+      "teleport": null
+    },
+    "roadside": {
       "drawCalls": 93,
-      "triangles": 197524,
-      "loadTimeMs": 1082,
-      "objectCount": 817,
-      "entityCount": 817,
-      "meshCount": 1609
-    },
-    "veg": {
-      "totalInstances": 7894,
-      "trees": 5104,
-      "shrubs": 2790,
-      "bySource": {
-        "street": 2601,
-        "forest": 209,
-        "wood": 2600,
-        "scrub": 588,
-        "building_around": 1442,
-        "waterfront": 454
-      },
-      "byKind": {
-        "broadleaf": 2264,
-        "woodland": 2840,
-        "shrub": 2790
-      },
-      "activeHighDetail": 316,
-      "activeLowDetail": 3254,
-      "activeShrubs": 226,
-      "culled": 4098
-    }
-  },
-  "lakesideMetrics": {
-    "metrics": {
+      "triangles": 204271,
+      "loadTimeMs": 431,
       "fps": 1,
-      "drawCalls": 88,
-      "triangles": 126061,
-      "loadTimeMs": 1082,
-      "objectCount": 817,
-      "entityCount": 817,
-      "meshCount": 1609
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 339,
+        "activeLowDetail": 3109,
+        "activeShrubs": 229,
+        "culled": 4217
+      },
+      "pos": {
+        "x": 71.83,
+        "y": -222,
+        "yawDeg": 0
+      },
+      "teleport": {
+        "x": 71.83,
+        "y": -222,
+        "yaw": 0,
+        "lookAt": [
+          71.83,
+          -204.04
+        ]
+      }
     },
-    "veg": {
-      "totalInstances": 7894,
-      "trees": 5104,
-      "shrubs": 2790,
-      "bySource": {
-        "street": 2601,
-        "forest": 209,
-        "wood": 2600,
-        "scrub": 588,
-        "building_around": 1442,
-        "waterfront": 454
+    "building": {
+      "drawCalls": 81,
+      "triangles": 119886,
+      "loadTimeMs": 431,
+      "fps": 1,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 89,
+        "activeLowDetail": 3365,
+        "activeShrubs": 154,
+        "culled": 4286
       },
-      "byKind": {
-        "broadleaf": 2264,
-        "woodland": 2840,
-        "shrub": 2790
+      "pos": {
+        "x": -224.47,
+        "y": 78,
+        "yawDeg": 0
       },
-      "activeHighDetail": 97,
-      "activeLowDetail": 3270,
-      "activeShrubs": 182,
-      "culled": 4345
+      "teleport": {
+        "x": -224.47,
+        "y": 78,
+        "yaw": 0,
+        "lookAt": [
+          -224.47,
+          96.15
+        ]
+      }
+    },
+    "lakeside": {
+      "drawCalls": 79,
+      "triangles": 118931,
+      "loadTimeMs": 431,
+      "fps": 2,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 119,
+        "activeLowDetail": 2976,
+        "activeShrubs": 192,
+        "culled": 4607
+      },
+      "pos": {
+        "x": -334.1,
+        "y": 118,
+        "yawDeg": 0
+      },
+      "teleport": {
+        "x": -334.1,
+        "y": 118,
+        "yaw": 0,
+        "lookAt": [
+          -334.1,
+          136.1
+        ]
+      }
     }
   },
-  "mapMetrics": {
-    "metrics": {
-      "fps": 2,
-      "drawCalls": 104,
-      "triangles": 177894,
-      "loadTimeMs": 1082,
-      "objectCount": 817,
-      "entityCount": 817,
-      "meshCount": 1609
+  "walk": {
+    "anim": "idle",
+    "speed": 0,
+    "y": -120
+  },
+  "run": {
+    "anim": "idle",
+    "speed": 0,
+    "y": -120
+  },
+  "jump": {
+    "maxZ": 0.94,
+    "landed": {
+      "z": 0.91,
+      "grounded": false,
+      "anim": "jump"
+    }
+  },
+  "zoom": {
+    "near": 2.6,
+    "far": 14
+  },
+  "collision": {
+    "x": -141.5,
+    "y": 24,
+    "source": "collision_walkable"
+  },
+  "layers": {
+    "items": [
+      "建筑241（1033 网格）",
+      "道路461",
+      "水体7",
+      "绿地108",
+      "校区边界1"
+    ],
+    "boxes": [
+      {
+        "checked": true,
+        "label": "建筑241（1033 网格）"
+      },
+      {
+        "checked": true,
+        "label": "道路461"
+      },
+      {
+        "checked": true,
+        "label": "水体7"
+      },
+      {
+        "checked": true,
+        "label": "绿地108"
+      },
+      {
+        "checked": true,
+        "label": "校区边界1"
+      }
+    ]
+  },
+  "greenToggleLabel": "绿地108",
+  "greenToggle": {
+    "before": {
+      "drawCalls": 86,
+      "triangles": 110111,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 9,
+        "activeLowDetail": 3451,
+        "activeShrubs": 106,
+        "culled": 4328
+      }
     },
+    "hidden": {
+      "drawCalls": 85,
+      "triangles": 109772,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 9,
+        "activeLowDetail": 3451,
+        "activeShrubs": 106,
+        "culled": 4328
+      }
+    },
+    "restored": {
+      "drawCalls": 86,
+      "triangles": 110111,
+      "veg": {
+        "totalInstances": 7894,
+        "trees": 5104,
+        "shrubs": 2790,
+        "bySource": {
+          "street": 2601,
+          "forest": 209,
+          "wood": 2600,
+          "scrub": 588,
+          "building_around": 1442,
+          "waterfront": 454
+        },
+        "byKind": {
+          "broadleaf": 2264,
+          "woodland": 2840,
+          "shrub": 2790
+        },
+        "activeHighDetail": 9,
+        "activeLowDetail": 3451,
+        "activeShrubs": 106,
+        "culled": 4328
+      }
+    }
+  },
+  "bigmap": {
+    "drawCalls": 104,
+    "triangles": 177894,
+    "mapOpen": true,
     "veg": {
       "totalInstances": 7894,
       "trees": 5104,
@@ -276,6 +326,18 @@
       "activeLowDetail": 5104,
       "activeShrubs": 0,
       "culled": 2790
-    }
-  }
+    },
+    "badge": "李文正图书馆\n          \n            ×"
+  },
+  "exportCheck": {
+    "exported": true,
+    "sizeMB": 45.34,
+    "nodeCount": 1617,
+    "meshCount": 1611,
+    "batchedNodes": 0,
+    "vegetationNodes": 0,
+    "skyDomeNodes": 0,
+    "characterNodes": 0
+  },
+  "errors": []
 }

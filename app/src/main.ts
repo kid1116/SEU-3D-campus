@@ -287,6 +287,9 @@ function bootstrap(): void {
     },
     onToggleLayer: (category, visible) => {
       sceneManager.setLayerVisible(category, visible);
+      if (category === 'green') {
+        vegetation.setVisible(visible);
+      }
     },
     onCameraPreset: (preset) => {
       viewport.setViewPreset(preset);
