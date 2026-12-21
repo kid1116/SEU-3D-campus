@@ -229,7 +229,10 @@ export class CampusUI {
     this.sceneTitleEl.textContent = `${summary.sceneName}（${sourceLabel}）`;
 
     for (const cat of ALL_LAYERS) {
-      this.layerCountsEls[cat].textContent = String(summary.counts[cat] ?? 0);
+      const entityCnt = summary.counts[cat] ?? 0;
+      const meshCnt = summary.meshCounts?.[cat] ?? entityCnt;
+      this.layerCountsEls[cat].textContent =
+        meshCnt > entityCnt ? `${entityCnt}（${meshCnt} 网格）` : String(entityCnt);
       this.layerCheckboxes[cat].checked = true;
     }
   }
@@ -239,7 +242,7 @@ export class CampusUI {
       `<span>帧率：<strong>${m.fps} FPS</strong></span>`,
       `<span>绘制调用：<strong>${m.drawCalls}</strong></span>`,
       `<span>三角面数：<strong>${m.triangles.toLocaleString('zh-CN')}</strong></span>`,
-      `<span>对象数：<strong>${m.objectCount}</strong></span>`,
+      `<span>实体/网格：<strong>${m.entityCount ?? m.objectCount} / ${m.meshCount ?? m.objectCount}</strong></span>`,
       `<span>加载耗时：<strong>${m.loadTimeMs} ms</strong></span>`,
     ].join('');
   }

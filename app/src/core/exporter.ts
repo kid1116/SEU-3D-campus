@@ -18,14 +18,27 @@ function triggerDownload(blob: Blob, filename: string): void {
  * 克隆待导出场景并剥离临时选中高亮线框
  */
 function cloneCleanRoot(root: THREE.Group): THREE.Group {
-  const clone = root.clone(true);
+  // 合批网格只用于绘制，导出前先从场景摘下，避免克隆 BatchedMesh 时卡住主线程
+  const detached: Array<{ batch: THREE.Object3D; parent: THREE.Object3D }> = [];
+  root.traverse((obj) => {
+    if (obj.name === '__batched__' && obj.parent) detached.push({ batch: obj, parent: obj.parent });
+  });
+  for (const item of detached) item.parent.remove(item.batch);
+  let clone: THREE.Group;
+  try {
+    clone = root.clone(true);
+  } finally {
+    for (const item of detached) item.parent.add(item.batch);
+  }
   const toRemove: THREE.Object3D[] = [];
   clone.traverse((obj) => {
-    if (obj.name === '__selection_outline__') {
+    if (obj === clone) return;
+    if (obj.name === '__selection_outline__' || obj.name === '__batched__' || obj.visible === false) {
       toRemove.push(obj);
     }
   });
   toRemove.forEach((obj) => obj.parent?.remove(obj));
+  clone.updateMatrixWorld(true);
   return clone;
 }
 

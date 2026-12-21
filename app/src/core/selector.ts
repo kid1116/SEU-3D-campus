@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { FeatureMetadata } from '../types/scene';
 import { applyPresetToMesh } from './materials';
 import type { CampusSceneManager } from './sceneLoader';
+import { getBatches, keepOutlineVisible, resolveBatchHit } from './staticBatch';
 
 export class SelectionManager {
   private readonly camera: THREE.Camera;
@@ -35,6 +36,21 @@ export class SelectionManager {
     return this.selectedMesh;
   }
 
+  public getSelectedMeshes(): THREE.Mesh[] {
+    if (!this.selectedMesh) return [];
+    const meta = this.selectedMesh.userData?.campusMeta as FeatureMetadata | undefined;
+    if (!meta) return [this.selectedMesh];
+    const parts = this.sceneManager.getMeshesByFeatureId(meta.id);
+    return parts.length > 0 ? parts : [this.selectedMesh];
+  }
+
+  public selectByFeatureId(featureId: string): boolean {
+    const parts = this.sceneManager.getMeshesByFeatureId(featureId);
+    if (parts.length === 0) return false;
+    this.selectMesh(parts[0]);
+    return true;
+  }
+
   public clearSelection(): void {
     this.removeHighlight();
     this.selectedMesh = null;
@@ -65,6 +81,7 @@ export class SelectionManager {
       const outline = new THREE.LineSegments(edges, lineMat);
       outline.name = '__selection_outline__';
       outline.renderOrder = 999;
+      keepOutlineVisible(outline);
       part.add(outline);
       this.highlightOutlines.push(outline);
     }
@@ -80,10 +97,16 @@ export class SelectionManager {
     const safeHeight = Math.max(1, Math.min(300, newHeight));
     const baseHeight = meta.baseHeight && meta.baseHeight > 0 ? meta.baseHeight : safeHeight;
     const parts = this.sceneManager.getMeshesByFeatureId(meta.id);
-    for (const part of parts.length > 0 ? parts : [mesh]) {
+    const targetParts = parts.length > 0 ? parts : [mesh];
+    const rounded = Number(safeHeight.toFixed(2));
+    for (const part of targetParts) {
       part.scale.y = safeHeight / baseHeight;
+      const partMeta = part.userData?.campusMeta as FeatureMetadata | undefined;
+      if (partMeta) {
+        partMeta.height = rounded;
+      }
     }
-    meta.height = Number(safeHeight.toFixed(2));
+    meta.height = rounded;
 
     // 同步回当前 campus_scene.json 便于导出编辑结果
     const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
@@ -97,11 +120,35 @@ export class SelectionManager {
     const mesh = this.selectedMesh;
     if (!mesh) return null;
     const meta = mesh.userData?.campusMeta as FeatureMetadata | undefined;
-    applyPresetToMesh(mesh, presetId, customColor);
+    const parts = meta ? this.sceneManager.getMeshesByFeatureId(meta.id) : [];
+    const targetParts = parts.length > 0 ? parts : [mesh];
+
+    let resolvedHex: string | undefined;
+    for (const part of targetParts) {
+      applyPresetToMesh(part, presetId, customColor);
+      if (!resolvedHex && part.material instanceof THREE.MeshStandardMaterial) {
+        resolvedHex = `#${part.material.color.getHexString()}`;
+      }
+    }
+
     if (meta) {
+      for (const part of targetParts) {
+        const partMeta = part.userData?.campusMeta as FeatureMetadata | undefined;
+        if (partMeta) {
+          partMeta.materialPreset = presetId;
+          if (resolvedHex) partMeta.colorHex = resolvedHex;
+        }
+      }
       meta.materialPreset = presetId;
-      if (mesh.material instanceof THREE.MeshStandardMaterial) {
-        meta.colorHex = `#${mesh.material.color.getHexString()}`;
+      if (resolvedHex) meta.colorHex = resolvedHex;
+
+      const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
+      if (bldg) {
+        bldg.tags = {
+          ...(bldg.tags ?? {}),
+          material_preset: presetId,
+          ...(resolvedHex ? { color_hex: resolvedHex } : {}),
+        };
       }
       return meta;
     }
@@ -114,6 +161,12 @@ export class SelectionManager {
       const parts = meta ? this.sceneManager.getMeshesByFeatureId(meta.id) : [];
       for (const part of parts.length > 0 ? parts : [this.selectedMesh]) {
         part.visible = visible;
+      }
+      if (meta) {
+        const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
+        if (bldg) {
+          bldg.tags = { ...(bldg.tags ?? {}), hidden: !visible };
+        }
       }
     }
   }
@@ -147,13 +200,29 @@ export class SelectionManager {
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const visibleMeshes = this.sceneManager
+    const isShown = (obj: THREE.Object3D): boolean => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    };
+    const batches = getBatches().filter((b) => isShown(b));
+    const looseMeshes = this.sceneManager
       .getPickableMeshes()
-      .filter((m) => m.visible && m.parent?.visible !== false);
+      .filter((m) => m.visible && m.parent?.visible !== false && m.layers.isEnabled(0));
 
-    const hits = this.raycaster.intersectObjects(visibleMeshes, false);
-    if (hits.length > 0 && hits[0].object instanceof THREE.Mesh) {
-      this.selectMesh(hits[0].object);
+    const hits = this.raycaster.intersectObjects([...batches, ...looseMeshes], false);
+    let picked: THREE.Mesh | null = null;
+    for (const hit of hits) {
+      const resolved = resolveBatchHit(hit.object, (hit as THREE.Intersection & { batchId?: number }).batchId);
+      if (!resolved || !resolved.visible || !isShown(resolved)) continue;
+      picked = resolved;
+      break;
+    }
+    if (picked) {
+      this.selectMesh(picked);
     } else {
       this.clearSelection();
     }

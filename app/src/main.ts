@@ -1,5 +1,7 @@
 import './styles.css';
 import { CampusViewport } from './core/viewport';
+import { getRuntimeLodStats, updateRuntimeLod } from './core/runtimeLod';
+import { getStaticBatchStats } from './core/staticBatch';
 import { CampusSceneManager } from './core/sceneLoader';
 import { SelectionManager } from './core/selector';
 import { LandmarkManager, type LandmarkItem } from './core/landmarks';
@@ -99,6 +101,8 @@ function bootstrap(): void {
   );
   viewport.addFrameListener((dt) => {
     explore.update(dt);
+    const ex = explore.getState();
+    updateRuntimeLod(viewport.camera, ex.active && !ex.mapOpen ? 'explore' : 'overview');
   });
 
   let enteredExploreOnce = false;
@@ -125,7 +129,7 @@ function bootstrap(): void {
   };
 
   const refreshAfterLoadAsync = async (summary: ReturnType<CampusSceneManager['loadSceneJson']>): Promise<void> => {
-    viewport.setMetricsContext(summary.loadTimeMs, summary.totalObjects);
+    viewport.setMetricsContext(summary.loadTimeMs, summary.totalEntities, summary.totalMeshes);
     viewport.fitToObject(sceneManager.root);
     const items = landmarks.rebuild(
       sceneManager.getPickableMeshes(),
@@ -342,6 +346,8 @@ function bootstrap(): void {
 
   const api = {
     getMetrics: (): PerformanceMetrics => viewport.getMetrics(),
+    getRuntimeLodStats: () => getRuntimeLodStats(),
+    getStaticBatchStats: () => getStaticBatchStats(),
     getLandmarks: (): Array<{ id: string; name: string; isMajor: boolean; buildingId?: string | null }> =>
       landmarks.getItems().map(({ id, name, isMajor, buildingId }) => ({ id, name, isMajor, buildingId })),
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),
