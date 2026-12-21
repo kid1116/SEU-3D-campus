@@ -184,12 +184,13 @@ def _parse_osm_xml(
     osm_path: Path,
     transformer: Transformer,
     boundary_way_id: str | None = None,
-) -> tuple[list[tuple[str, dict[str, str], Any]], Polygon | None, list[dict[str, Any]]]:
+) -> tuple[list[tuple[str, dict[str, str], Any]], Polygon | None, list[dict[str, Any]], list[dict[str, Any]]]:
     tree = ET.parse(osm_path)
     root = tree.getroot()
 
     nodes: dict[str, tuple[float, float]] = {}
     gate_nodes: list[dict[str, Any]] = []
+    entrance_nodes: list[dict[str, Any]] = []
     for nd in root.findall("node"):
         nid = nd.attrib["id"]
         lon = float(nd.attrib["lon"])
@@ -200,6 +201,17 @@ def _parse_osm_xml(
         nm = tags.get("name", "")
         if nm in ("南门", "北门", "东门", "西门", "东北门"):
             gate_nodes.append({"name": nm, "x": x, "y": y})
+        if "entrance" in tags:
+            entrance_nodes.append(
+                {
+                    "osm_id": f"osm:node/{nid}",
+                    "x": x,
+                    "y": y,
+                    "entrance_type": tags.get("entrance", "yes"),
+                    "name": nm or None,
+                    "tags": tags,
+                }
+            )
 
     ways_coords: dict[str, list[tuple[float, float]]] = {}
     ways_tags: dict[str, dict[str, str]] = {}
@@ -272,7 +284,7 @@ def _parse_osm_xml(
             elif len(coords) >= 3:
                 features.append((f"osm:way/{wid}", tags, Polygon(coords + [coords[0]])))
 
-    return features, boundary_poly, gate_nodes
+    return features, boundary_poly, gate_nodes, entrance_nodes
 
 
 def _parse_geojson(
@@ -451,8 +463,9 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
 
     boundary_poly: Polygon | None = None
     gate_nodes: list[dict[str, Any]] = []
+    entrance_nodes: list[dict[str, Any]] = []
     if raw_path.suffix.lower() == ".osm":
-        raw_features, boundary_poly, gate_nodes = _parse_osm_xml(
+        raw_features, boundary_poly, gate_nodes, entrance_nodes = _parse_osm_xml(
             raw_path, transformer, boundary_way_id=area.get("campus_boundary_way")
         )
         source_info = {"type": "OSM", "file": raw_path.name, "license": "ODbL 1.0"}
@@ -508,6 +521,15 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 levels = _parse_int(tags.get("building:levels"))
                 min_h = _parse_number(tags.get("min_height")) or 0.0
                 item_tags = dict(tags)
+                if height is not None:
+                    h_source = "osm_height"
+                    h_conf = "medium"
+                elif levels is not None:
+                    h_source = "osm_levels"
+                    h_conf = "medium"
+                else:
+                    h_source = "default"
+                    h_conf = "low"
                 if lm_rule is not None:
                     item_tags["is_landmark"] = "true"
                     item_tags["landmark_category"] = str(lm_rule.get("category", "landmark"))
@@ -515,14 +537,21 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                     if height is None and levels is None and lm_rule.get("fallback_height"):
                         height = float(lm_rule["fallback_height"])
                         item_tags["height_source"] = "landmark_fallback"
+                        h_source = "photo_estimated"
+                        h_conf = "low"
                 item = {
                     "id": item_id,
                     "name": name,
+                    "aliases": [],
                     "polygon": ext,
                     "holes": holes,
                     "height": height,
+                    "height_source": h_source,
+                    "confidence": h_conf,
                     "levels": levels,
                     "min_height": min_h,
+                    "elevation": 0.0,
+                    "entrances": [],
                     "roof": defaults.get("roof", "flat"),
                     "tags": item_tags,
                 }
@@ -537,13 +566,27 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                     continue
                 record_bounds(pts)
                 width = _parse_number(tags.get("width"))
+                rtype = subtype or "default"
+                from .nav_graph import infer_road_permissions
+                r_walk, r_bike, r_drive = infer_road_permissions(rtype, tags)
+                kept_tags = {
+                    k: v
+                    for k, v in tags.items()
+                    if k in ("highway", "bridge", "tunnel", "layer", "oneway", "access", "foot", "bicycle", "motor_vehicle", "surface", "lanes")
+                }
                 roads.append(
                     {
                         "id": item_id,
                         "name": name,
                         "line": pts,
-                        "type": subtype or "default",
+                        "type": rtype,
                         "width": width,
+                        "walkable": r_walk,
+                        "bikeable": r_bike,
+                        "drivable": r_drive,
+                        "elevation": 0.0,
+                        "confidence": "high",
+                        "tags": kept_tags,
                     }
                 )
 
@@ -630,6 +673,8 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         if len(pts) < 2:
             continue
         rtype = str(er.get("type", "footway"))
+        from .nav_graph import infer_road_permissions as _infer_er_perm
+        er_w, er_b, er_d = _infer_er_perm(rtype, er.get("tags") or {})
         roads.append(
             {
                 "id": str(er.get("id") or f"connector:{len(roads)}"),
@@ -637,6 +682,11 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 "type": rtype,
                 "width": float(er.get("width", defaults["road_width"].get(rtype, 3.0))),
                 "line": pts,
+                "walkable": er_w,
+                "bikeable": er_b,
+                "drivable": er_d,
+                "elevation": 0.0,
+                "confidence": "medium",
                 "tags": {"highway": rtype, "source": "config_connector"},
             }
         )
@@ -663,6 +713,8 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 b["lod"] = "lod2"
                 if lcfg.get("height"):
                     b["height"] = float(lcfg["height"])
+                    b["height_source"] = str(lcfg.get("height_source") or "photo_estimated")
+                    b["confidence"] = str(lcfg.get("confidence") or "medium")
                 style_obj: dict[str, Any] = {
                     "preset": lcfg.get("preset"),
                     "roof": lcfg.get("roof", "flat"),
@@ -770,21 +822,32 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
                 seen_gates.add(nm)
                 gx, gy = round(float(gn["x"]), 2), round(float(gn["y"]), 2)
                 record_bounds([[gx, gy]])
+                gate_full_name = f"九龙湖校区{nm}"
+                gate_aliases = [nm, f"九龙湖{nm}", f"东南大学{nm}"]
+                if nm == "南门":
+                    gate_aliases.append("正门")
+                gate_bid = gate_lm_to_bldg.get(gate_full_name)
+                gate_lm_id = f"lm:{lm_idx}"
                 gates_out.append(
                     {
                         "id": gate_id_map.get(nm, f"gate:{len(gates_out)+1}"),
-                        "name": f"九龙湖校区{nm}",
+                        "name": gate_full_name,
+                        "aliases": gate_aliases,
                         "position": [gx, gy, 0.0],
+                        "building_id": gate_bid,
+                        "landmark_id": gate_lm_id,
                     }
                 )
                 landmarks.append(
                     {
-                        "id": f"lm:{lm_idx}",
-                        "name": f"九龙湖校区{nm}",
+                        "id": gate_lm_id,
+                        "name": gate_full_name,
+                        "aliases": gate_aliases,
                         "category": "gate",
                         "priority": 1,
                         "position": [gx, gy, 6.0],
-                        "building_id": None,
+                        "building_id": gate_bid,
+                        "confidence": "high",
                     }
                 )
                 lm_idx += 1
@@ -845,6 +908,10 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
         record_bounds(ring)
         target_lm["building_id"] = sid
         target_lm["position"] = [round(gx, 2), round(gy, 2), round(sh, 2)]
+        if campus_boundary and campus_boundary.get("gates"):
+            for g_rec in campus_boundary["gates"]:
+                if g_rec.get("name") == lm_name:
+                    g_rec["building_id"] = sid
 
     if all_xs and all_ys:
         bounds = {
@@ -856,8 +923,76 @@ def ingest(config_path: str, out_dir: str | None = None) -> dict[str, Any]:
     else:
         bounds = {"min_x": 0.0, "min_y": 0.0, "max_x": 0.0, "max_y": 0.0}
 
+    # Attach real OSM entrance=* nodes to matching buildings (v0.4)
+    if entrance_nodes:
+        bldg_polys_for_ent = [(b, Polygon(b["polygon"])) for b in buildings if len(b.get("polygon") or []) >= 3]
+        for en in entrance_nodes:
+            ep = Point(en["x"], en["y"])
+            best_b = None
+            best_d = 10.0
+            best_poly = None
+            for b, bp in bldg_polys_for_ent:
+                d = bp.exterior.distance(ep)
+                if d < best_d:
+                    best_d = d
+                    best_b = b
+                    best_poly = bp
+            if best_b is not None and best_poly is not None:
+                proj_pt = best_poly.exterior.interpolate(best_poly.exterior.project(ep))
+                etype = en.get("entrance_type", "yes")
+                norm_type = "main" if etype in ("main", "yes") else ("side" if etype in ("secondary", "service") else "pedestrian")
+                ents = best_b.setdefault("entrances", [])
+                ents.append(
+                    {
+                        "id": f"{best_b['id']}#ent:{len(ents)}",
+                        "name": en.get("name") or f"{best_b.get('name') or '建筑'}入口",
+                        "position": [round(float(proj_pt.x), 3), round(float(proj_pt.y), 3)],
+                        "type": norm_type,
+                        "walkable": True,
+                        "bikeable": False,
+                        "confidence": "high",
+                        "source": "osm_entrance",
+                    }
+                )
+
+    # Populate standard Chinese aliases on landmarks & their linked buildings (v0.4)
+    _CN_NUM = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六", "7": "七", "8": "八"}
+    _STD_ALIASES: dict[str, list[str]] = {
+        "李文正图书馆": ["图书馆", "李文正馆", "九龙湖图书馆"],
+        "九龙湖体育馆": ["体育馆", "钢菊"],
+        "焦廷标馆": ["焦馆"],
+        "圆形报告厅": ["圆报"],
+        "大学生活动中心": ["大活"],
+        "行政办公楼": ["行政楼"],
+        "地铁3号线·东大九龙湖校区站": ["东大九龙湖校区站", "3号线", "地铁3号线"],
+        "地铁5号线·九龙湖南站": ["九龙湖南站", "5号线", "地铁5号线"],
+    }
+    bldg_lookup = {b["id"]: b for b in buildings}
+    for lm in landmarks:
+        lname = str(lm.get("name") or "")
+        aliases = list(lm.get("aliases") or [])
+        if lname in _STD_ALIASES:
+            for a in _STD_ALIASES[lname]:
+                if a not in aliases:
+                    aliases.append(a)
+        if lname.startswith("教学楼") and len(lname) == 4 and lname[3] in _CN_NUM:
+            dig = lname[3]
+            cn = _CN_NUM[dig]
+            for a in (f"教{dig}", f"教{cn}", f"{cn}教", f"教学楼{cn}"):
+                if a not in aliases:
+                    aliases.append(a)
+        if aliases:
+            lm["aliases"] = aliases
+            bid = lm.get("building_id")
+            if bid and bid in bldg_lookup:
+                b_al = bldg_lookup[bid].setdefault("aliases", [])
+                for a in aliases:
+                    if a not in b_al:
+                        b_al.append(a)
+        lm.setdefault("confidence", "high" if lm.get("category") in ("gate", "transit") else "medium")
+
     scene: dict[str, Any] = {
-        "schema_version": "0.3",
+        "schema_version": "0.4",
         "name": scene_name,
         "crs": {
             "input": "EPSG:4326",

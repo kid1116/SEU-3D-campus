@@ -1,5 +1,5 @@
 # campus3d OBJ export (up_axis=z, unit=meter)
-mtllib campus_scene.mtl
+mtllib seu-jiulonghu-campus.mtl
 g buildings
 o buildings/osm:way/630686644__plinth_granite
 usemtl mat_plinth_granite

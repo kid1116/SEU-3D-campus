@@ -372,6 +372,7 @@ def _build_gltf_payload(
                     c_extras = dict(item.properties)
                     c_extras["part"] = mat_key
                     c_extras["parent_id"] = item.id
+                    c_extras["entity_id"] = item.id
                     nodes.append(
                         {
                             "name": f"{item.id}__{mat_key}",
@@ -383,11 +384,13 @@ def _build_gltf_payload(
                 if not child_indices:
                     continue
                 parent_idx = len(nodes)
+                p_extras = dict(item.properties)
+                p_extras["entity_id"] = item.id
                 nodes.append(
                     {
                         "name": item.id,
                         "children": child_indices,
-                        "extras": dict(item.properties),
+                        "extras": p_extras,
                     }
                 )
                 nodes[cat_node_idx[cat]]["children"].append(parent_idx)
@@ -396,11 +399,13 @@ def _build_gltf_payload(
                 if m_idx is None:
                     continue
                 node_idx = len(nodes)
+                s_extras = dict(item.properties)
+                s_extras["entity_id"] = item.id
                 nodes.append(
                     {
                         "name": item.id,
                         "mesh": m_idx,
-                        "extras": dict(item.properties),
+                        "extras": s_extras,
                     }
                 )
                 nodes[cat_node_idx[cat]]["children"].append(node_idx)
