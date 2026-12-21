@@ -1,0 +1,783 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-21",
+  "project": "SEU-3D-campus",
+  "priority_policy": "东南大学官网/信息公开网 > 校园官方地图与基建资料 > 合法公开地理与实景资料 > 其他可核实公开来源",
+  "licensing_rule": "所有 can_bundle_in_release=false 的参考图仅用于内部 3D 建模与参数核验，禁止直接打入发布包或公开分发；发布包仅可使用 CC0/MIT 等明确授权素材。",
+  "total_resources": 38,
+  "resources": [
+    {
+      "resource_name": "li_wenzheng_library - front_south_entrance_from_lawn.jpg",
+      "local_path": "li_wenzheng_library/front_south_entrance_from_lawn.jpg",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4032x3024",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - front_south_facade_with_118_logo.jpg",
+      "local_path": "li_wenzheng_library/front_south_facade_with_118_logo.jpg",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4032x3024",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - oblique_southeast_corner_plaza.jpg",
+      "local_path": "li_wenzheng_library/oblique_southeast_corner_plaza.jpg",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4032x3024",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - aerial_oblique_northwest_roof_courtyards.png",
+      "local_path": "li_wenzheng_library/aerial_oblique_northwest_roof_courtyards.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学/东南大学教育基金会所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "1920x562",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - floor_plan_F1.png",
+      "local_path": "li_wenzheng_library/plans/floor_plan_F1.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学图书馆所有，仅作项目内部建模参考",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "750x377",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - floor_plan_F2.png",
+      "local_path": "li_wenzheng_library/plans/floor_plan_F2.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学图书馆所有，仅作项目内部建模参考",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "750x376",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - floor_plan_F3.png",
+      "local_path": "li_wenzheng_library/plans/floor_plan_F3.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学图书馆所有，仅作项目内部建模参考",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "750x375",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - floor_plan_F4.png",
+      "local_path": "li_wenzheng_library/plans/floor_plan_F4.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学图书馆所有，仅作项目内部建模参考",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "750x376",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "li_wenzheng_library - floor_plan_F5.png",
+      "local_path": "li_wenzheng_library/plans/floor_plan_F5.png",
+      "building_ids": [
+        "osm:way/300030310"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学图书馆所有，仅作项目内部建模参考",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "750x375",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - aerial_oblique_with_plaza_and_annexes.jpg",
+      "local_path": "jiulonghu_gymnasium/aerial_oblique_with_plaza_and_annexes.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "3774x2830",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - front_main_entrance_plaza.jpg",
+      "local_path": "jiulonghu_gymnasium/front_main_entrance_plaza.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "5616x3744",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - front_plaza_with_annexes_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/front_plaza_with_annexes_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x375",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - front_plaza_lampposts_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/front_plaza_lampposts_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x332",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - annex_facade_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/annex_facade_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x238",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - distant_view_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/distant_view_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x333",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - elevated_oblique_annexes_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/elevated_oblique_annexes_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x333",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiulonghu_gymnasium - oblique_side_flagpoles_lowres.jpg",
+      "local_path": "jiulonghu_gymnasium/oblique_side_flagpoles_lowres.jpg",
+      "building_ids": [
+        "osm:way/630686644"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "版权归东南大学所有，仅作项目内部建模参考，不再分发",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "500x276",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "jiao_tingbiao_hall - aerial_student_hall_complex.jpg",
+      "local_path": "jiao_tingbiao_hall/aerial_student_hall_complex.jpg",
+      "building_ids": [
+        "osm:way/300020024"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4032x3024",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "circular_auditorium - southwest_view_circular_hall_and_auditorium.jpg",
+      "local_path": "circular_auditorium/southwest_view_circular_hall_and_auditorium.jpg",
+      "building_ids": [
+        "osm:way/300020030"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4032x3024",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "south_gate - south_gate_frontal_dusk.jpg",
+      "local_path": "south_gate/south_gate_frontal_dusk.jpg",
+      "building_ids": [
+        "osm:way/300020032",
+        "osm:way/300020037"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 3.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4912x3264",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "south_gate - south_gate_frontal_day.jpg",
+      "local_path": "south_gate/south_gate_frontal_day.jpg",
+      "building_ids": [
+        "osm:way/300020032",
+        "osm:way/300020037"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 3.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "4912x3264",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "south_gate - south_gate_panorama_dusk.jpg",
+      "local_path": "south_gate/south_gate_panorama_dusk.jpg",
+      "building_ids": [
+        "osm:way/300020032",
+        "osm:way/300020037"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 3.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "8192x1856",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "north_gate - north_gate_exterior.jpg",
+      "local_path": "north_gate/north_gate_exterior.jpg",
+      "building_ids": [
+        "osm:way/300165432",
+        "osm:way/300165442"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 3.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "3648x2736",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "west_gate - west_gate_close.jpg",
+      "local_path": "west_gate/west_gate_close.jpg",
+      "building_ids": [
+        "gate_struct:west"
+      ],
+      "source_url": "",
+      "media_url": "",
+      "collected_date": "2026-12-20",
+      "view_angle": "实景参考图",
+      "confidence": "public_verified",
+      "license": "CC BY-SA 4.0",
+      "can_bundle_in_release": false,
+      "calibration_params": {
+        "resolution": "2272x1704",
+        "note": ""
+      }
+    },
+    {
+      "resource_name": "九龙湖校区游泳馆开工官方参数（东大信息公开网）",
+      "building_ids": [
+        "osm:way/851764288"
+      ],
+      "source_url": "https://xxgk.seu.edu.cn/2019/0430/c10804a271243/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建参数文档",
+      "confidence": "official_verified",
+      "license": "东南大学公开政务信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 2,
+        "height_m": 11.05,
+        "gross_floor_area_m2": 5649.03,
+        "above_ground_area_m2": 4601.91,
+        "structure_note": "地上2层（裙房2层、泳池主厅1层），地下1层，曲面钢筋混凝土筒拱屋面",
+        "height_source": "seu_official_xxgk"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区信息电子教学综合楼官方参数（信息学院 & 东大信息公开网）",
+      "building_ids": [
+        "osm:way/1056927536"
+      ],
+      "source_url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/pagem.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建参数文档",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 14,
+        "annex_levels": 3,
+        "gross_floor_area_m2": 56300,
+        "height_m": null,
+        "height_note": "实测米数待确认；按14层科研楼可据层高推算，裙楼3层",
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区桃园食堂（桃园北食堂）官方参数（东大信息公开网）",
+      "building_ids": [
+        "osm:way/630686661"
+      ],
+      "source_url": "https://xxgk.seu.edu.cn/2016/1107/c10807a174616/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建参数文档",
+      "confidence": "official_verified",
+      "license": "东南大学公开政务信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 2,
+        "gross_floor_area_m2": 8869,
+        "height_m": null,
+        "height_note": "实测米数待确认；官方确认地上2层框架结构",
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区桃园学生宿舍官方参数（东大官网 & 信息公开网）",
+      "building_ids": [
+        "osm:way/630136423",
+        "osm:way/630136424",
+        "osm:way/630136427",
+        "osm:way/630136428",
+        "osm:way/630136421",
+        "osm:way/630136422",
+        "osm:way/630136425",
+        "osm:way/630136426",
+        "osm:way/630136455",
+        "osm:way/630136457",
+        "osm:way/630136454",
+        "osm:way/630136458",
+        "osm:way/630136443",
+        "osm:way/630136447",
+        "osm:way/630141871",
+        "osm:way/630136438",
+        "osm:way/630136446",
+        "osm:way/630136471",
+        "osm:way/630136473",
+        "osm:way/630136470",
+        "osm:way/630136474",
+        "osm:way/630136462",
+        "osm:way/630136465",
+        "osm:way/630136460",
+        "osm:way/630136464",
+        "osm:way/630136488",
+        "osm:way/630136490",
+        "osm:way/630136487",
+        "osm:way/630136491",
+        "osm:way/630136478",
+        "osm:way/630136481",
+        "osm:way/630136476",
+        "osm:way/630136480"
+      ],
+      "source_url": "https://xxgk.seu.edu.cn/2016/1123/c10805a176310/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建可研评估文档",
+      "confidence": "official_verified",
+      "license": "东南大学公开政务信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 6,
+        "entrance_orientation": "组团入口位于南北面，东西面以围墙连接，平行式外廊围合院落",
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区橘园8舍（研究生宿舍一号院）官方参数（东大信息公开网）",
+      "building_ids": [
+        "osm:way/299961590"
+      ],
+      "source_url": "https://xxgk.seu.edu.cn/2012/0611/c10805a68610/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建竣工文档",
+      "confidence": "official_verified",
+      "license": "东南大学公开政务信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 6,
+        "gross_floor_area_m2": 10000,
+        "height_m": null,
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区橘园9–14舍（研究生宿舍三号院6栋）官方参数（东大新闻网）",
+      "building_ids": [
+        "osm:way/1056927545",
+        "osm:way/1056927546",
+        "osm:way/1056927547",
+        "osm:way/1056927548",
+        "osm:way/1056927549",
+        "osm:way/1056927551"
+      ],
+      "source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建批复文档",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 6,
+        "total_buildings": 6,
+        "gross_floor_area_m2": 23043,
+        "structure_note": "6层高，西侧1栋、东侧5栋，部分底层架空作自行车停车与活动空间",
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区教学楼1（教一楼）智慧教室改造与楼层官方说明（总务处 & 教务处）",
+      "building_ids": [
+        "osm:way/299961605"
+      ],
+      "source_url": "https://zwc.seu.edu.cn/2019/1202/c60881a297369/pagem.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方改造与教室分布说明",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": 5,
+        "height_m_current_scene": 18.0,
+        "layout_note": "教一至教八呈南北双列布局：西列教1/3/5/7、东列教2/4/6/8，中间为约25米宽南北主通道，出入口朝向中央南北通道及外侧环路；严禁跨楼体中心直连",
+        "height_source": "seu_official_levels"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区教学楼2–8（教二至教八）公共教室开放与布局参考（教务处 & 法学院）",
+      "building_ids": [
+        "osm:way/299961615",
+        "osm:way/299961622",
+        "osm:way/299961617",
+        "osm:way/299961591",
+        "osm:way/299961595",
+        "osm:way/299961592",
+        "osm:way/299961586"
+      ],
+      "source_url": "https://law.seu.edu.cn/2024/0322/c9194a484815/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方教室管理说明 + OSM几何核对",
+      "confidence": "pending_verification",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels": "待逐栋核实（同教一楼组团，场景当前按18.0m≈5层）",
+        "entrance_guidance": "西列（教1/3/5/7）出入口优先面向东侧中央通道(x≈241-265)或西侧环路(x≈125)；东列（教2/4/6/8）出入口优先面向西侧中央通道或东侧环路(x≈372)",
+        "aliases_map": {
+          "osm:way/299961605": [
+            "教学楼1",
+            "教一",
+            "教1",
+            "J1"
+          ],
+          "osm:way/299961615": [
+            "教学楼2",
+            "教二",
+            "教2",
+            "J2"
+          ],
+          "osm:way/299961622": [
+            "教学楼3",
+            "教三",
+            "教3",
+            "J3"
+          ],
+          "osm:way/299961617": [
+            "教学楼4",
+            "教四",
+            "教4",
+            "J4"
+          ],
+          "osm:way/299961591": [
+            "教学楼5",
+            "教五",
+            "教5",
+            "J5"
+          ],
+          "osm:way/299961595": [
+            "教学楼6",
+            "教六",
+            "教6",
+            "J6"
+          ],
+          "osm:way/299961592": [
+            "教学楼7",
+            "教七",
+            "教7",
+            "J7"
+          ],
+          "osm:way/299961586": [
+            "教学楼8",
+            "教八",
+            "教8",
+            "J8"
+          ]
+        }
+      }
+    },
+    {
+      "resource_name": "九龙湖校区橘园食堂官方楼层说明（总务处）",
+      "building_ids": [],
+      "source_url": "https://zwc.seu.edu.cn/2025/0630/c61646a534623/pagem.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方餐饮楼层说明",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "levels_min_verified": 2,
+        "note": "官方明确含一层、二层营业区，是否含三层及OSM建筑ID待确认"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区土木交通教学科研楼官方建筑面积（东大信息公开网）",
+      "building_ids": [
+        "osm:way/1056927514"
+      ],
+      "source_url": "https://xxgk.seu.edu.cn/2012/0611/c10805a68611/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建说明",
+      "confidence": "official_verified",
+      "license": "东南大学公开政务信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "gross_floor_area_m2": 50203,
+        "above_ground_area_m2": 45557,
+        "levels": "待确认",
+        "height_m": "待确认",
+        "entrance_note": "土木学院施工图显示主门分东门与北门（https://civil.seu.edu.cn/2016/0226/c19885a146113/page.htm）"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区兰园宿舍官方建设信息（东大基建处）",
+      "building_ids": [
+        "osm:way/1056927550"
+      ],
+      "source_url": "https://jbjsc.seu.edu.cn/2025/0701/c44715a534734/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方基建进度公告",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息（参数引用，无图片打包）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "gross_floor_area_m2": 107301.23,
+        "architect": "王建国院士主持设计",
+        "levels": "待确认",
+        "height_m": "待确认"
+      }
+    },
+    {
+      "resource_name": "九龙湖校区总体占地与建筑面积最新官方数据（建筑学院 2026-12）",
+      "building_ids": [],
+      "source_url": "https://arch.seu.edu.cn/2026/1203/c9118a591731/page.htm",
+      "collected_date": "2026-12-21",
+      "view_angle": "官方校园总体统计",
+      "confidence": "official_verified",
+      "license": "东南大学官网公开信息",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "campus_area_mu": 3752.35,
+        "campus_area_hectares": 247,
+        "total_building_area_m2": "78.97万–90.89万平方米（不同口径年份）"
+      }
+    },
+    {
+      "resource_name": "CC0 PBR 贴图库（7套1K）与晴天 HDRI（2套1K）",
+      "building_ids": [],
+      "local_path": "../textures/manifest.json",
+      "source_url": "https://polyhaven.com/",
+      "collected_date": "2026-12-20",
+      "view_angle": "CC0 材质与环境贴图资产库",
+      "confidence": "official_verified",
+      "license": "CC0-1.0（可免费商用、可打包发布）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "pbr_sets": 7,
+        "hdri_count": 2,
+        "total_mb": 26.35
+      }
+    },
+    {
+      "resource_name": "Copernicus DEM GLO-30 公开高程数据可行性评估",
+      "building_ids": [],
+      "source_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "collected_date": "2026-12-21",
+      "view_angle": "公开地理高程数据源评估",
+      "confidence": "official_verified",
+      "license": "Copernicus 免费开放许可（允许非商业与商业使用，需按规范署名）",
+      "can_bundle_in_release": true,
+      "calibration_params": {
+        "resolution_m": 30,
+        "type": "DSM（含建筑物与树冠表面回波）",
+        "recommendation": "九龙湖为人工平整平原校区，30m DSM易引入建筑/树冠伪起伏，建议契约预留elevation字段、现阶段保持平地并待获取<=2m实测DEM后再启用"
+      }
+    }
+  ]
+}

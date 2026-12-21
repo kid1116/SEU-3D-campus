@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-21",
+  "note": "仅收录有明确公开来源的校准值；未核实参数一律标记 pending_verification，严禁将推测值当实测值。",
+  "verified_upgrades_from_default": [
+    {
+      "building_id": "osm:way/851764288",
+      "name": "游泳馆",
+      "levels": 2,
+      "height_m": 11.05,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://xxgk.seu.edu.cn/2019/0430/c10804a271243/page.htm"
+    },
+    {
+      "building_id": "osm:way/1056927536",
+      "name": "信息电子教学综合楼",
+      "levels": 14,
+      "height_m": null,
+      "height_source": "official",
+      "confidence": "high",
+      "note": "主体14层、裙楼3层；实测总高度待确认",
+      "source_url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/pagem.htm"
+    },
+    {
+      "building_id": "osm:way/630686661",
+      "name": "桃园北食堂",
+      "aliases": [
+        "桃园食堂",
+        "桃园北食堂"
+      ],
+      "levels": 2,
+      "height_m": null,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://xxgk.seu.edu.cn/2016/1107/c10807a174616/page.htm"
+    },
+    {
+      "building_id": "osm:way/299961590",
+      "name": "橘园8舍",
+      "aliases": [
+        "橘园8舍",
+        "橘八宿舍",
+        "研究生宿舍一号院"
+      ],
+      "levels": 6,
+      "height_m": null,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://xxgk.seu.edu.cn/2012/0611/c10805a68610/page.htm"
+    },
+    {
+      "building_ids": [
+        "osm:way/1056927545",
+        "osm:way/1056927546",
+        "osm:way/1056927547",
+        "osm:way/1056927548",
+        "osm:way/1056927549",
+        "osm:way/1056927551"
+      ],
+      "name": "橘园9–14舍（研究生宿舍三号院6栋）",
+      "levels": 6,
+      "height_m": null,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://news.seu.edu.cn/2012/1102/c5486a56944/page.htm"
+    },
+    {
+      "building_id": "osm:way/299961605",
+      "name": "教学楼1",
+      "aliases": [
+        "教学楼1",
+        "教一",
+        "教1",
+        "J1"
+      ],
+      "levels": 5,
+      "height_m": null,
+      "height_source": "official",
+      "confidence": "high",
+      "source_url": "https://zwc.seu.edu.cn/2019/1202/c60881a297369/pagem.htm"
+    }
+  ],
+  "five_gates_verification": [
+    {
+      "gate": "南门",
+      "aliases": [
+        "南门",
+        "南大门",
+        "东南大学九龙湖校区南门"
+      ],
+      "building_ids": [
+        "osm:way/300020032",
+        "osm:way/300020037"
+      ],
+      "external_road": "东南大学路",
+      "passage_structure": "中间横向校名矮墙阻隔道路中线，左右两侧各设电动伸缩门通行口（步行与机动车分道）",
+      "photo_status": "verified (3 photos in south_gate/)",
+      "confidence": "medium"
+    },
+    {
+      "gate": "北门",
+      "aliases": [
+        "北门",
+        "北大门",
+        "东南大学九龙湖校区北门"
+      ],
+      "building_ids": [
+        "osm:way/300165432",
+        "osm:way/300165442"
+      ],
+      "external_road": "吉印大道",
+      "passage_structure": "方形石材高塔+低矮门房，中间设矮门墩、伸缩门与道闸通道",
+      "photo_status": "verified (1 photo in north_gate/)",
+      "confidence": "medium"
+    },
+    {
+      "gate": "西门",
+      "aliases": [
+        "西门",
+        "西大门",
+        "东南大学九龙湖校区西门"
+      ],
+      "building_ids": [
+        "gate_struct:west"
+      ],
+      "external_road": "苏源大道",
+      "passage_structure": "复刻四牌楼新古典三开间四柱门楼，中/侧开间为通行口",
+      "photo_status": "verified (1 photo in west_gate/)",
+      "confidence": "medium"
+    },
+    {
+      "gate": "东门",
+      "aliases": [
+        "东门",
+        "东大门",
+        "东南大学九龙湖校区东门"
+      ],
+      "building_ids": [
+        "osm:way/300162243",
+        "osm:way/300162244"
+      ],
+      "external_road": "双龙大道",
+      "passage_structure": "南北对称双门房（官方建面145㎡，体育馆配套），中间为东西向主通行道；需注意不要与校内东门快递服务中心(osm:way/630142838)混淆",
+      "photo_status": "pending_verification（公网暂缺无水印实拍）",
+      "confidence": "medium"
+    },
+    {
+      "gate": "东北门",
+      "aliases": [
+        "东北门",
+        "九龙湖校区东北门"
+      ],
+      "building_ids": [
+        "gate_struct:northeast"
+      ],
+      "external_road": "吉印大道/双龙大道交口附近",
+      "passage_structure": "OSM仅标记通道节点，无建筑多边形；实际门楼样式与通行权限待实拍确认",
+      "photo_status": "pending_verification",
+      "confidence": "unverified"
+    }
+  ],
+  "pending_verification_list": [
+    "橘园1A–4D、橘园5–7舍逐栋官方层数（目前无逐栋官方公告链接，待确认）",
+    "教二至教八逐栋精确层高与实测出入口精确坐标（已确认西列教1/3/5/7与东列教2/4/6/8夹中央25m南北通道）",
+    "东门与东北门无水印实景照片（外侧/内侧）",
+    "纪忠楼、经管楼、机械楼、材料A/B楼、化工楼、能环科研综合楼、生医科研综合楼、新大楼、九龙湖宾馆、青教公寓精确层数与高度",
+    "各教学楼间空中连廊/雨棚的精确起止坐标与净高",
+    "教学楼8朝向中央通道的入口：无官方或实拍依据，待确认"
+  ],
+  "contract_alignment": "Aligned with docs/03-data-contracts.md v0.4 enums (height_source, confidence)",
+  "teaching_building_8_entrance": {
+    "building_id": "osm:way/299961586",
+    "name": "教学楼8",
+    "status": "pending_verification",
+    "confidence": "unverified",
+    "requested_claim": "朝向中央教学通道的入口",
+    "finding": "未找到官方说明或可辨认的实拍，证明教学楼8的出入口开在朝向中央南北通道的西侧。不能把布局推断当成已核实入口。",
+    "layout_only": "公开介绍仅确认教学楼区为东西两列：东侧双号为教2/4/6/8，西侧单号为教1/3/5/7。这只说明楼栋所在列，不说明门开在哪一侧。来源 https://www.sohu.com/a/166386591_769909",
+    "osm_check": "原始 OSM way/299961586 的轮廓节点没有 entrance=* 标记，附近也没有带名称的教学楼入口节点。",
+    "current_scene_entrance": {
+      "id": "osm:way/299961586#ent:0",
+      "position": [
+        343.287,
+        182.182
+      ],
+      "source": "boundary_road_contact",
+      "note": "该点落在楼体东侧轮廓，邻近东侧步道 osm:way/630957184（x≈343–376），不是实测门位。教学楼8西侧轮廓约 x≈263–264，中央通道步道 osm:way/632701785 约在 x≈246–273。"
+    },
+    "photo_check": "Wikimedia Commons《Ambulatory in teaching buildings of southeast university jiulonghu campus.jpg》只拍到教学楼内部回廊与连廊，未标明是教学楼8，也不能判断地面出入口朝向。https://commons.wikimedia.org/wiki/File:Ambulatory_in_teaching_buildings_of_southeast_university_jiulonghu_campus.jpg",
+    "recommendation_for_data": "在获得官方或实拍依据前，教学楼8朝向中央通道的入口保持待确认。可以按几何把接入改到西侧可通行步道，但应标记为几何推断，confidence 不要写成 high/official。"
+  }
+}

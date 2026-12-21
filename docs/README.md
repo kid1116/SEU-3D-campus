@@ -1,45 +1,39 @@
-# 校园环境 3D 建模软件 · 文档索引
+# 校园环境 3D 建模软件 · 架构与设计文档
 
-## 项目目标（一句话）
+本目录存放「东南大学九龙湖校区 3D 建模软件」项目的范围边界、技术选型、数据契约、质量整改规范与版本文档。
 
-导入校园范围的 OSM / GeoJSON 数据，程序化生成建筑、道路、绿地、水体等校园三维场景，支持在浏览器中交互浏览，并导出 glTF / OBJ 模型。
+## 文档索引
 
-## 文档导航
-
-| 文档 | 内容 | 适合读者 |
+| 文档 | 内容 | 状态 |
 |---|---|---|
-| [01-scope-and-milestones.md](01-scope-and-milestones.md) | 核心功能边界（MVP 必做 / 明确不做）与里程碑 M0–M3 及其验收标准 | 全员，确定“做什么、不做什么” |
-| [02-tech-stack-and-architecture.md](02-tech-stack-and-architecture.md) | 技术栈对比与选型、系统分层架构、模块划分 | 开发人员 |
-| [03-data-contracts.md](03-data-contracts.md) | 数据流、坐标系约定、`campus_scene.json` 结构、CLI / 函数接口契约 | 开发人员，模块间对接的唯一依据 |
-| [04-mvp-tasks.md](04-mvp-tasks.md) | M1（MVP）任务拆分：目标、契约、验收、依赖 | 开发人员，排期与分工 |
+| [01-scope-and-milestones.md](./01-scope-and-milestones.md) | 产品目标、核心功能边界、M1–M4 迭代里程碑 | 生效 |
+| [02-tech-stack-and-architecture.md](./02-tech-stack-and-architecture.md) | 候选技术栈对比、方案 A（Python + Three.js + Electron）与系统分层架构 | 已确认 |
+| [03-data-contracts.md](./03-data-contracts.md) | **模块间唯一接口依据**：坐标系、`campus_scene.json`（v0.4，向后兼容 0.1–0.3）、`road_graph.json`、统一 ID 映射与实体/网格分离契约 | **生效（v0.4）** |
+| [04-mvp-tasks.md](./04-mvp-tasks.md) | MVP 阶段任务拆分、依赖关系与验收标准 | 已完成归档 |
+| [05-quality-overhaul-architecture.md](./05-quality-overhaul-architecture.md) | v1.1.0 全面质量整改：架构审查发现、241 实体 vs 1,033 网格分离方案、Blender 精模替换机制与四阶段清单 | **生效** |
+| [v1.2-landmark-modeling.md](./v1.2-landmark-modeling.md) | 地标建筑实景外观建模（LOD2）、原生米制 UV 与 PBR 材质规范 | 生效 |
+| [release-v1.0.0.md](./release-v1.0.0.md) | v1.0.0 发布说明 | 已发布 |
+| [release-v1.1.0.md](./release-v1.1.0.md) | v1.1.0 准备说明（导航漫游、Windows 自动化构建） | 当前版本 |
 
-建议阅读顺序：01 → 02 → 03 → 04。
-
-## 目录约定
+## 共享工作区目录约定
 
 ```
-campus-3d/
-├── docs/                 # 项目文档（本目录）
-├── config/               # 配置：区域（bbox / 中心点）、默认参数、样式，不硬编码特定学校
+/workspace/campus-3d/
+├── docs/                # 架构设计、数据契约与任务文档（架构设计 Bot 维护）
+├── config/              # 区域范围与建模参数配置
 ├── data/
-│   ├── raw/              # 原始输入：OSM / GeoJSON / 可选 DEM
-│   ├── references/       # 实拍参考图与公开建筑参数（landmarks.json）
-│   ├── textures/         # CC0 建筑 PBR 贴图与晴天 HDRI
-│   ├── custom_models/    # 预留外部单体精模 .glb（按 building_id 替换）
-│   ├── processed/        # 标准化中间场景 campus_scene.json
-│   └── export/           # 导出结果：.glb / .gltf / .obj
-├── pipeline/             # Python 数据清洗与程序化建模管线（ingest / build / export / cli）
-├── app/                  # 前端 / 客户端 3D 视口渲染与交互界面（Three.js 等）
-├── tests/                # 离线回归测试、几何质量校验、性能基准与测试报告
-└── scripts/              # 一键运行、数据下载等辅助脚本
+│   ├── raw/             # 原始 OSM / DEM 数据
+│   ├── references/      # 实景参考图、官方资料与资源索引（资源收集 Bot 维护）
+│   ├── textures/        # CC0 PBR 贴图与 HDRI 天空盒
+│   ├── custom_models/   # Blender 外部精细 .glb 替换资产（按 building_id 映射）
+│   └── processed/       # campus_scene.json、road_graph.json、GLB、OBJ 等产物
+├── pipeline/            # Python 数据接入、路网构建、3D 建模与导出管线
+├── app/                 # Three.js + TypeScript + Electron 中文交互端
+└── tests/               # 离线回归测试、几何/导航校验与性能基准报告
 ```
 
-说明：以上代码目录为规划，M0 阶段创建；文档目录先于代码建立。示例数据使用通用校园或任意标准 OSM 区域，区域通过配置文件指定。
+## 协作原则
 
-## 文档维护规范
-
-1. **重大变更先更新契约，再改代码**：凡涉及数据格式、坐标系、模块接口、功能边界或技术栈的变更，先修改 `03-data-contracts.md`（或 `01` / `02`），经讨论确认后再改代码。
-2. **单一事实来源**：数据格式与接口以 `03-data-contracts.md` 为准；代码与文档冲突时，先确认哪一方有误再统一。
-3. **保持简洁**：文档只记录决策、依据与约定，不复制代码；新增里程碑或范围变更时同步更新 `01`。
-4. **变更记录**：重大修改在对应文档末尾的“变更记录”中注明日期与原因。
-5. **语言**：文档与界面默认使用中文。
+1. **契约先行**：涉及 `campus_scene.json`、`road_graph.json`、坐标系、ID 映射或导出结构的变更，先更新 `03-data-contracts.md`，保证旧版场景向后兼容。
+2. **证据优先**：真实建筑参数、出入口与道路通行权限均需注明来源与可信度（`confidence`），严禁编造数据。
+3. **小步可追踪**：各成员在约定目录边界内并行推进，由总负责人统一核验、小批量提交并汇总验收报告。
