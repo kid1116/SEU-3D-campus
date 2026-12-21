@@ -1,155 +1,144 @@
 import * as THREE from 'three';
 
-export type LightingPresetId = 'day' | 'sunset' | 'overcast' | 'night';
-
-export interface LightingPreset {
-  id: LightingPresetId;
-  label: string;
-  background: string;
-  fogColor: string;
-  sunColor: string;
-  sunIntensity: number;
-  hemiSky: string;
-  hemiGround: string;
-  hemiIntensity: number;
-  envIntensity: number;
-  elevationDeg: number;
-  azimuthDeg: number;
+export interface LightingState {
+  preset: 'day' | 'dusk' | 'night';
+  elevation: number; // 太阳高度角 (度)
+  azimuth: number;   // 太阳方位角 (度)
+  shadowsEnabled: boolean;
 }
-
-export const LIGHTING_PRESETS: LightingPreset[] = [
-  {
-    id: 'day',
-    label: '晴朗白天',
-    background: '#cde0f5',
-    fogColor: '#d7e5f4',
-    sunColor: '#fff7e8',
-    sunIntensity: 2.0,
-    hemiSky: '#c7e0ff',
-    hemiGround: '#59636e',
-    hemiIntensity: 0.65,
-    envIntensity: 0.72,
-    elevationDeg: 52,
-    azimuthDeg: 145,
-  },
-  {
-    id: 'sunset',
-    label: '柔和黄昏',
-    background: '#d8c3b4',
-    fogColor: '#d8c3b4',
-    sunColor: '#ffb77a',
-    sunIntensity: 1.65,
-    hemiSky: '#f6d2b8',
-    hemiGround: '#4a4349',
-    hemiIntensity: 0.58,
-    envIntensity: 0.42,
-    elevationDeg: 18,
-    azimuthDeg: 245,
-  },
-  {
-    id: 'overcast',
-    label: '阴天散射',
-    background: '#cfd6de',
-    fogColor: '#cfd6de',
-    sunColor: '#edf1f5',
-    sunIntensity: 0.95,
-    hemiSky: '#e4eaf0',
-    hemiGround: '#69727b',
-    hemiIntensity: 0.95,
-    envIntensity: 0.55,
-    elevationDeg: 65,
-    azimuthDeg: 180,
-  },
-  {
-    id: 'night',
-    label: '夜景模式',
-    background: '#161e2b',
-    fogColor: '#161e2b',
-    sunColor: '#8aa8d8',
-    sunIntensity: 0.55,
-    hemiSky: '#2c3d59',
-    hemiGround: '#11161f',
-    hemiIntensity: 0.42,
-    envIntensity: 0.16,
-    elevationDeg: 40,
-    azimuthDeg: 210,
-  },
-];
 
 export class LightingManager {
   private readonly scene: THREE.Scene;
-  private readonly sunLight: THREE.DirectionalLight;
+  private readonly ambientLight: THREE.AmbientLight;
   private readonly hemiLight: THREE.HemisphereLight;
-  private elevationDeg = 52;
-  private azimuthDeg = 145;
-  private currentPreset: LightingPresetId = 'day';
+  private readonly sunLight: THREE.DirectionalLight;
+  private readonly fillLight: THREE.DirectionalLight;
+  private readonly skyDome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  private state: LightingState = {
+    preset: 'day',
+    elevation: 52,
+    azimuth: 145,
+    shadowsEnabled: true,
+  };
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
 
-    this.hemiLight = new THREE.HemisphereLight(0xc7e0ff, 0x59636e, 0.65);
-    this.hemiLight.position.set(0, 200, 0);
+    this.ambientLight = new THREE.AmbientLight(0xf0f6ff, 0.25);
+    this.scene.add(this.ambientLight);
+
+    this.hemiLight = new THREE.HemisphereLight(0xbfe2ff, 0x6c7566, 0.85);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff7e8, 2.0);
+    this.sunLight = new THREE.DirectionalLight(0xfff9ed, 2.05);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 2048;
-    this.sunLight.shadow.mapSize.height = 2048;
-    this.sunLight.shadow.camera.near = 10;
-    this.sunLight.shadow.camera.far = 1600;
-    const d = 420;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 20;
+    this.sunLight.shadow.camera.far = 2600;
+    const d = 1100;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
     this.sunLight.shadow.bias = -0.0004;
-    this.sunLight.shadow.normalBias = 0.04;
-
     this.scene.add(this.sunLight);
-    this.scene.add(this.sunLight.target);
+
+    // 柔和补光，避免建筑背阴面死黑
+    this.fillLight = new THREE.DirectionalLight(0xaad4ff, 0.42);
+    this.fillLight.position.set(-450, 260, -350);
+    this.scene.add(this.fillLight);
+
+    this.skyDome = this.createSkyDome();
+    this.scene.add(this.skyDome);
 
     this.applyPreset('day');
   }
 
-  public applyPreset(presetId: LightingPresetId): LightingPreset {
-    const preset = LIGHTING_PRESETS.find((p) => p.id === presetId) ?? LIGHTING_PRESETS[0];
-    this.currentPreset = preset.id;
-    this.scene.background = new THREE.Color(preset.background);
-    this.scene.fog = new THREE.FogExp2(preset.fogColor, 0.00038);
-    this.scene.environmentIntensity = preset.envIntensity;
+  private createSkyDome(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
+    const geometry = new THREE.SphereGeometry(9000, 32, 20);
+    const material = new THREE.ShaderMaterial({
+      name: '__sky_dome_mat__',
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: {
+        uTopColor: { value: new THREE.Color('#1c6fd6') },
+        uMidColor: { value: new THREE.Color('#5da9f6') },
+        uHorizonColor: { value: new THREE.Color('#c8e5ff') },
+        uGroundColor: { value: new THREE.Color('#dce9f5') },
+        uSunDirection: { value: new THREE.Vector3(0.4, 0.78, -0.48).normalize() },
+        uSunColor: { value: new THREE.Color('#fff7e0') },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldDirection;
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldDirection = normalize(worldPos.xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uGroundColor;
+        uniform vec3 uSunDirection;
+        uniform vec3 uSunColor;
+        varying vec3 vWorldDirection;
 
-    this.sunLight.color.set(preset.sunColor);
-    this.sunLight.intensity = preset.sunIntensity;
+        void main() {
+          vec3 dir = normalize(vWorldDirection);
+          float h = dir.y;
 
-    this.hemiLight.color.set(preset.hemiSky);
-    this.hemiLight.groundColor.set(preset.hemiGround);
-    this.hemiLight.intensity = preset.hemiIntensity;
+          vec3 skyColor;
+          if (h >= 0.0) {
+            float midMix = smoothstep(0.0, 0.28, h);
+            float topMix = smoothstep(0.22, 0.85, h);
+            skyColor = mix(uHorizonColor, uMidColor, midMix);
+            skyColor = mix(skyColor, uTopColor, topMix);
 
-    this.setSunAngles(preset.elevationDeg, preset.azimuthDeg);
-    return preset;
+            // 晴空太阳光晕
+            float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
+            float sunHalo = pow(sunDot, 28.0) * 0.22 + pow(sunDot, 240.0) * 0.45;
+            skyColor += uSunColor * sunHalo;
+          } else {
+            float groundMix = smoothstep(0.0, -0.25, h);
+            skyColor = mix(uHorizonColor, uGroundColor, groundMix);
+          }
+
+          gl_FragColor = vec4(skyColor, 1.0);
+        }
+      `,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = '__sky_dome__';
+    mesh.renderOrder = -1;
+    mesh.frustumCulled = false;
+    return mesh;
   }
 
-  public setSunAngles(elevationDeg: number, azimuthDeg: number): void {
-    this.elevationDeg = THREE.MathUtils.clamp(elevationDeg, 5, 88);
-    this.azimuthDeg = ((azimuthDeg % 360) + 360) % 360;
+  public getState(): LightingState {
+    return { ...this.state };
+  }
 
-    const phi = THREE.MathUtils.degToRad(90 - this.elevationDeg);
-    const theta = THREE.MathUtils.degToRad(this.azimuthDeg);
-    const radius = 500;
+  public setSunPosition(elevation: number, azimuth: number): void {
+    this.state.elevation = elevation;
+    this.state.azimuth = azimuth;
 
-    const x = radius * Math.sin(phi) * Math.sin(theta);
-    const y = radius * Math.cos(phi);
-    const z = radius * Math.sin(phi) * Math.cos(theta);
+    const phi = THREE.MathUtils.degToRad(90 - elevation);
+    const theta = THREE.MathUtils.degToRad(azimuth);
+    const radius = 900;
+    this.sunLight.position.setFromSphericalCoords(radius, phi, theta);
 
-    this.sunLight.position.set(x, y, z);
-    this.sunLight.target.position.set(0, 0, 0);
-    this.sunLight.target.updateMatrixWorld();
+    const sunDir = this.sunLight.position.clone().normalize();
+    this.skyDome.material.uniforms.uSunDirection.value.copy(sunDir);
   }
 
   public setShadowsEnabled(enabled: boolean): void {
+    this.state.shadowsEnabled = enabled;
     this.sunLight.castShadow = enabled;
   }
-
   public fitShadowBounds(radius: number, center: THREE.Vector3): void {
     const extent = Math.max(radius * 1.35, 160);
     this.sunLight.shadow.camera.left = -extent;
@@ -162,12 +151,60 @@ export class LightingManager {
     this.sunLight.target.updateMatrixWorld();
   }
 
-  public getState(): { preset: LightingPresetId; elevationDeg: number; azimuthDeg: number; shadows: boolean } {
-    return {
-      preset: this.currentPreset,
-      elevationDeg: this.elevationDeg,
-      azimuthDeg: this.azimuthDeg,
-      shadows: this.sunLight.castShadow,
-    };
+
+  public applyPreset(preset: 'day' | 'dusk' | 'night'): void {
+    this.state.preset = preset;
+    if (preset === 'day') {
+      this.scene.background = new THREE.Color('#4a98eb');
+      this.scene.fog = new THREE.FogExp2('#c4e1fc', 0.00014);
+      this.ambientLight.intensity = 0.25;
+      this.hemiLight.color.set('#bfe2ff');
+      this.hemiLight.groundColor.set('#6c7566');
+      this.hemiLight.intensity = 0.85;
+      this.sunLight.color.set('#fff9ed');
+      this.sunLight.intensity = 2.05;
+      this.fillLight.color.set('#aad4ff');
+      this.fillLight.intensity = 0.42;
+      this.skyDome.material.uniforms.uTopColor.value.set('#1c6fd6');
+      this.skyDome.material.uniforms.uMidColor.value.set('#5da9f6');
+      this.skyDome.material.uniforms.uHorizonColor.value.set('#c8e5ff');
+      this.skyDome.material.uniforms.uGroundColor.value.set('#dce9f5');
+      this.skyDome.material.uniforms.uSunColor.value.set('#fff7e0');
+      this.setSunPosition(52, 145);
+    } else if (preset === 'dusk') {
+      this.scene.background = new THREE.Color('#c89c80');
+      this.scene.fog = new THREE.FogExp2('#d5a788', 0.0003);
+      this.ambientLight.intensity = 0.35;
+      this.hemiLight.color.set('#ffd2ad');
+      this.hemiLight.groundColor.set('#4c5163');
+      this.hemiLight.intensity = 0.65;
+      this.sunLight.color.set('#ff9e5e');
+      this.sunLight.intensity = 1.6;
+      this.fillLight.color.set('#9ab4e8');
+      this.fillLight.intensity = 0.35;
+      this.skyDome.material.uniforms.uTopColor.value.set('#42598a');
+      this.skyDome.material.uniforms.uMidColor.value.set('#c9856b');
+      this.skyDome.material.uniforms.uHorizonColor.value.set('#f5c49b');
+      this.skyDome.material.uniforms.uGroundColor.value.set('#7a6c68');
+      this.skyDome.material.uniforms.uSunColor.value.set('#ffc478');
+      this.setSunPosition(18, 250);
+    } else {
+      this.scene.background = new THREE.Color('#132036');
+      this.scene.fog = new THREE.FogExp2('#152238', 0.0004);
+      this.ambientLight.intensity = 0.28;
+      this.hemiLight.color.set('#5a7db8');
+      this.hemiLight.groundColor.set('#1b2333');
+      this.hemiLight.intensity = 0.45;
+      this.sunLight.color.set('#9fc0ff');
+      this.sunLight.intensity = 0.7;
+      this.fillLight.color.set('#496899');
+      this.fillLight.intensity = 0.35;
+      this.skyDome.material.uniforms.uTopColor.value.set('#091326');
+      this.skyDome.material.uniforms.uMidColor.value.set('#132440');
+      this.skyDome.material.uniforms.uHorizonColor.value.set('#1e3354');
+      this.skyDome.material.uniforms.uGroundColor.value.set('#131d2e');
+      this.skyDome.material.uniforms.uSunColor.value.set('#9fc0ff');
+      this.setSunPosition(40, 210);
+    }
   }
 }

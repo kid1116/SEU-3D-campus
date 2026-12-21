@@ -9,6 +9,14 @@ import type { LoadedSceneSummary } from '../core/sceneLoader';
 import type { NavPlaceOption, RouteResult } from '../core/navigation';
 import type { RoamingMode, RoamingState } from '../core/roaming';
 
+const LAYER_COLORS: Record<LayerCategory, string> = {
+  buildings: '#64748b',
+  roads: '#94a3b8',
+  water: '#38bdf8',
+  green: '#4ade80',
+  boundary: '#f59e0b',
+};
+
 export interface UIHandlers {
   onImportFile: (file: File) => void;
   onLoadDefaultScene: () => void;
@@ -16,23 +24,22 @@ export interface UIHandlers {
   onExportGlb: () => void;
   onExportObj: () => void;
   onExportJson: () => void;
-  onToggleLayer: (category: LayerCategory, visible: boolean) => void;
   onResetView: () => void;
-  onPlanRoute: (start: string, end: string) => void;
+  onToggleLayer: (category: LayerCategory, visible: boolean) => void;
+  onPlanRoute: (startQuery: string, endQuery: string) => void;
   onClearRoute: () => void;
   onRoamToggle: () => void;
   onRoamStop: () => void;
   onRoamModeChange: (mode: RoamingMode) => void;
   onRoamSpeedChange: (speed: number) => void;
   onRoamSeek: (progress: number) => void;
+  onClearSelection?: () => void;
 }
 
 export class CampusUI {
   private readonly handlers: UIHandlers;
   private readonly fileInput: HTMLInputElement;
   private readonly sceneTitleEl: HTMLElement;
-  private readonly layerCountsEls: Record<LayerCategory, HTMLElement>;
-  private readonly layerCheckboxes: Record<LayerCategory, HTMLInputElement>;
   private readonly metricsBar: HTMLElement;
   private readonly toastEl: HTMLElement;
   private readonly extensionSlot: HTMLElement;
@@ -40,7 +47,15 @@ export class CampusUI {
   private readonly navEndInput: HTMLInputElement;
   private readonly navDatalist: HTMLDataListElement;
   private readonly navResultEl: HTMLElement;
-  private toastTimer = 0;
+  private readonly settingsBtn: HTMLButtonElement;
+  private readonly settingsDrawer: HTMLElement;
+  private readonly buildingNameBadge: HTMLElement;
+  private readonly buildingNameText: HTMLElement;
+
+  private readonly layerCheckboxes = {} as Record<LayerCategory, HTMLInputElement>;
+  private readonly layerCountsEls = {} as Record<LayerCategory, HTMLElement>;
+  private toastTimer?: number;
+  private settingsOpen = false;
 
   constructor(handlers: UIHandlers) {
     this.handlers = handlers;
@@ -54,15 +69,16 @@ export class CampusUI {
     this.navEndInput = document.getElementById('nav-end') as HTMLInputElement;
     this.navDatalist = document.getElementById('nav-place-options') as HTMLDataListElement;
     this.navResultEl = document.getElementById('nav-result') as HTMLElement;
+    this.settingsBtn = document.getElementById('btn-settings') as HTMLButtonElement;
+    this.settingsDrawer = document.getElementById('settings-drawer') as HTMLElement;
+    this.buildingNameBadge = document.getElementById('building-name-badge') as HTMLElement;
+    this.buildingNameText = document.getElementById('building-name-text') as HTMLElement;
 
-    this.layerCountsEls = {} as Record<LayerCategory, HTMLElement>;
-    this.layerCheckboxes = {} as Record<LayerCategory, HTMLInputElement>;
-
-    this.renderLayerList();
+    this.buildLayerPanel();
     this.bindEvents();
   }
 
-  private renderLayerList(): void {
+  private buildLayerPanel(): void {
     const container = document.getElementById('layer-list') as HTMLElement;
     container.innerHTML = '';
 
@@ -73,10 +89,13 @@ export class CampusUI {
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = true;
-      cb.addEventListener('change', () => this.handlers.onToggleLayer(cat, cb.checked));
+      cb.addEventListener('change', () => {
+        this.handlers.onToggleLayer(cat, cb.checked);
+      });
 
       const dot = document.createElement('span');
-      dot.className = `layer-dot dot-${cat}`;
+      dot.className = 'layer-dot';
+      dot.style.backgroundColor = LAYER_COLORS[cat];
 
       const name = document.createElement('span');
       name.className = 'layer-name';
@@ -94,7 +113,44 @@ export class CampusUI {
     }
   }
 
+  public setSettingsOpen(open: boolean): void {
+    this.settingsOpen = open;
+    this.settingsDrawer.classList.toggle('hidden', !open);
+    this.settingsDrawer.setAttribute('aria-hidden', String(!open));
+    this.settingsBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  public isSettingsOpen(): boolean {
+    return this.settingsOpen;
+  }
+
+  public showBuildingName(name: string | null): void {
+    if (!name) {
+      this.buildingNameText.textContent = '';
+      this.buildingNameBadge.classList.add('hidden');
+      return;
+    }
+    this.buildingNameText.textContent = name;
+    this.buildingNameBadge.classList.remove('hidden');
+  }
+
   private bindEvents(): void {
+    this.settingsBtn.addEventListener('click', () => {
+      this.setSettingsOpen(!this.settingsOpen);
+    });
+    document.getElementById('btn-settings-close')?.addEventListener('click', () => {
+      this.setSettingsOpen(false);
+    });
+    document.getElementById('btn-close-building-name')?.addEventListener('click', () => {
+      this.showBuildingName(null);
+      this.handlers.onClearSelection?.();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.settingsOpen) {
+        this.setSettingsOpen(false);
+      }
+    });
+
     document.getElementById('btn-import')?.addEventListener('click', () => this.fileInput.click());
     this.fileInput.addEventListener('change', () => {
       const file = this.fileInput.files?.[0];
@@ -177,8 +233,8 @@ export class CampusUI {
           <span id="roam-progress-text" class="roam-meta">0 / ${route.totalDistanceM} m</span>
         </div>
         <div class="roam-btn-row">
-          <button id="btn-roam-toggle" class="btn btn-primary btn-sm">▶ 开始预演</button>
-          <button id="btn-roam-stop" class="btn btn-sm">■ 停止</button>
+          <button id="btn-roam-toggle" class="btn btn-primary btn-sm" type="button">▶ 开始预演</button>
+          <button id="btn-roam-stop" class="btn btn-sm" type="button">■ 停止</button>
         </div>
         <div class="roam-options-row">
           <select id="roam-mode" title="预演视角">
@@ -249,7 +305,6 @@ export class CampusUI {
       `<span>三角面数：<strong>${m.triangles.toLocaleString('zh-CN')}</strong></span>`,
       `<span>实体/网格：<strong>${m.entityCount ?? m.objectCount} / ${m.meshCount ?? m.objectCount}</strong></span>`,
       `<span>加载耗时：<strong>${m.loadTimeMs} ms</strong></span>`,
-      `<span>坐标系：<strong>Y-up（北=-Z，单位：米）</strong></span>`,
     ].join('');
   }
 
@@ -258,10 +313,9 @@ export class CampusUI {
    */
   public registerExtensionPanel(ext: ExtensionPanel): void {
     const wrapper = document.createElement('div');
-    wrapper.className = 'panel-card';
+    wrapper.className = 'panel-section';
     wrapper.dataset.extensionId = ext.id;
-    const title = document.createElement('div');
-    title.className = 'panel-title';
+    const title = document.createElement('h3');
     title.textContent = ext.title;
     const body = document.createElement('div');
     wrapper.append(title, body);
@@ -274,7 +328,7 @@ export class CampusUI {
     this.toastEl.className = `toast show toast-${level}`;
     window.clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => {
-      this.toastEl.classList.remove('show');
+      this.toastEl.className = 'toast hidden';
     }, 3600);
   }
 }

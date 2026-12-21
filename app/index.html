@@ -3,73 +3,133 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
+    <title>校园环境 3D 建模软件</title>
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <title>校园环境 3D 建模软件 v1.1.0 · 东南大学九龙湖校区</title>
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="topbar-brand">
-          <span class="brand-title">校园 3D 建模查看器 <small style="font-weight:500;opacity:0.78;font-size:11px;">v1.1.0</small></span>
-          <span id="scene-title" class="scene-title">正在初始化场景...</span>
-        </div>
-        <div class="topbar-actions">
-          <input id="file-import-input" type="file" accept=".glb,.gltf,.json" hidden />
-          <button id="btn-import" class="btn btn-primary">导入模型 / 场景</button>
-          <button id="btn-load-processed" class="btn">加载管线产物</button>
-          <button id="btn-load-demo" class="btn">九龙湖示例</button>
-          <span class="divider"></span>
-          <button id="btn-export-glb" class="btn">导出 GLB</button>
-          <button id="btn-export-obj" class="btn">导出 OBJ</button>
-          <button id="btn-export-json" class="btn">导出 JSON</button>
-          <span class="divider"></span>
-          <button id="btn-reset-view" class="btn">重置视角</button>
-        </div>
-      </header>
-
+    <div id="app" class="app-shell">
       <main class="workspace">
-        <aside class="sidebar sidebar-left">
-          <section class="panel-card">
-            <div class="panel-title">图层管理</div>
-            <div id="layer-list"></div>
-          </section>
+        <section id="viewport-container" class="viewport-container"></section>
 
-          <section class="panel-card">
-            <div class="panel-title">校园路径导航</div>
-            <div class="form-row">
-              <label for="nav-start">起点</label>
-              <input id="nav-start" class="text-input" list="nav-place-options" placeholder="输入或选择起点（如：南门）" />
-            </div>
-            <div class="form-row">
-              <label for="nav-end">终点</label>
-              <input id="nav-end" class="text-input" list="nav-place-options" placeholder="输入或选择终点（如：李文正图书馆）" />
-            </div>
-            <datalist id="nav-place-options"></datalist>
-            <div class="nav-btn-row">
-              <button id="btn-nav-go" class="btn btn-primary btn-sm">规划路径</button>
-              <button id="btn-nav-swap" class="btn btn-sm" title="交换起点与终点">⇅ 交换</button>
-              <button id="btn-nav-clear" class="btn btn-sm">清除</button>
-            </div>
-            <div id="nav-result" class="nav-result"></div>
-          </section>
+        <!-- 点击建筑物后显示的浮层名称 -->
+        <div id="building-name-badge" class="building-name-badge hidden" role="status" aria-live="polite">
+          <span id="building-name-text" class="building-name-text"></span>
+          <button
+            id="btn-close-building-name"
+            class="building-name-close"
+            type="button"
+            title="关闭"
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
 
-          <div id="extension-slot"></div>
+        <!-- 右上角设置图标 -->
+        <button
+          id="btn-settings"
+          class="settings-fab"
+          type="button"
+          title="设置"
+          aria-label="设置"
+          aria-expanded="false"
+          aria-controls="settings-drawer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            ></path>
+          </svg>
+        </button>
+
+        <!-- 设置抽屉：图层管理、校园路径导航、场景与文件导出 -->
+        <aside id="settings-drawer" class="settings-drawer hidden" aria-hidden="true">
+          <div class="settings-drawer-header">
+            <div class="settings-drawer-title-group">
+              <h2 class="settings-drawer-title">设置</h2>
+              <div id="scene-title" class="scene-subtitle">未加载场景</div>
+            </div>
+            <button
+              id="btn-settings-close"
+              class="settings-close-btn"
+              type="button"
+              title="关闭设置"
+              aria-label="关闭设置"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="settings-drawer-body">
+            <section class="panel-section">
+              <h3>图层管理</h3>
+              <div id="layer-list" class="layer-list"></div>
+            </section>
+
+            <section class="panel-section">
+              <h3>校园路径导航</h3>
+              <div class="nav-box">
+                <div class="nav-input-row">
+                  <span class="nav-dot nav-dot-start">起</span>
+                  <input id="nav-start" list="nav-place-options" placeholder="起点（如 东门 / 桃园宿舍）" />
+                </div>
+                <div class="nav-input-row">
+                  <span class="nav-dot nav-dot-end">终</span>
+                  <input id="nav-end" list="nav-place-options" placeholder="终点（如 李文正图书馆）" />
+                </div>
+                <datalist id="nav-place-options"></datalist>
+                <div class="nav-btn-row">
+                  <button id="btn-nav-go" class="btn btn-primary btn-sm" type="button">规划路线</button>
+                  <button id="btn-nav-swap" class="btn btn-sm" type="button" title="互换起终点">互换</button>
+                  <button id="btn-nav-clear" class="btn btn-sm" type="button">清除</button>
+                </div>
+                <div id="nav-result" class="nav-result"></div>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h3>文件与场景</h3>
+              <input id="file-import-input" type="file" accept=".glb,.gltf,.json" hidden />
+              <div class="settings-actions-grid">
+                <button id="btn-import" class="btn btn-sm" type="button">导入模型 / 场景</button>
+                <button id="btn-load-processed" class="btn btn-sm" type="button">加载管线产物</button>
+                <button id="btn-load-demo" class="btn btn-sm" type="button">九龙湖示例</button>
+                <button id="btn-reset-view" class="btn btn-sm" type="button">重置视角</button>
+              </div>
+              <div class="settings-export-row">
+                <button id="btn-export-glb" class="btn btn-primary btn-sm" type="button">导出 GLB</button>
+                <button id="btn-export-obj" class="btn btn-sm" type="button">导出 OBJ</button>
+                <button id="btn-export-json" class="btn btn-sm" type="button">导出 JSON</button>
+              </div>
+            </section>
+
+            <div id="extension-slot" class="extension-slot"></div>
+          </div>
+
+          <footer class="settings-drawer-footer">
+            <div class="settings-hint">左键拖动平移 · Ctrl+拖动旋转 · 点击建筑显示名称</div>
+            <div id="metrics-bar" class="settings-metrics">
+              <span>帧率 FPS：--</span>
+              <span>网格：0</span>
+              <span>三角形：0</span>
+            </div>
+          </footer>
         </aside>
-
-        <section id="viewport-container" class="viewport-container">
-          <div class="compass-badge">北 ↑ (-Z) · 东 → (+X) ｜ 左键拖动平移 · Ctrl+拖动旋转</div>
-        </section>
-
       </main>
-
-      <footer id="metrics-bar" class="statusbar">
-        <span>等待场景加载...</span>
-      </footer>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast hidden"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

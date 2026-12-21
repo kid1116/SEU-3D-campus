@@ -28,6 +28,14 @@ const FALLBACK_PROCESSED: Array<{ glb: string; json?: string }> = [
   },
 ];
 
+function formatBuildingDisplayName(rawName: string | undefined): string {
+  const trimmed = (rawName ?? '').trim();
+  if (!trimmed || /^(osm[:_]|way[:_]|relation[:_]|node[:_]|buildings?[_#-]?\d+)/i.test(trimmed)) {
+    return '未命名建筑';
+  }
+  return trimmed;
+}
+
 function bootstrap(): void {
   const viewportContainer = document.getElementById('viewport-container') as HTMLElement;
 
@@ -41,7 +49,13 @@ function bootstrap(): void {
     viewport.camera,
     viewport.renderer.domElement,
     sceneManager,
-    () => {}
+    (_mesh, meta) => {
+      if (meta && meta.category === 'buildings') {
+        ui?.showBuildingName(formatBuildingDisplayName(meta.name));
+      } else {
+        ui?.showBuildingName(null);
+      }
+    }
   );
 
   const focusLandmark = (item: LandmarkItem): void => {
@@ -239,6 +253,7 @@ function bootstrap(): void {
     onRoamModeChange: (mode) => roaming.setMode(mode),
     onRoamSpeedChange: (speed) => roaming.setSpeed(speed),
     onRoamSeek: (progress) => roaming.seek(progress),
+    onClearSelection: () => selector.clearSelection(),
   });
 
   const api = {
@@ -290,6 +305,7 @@ function bootstrap(): void {
       })),
     sampleRoamingTrajectory: (mode: RoamingMode = 'first-person', steps = 120) =>
       roaming.sampleTrajectory(mode, steps),
+    setSettingsOpen: (open: boolean) => ui.setSettingsOpen(open),
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
 
