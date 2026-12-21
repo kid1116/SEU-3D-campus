@@ -129,7 +129,6 @@ export interface LoadedPbrTextures {
 }
 
 class PbrTextureLibrary {
-  private readonly loader = new THREE.TextureLoader();
   private readonly cache = new Map<PbrTextureSetId, LoadedPbrTextures>();
   private maxAnisotropy = 8;
 
@@ -137,9 +136,17 @@ class PbrTextureLibrary {
     this.maxAnisotropy = Math.min(8, Math.max(1, anisotropy));
   }
 
+  private readonly retryHooks = new Map<PbrTextureSetId, Array<() => void>>();
+
   public getSet(id: PbrTextureSetId): LoadedPbrTextures {
     const existing = this.cache.get(id);
-    if (existing) return existing;
+    if (existing) {
+      const hooks = this.retryHooks.get(id);
+      if (hooks) {
+        for (const ensure of hooks) ensure();
+      }
+      return existing;
+    }
 
     if (id === 'glass_curtain_procedural') {
       const glass = this.createProceduralGlassCurtainSet();
@@ -149,14 +156,45 @@ class PbrTextureLibrary {
 
     const def = PBR_DEFINITIONS[id];
     const repeat = 1 / def.tileMeters;
+    const hooks: Array<() => void> = [];
 
     const loadTex = (file: string, srgb: boolean): THREE.Texture => {
-      const tex = this.loader.load(def.baseDir + file);
+      const url = def.baseDir + file;
+      const tex = new THREE.Texture();
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(repeat, repeat);
       tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       tex.anisotropy = this.maxAnisotropy;
+
+      let loaded = false;
+      let loading = false;
+
+      const fetchImg = (attempt: number): void => {
+        if (loaded) return;
+        loading = true;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          loaded = true;
+          loading = false;
+          tex.image = img;
+          tex.needsUpdate = true;
+        };
+        img.onerror = () => {
+          loading = false;
+          if (attempt < 3) {
+            setTimeout(() => fetchImg(attempt + 1), 150 * (attempt + 1));
+          }
+        };
+        img.src = attempt === 0 ? url : `${url}?retry=${attempt}`;
+      };
+
+      hooks.push(() => {
+        if (!loaded && !loading) fetchImg(1);
+      });
+
+      fetchImg(0);
       return tex;
     };
 
@@ -195,6 +233,7 @@ class PbrTextureLibrary {
       envMapIntensity: def.envMapIntensity,
     };
 
+    this.retryHooks.set(id, hooks);
     this.cache.set(id, bundle);
     return bundle;
   }

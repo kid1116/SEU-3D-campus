@@ -33,7 +33,7 @@ function cloneCleanRoot(root: THREE.Group): THREE.Group {
   const toRemove: THREE.Object3D[] = [];
   clone.traverse((obj) => {
     if (obj === clone) return;
-    if (obj.name === '__selection_outline__' || obj.name === '__batched__' || obj.name === '__vegetation__' || obj.visible === false) {
+    if (obj.name === '__selection_outline__' || obj.name === '__batched__' || obj.name === '__vegetation__' || obj.name === '__road_details__' || obj.name === '__campus_ground_infill__' || obj.visible === false) {
       toRemove.push(obj);
     }
   });

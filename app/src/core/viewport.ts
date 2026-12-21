@@ -100,15 +100,16 @@ export class CampusViewport {
     ensureMetricUVs(groundGeo);
     const paving = pbrTextureLibrary.getSet('plaza_stone_paving');
     const groundMat = new THREE.MeshStandardMaterial({
-      color: 0xdce2e8,
+      color: 0xc2c8be,
+      map: paving.map,
       normalMap: paving.normalMap,
-      normalScale: new THREE.Vector2(0.18, 0.18),
-      roughness: 0.98,
+      normalScale: new THREE.Vector2(0.22, 0.22),
+      roughness: 0.96,
       metalness: 0.0,
       envMapIntensity: 0.22,
     });
     this.groundPlane = new THREE.Mesh(groundGeo, groundMat);
-    this.groundPlane.position.y = -0.08;
+    this.groundPlane.position.y = -0.10;
     this.groundPlane.receiveShadow = true;
     this.groundPlane.name = '__ground__';
     this.scene.add(this.groundPlane);

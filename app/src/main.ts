@@ -1,6 +1,7 @@
 import './styles.css';
 import { CampusViewport } from './core/viewport';
 import { getRuntimeLodStats, registerLodUpdater, updateRuntimeLod } from './core/runtimeLod';
+import { CampusRoadDetailManager, type RoadDetailStats } from './core/roadDetails';
 import {CampusVegetationManager, type VegetationStats, type VegetationManifest} from './core/vegetation';
 import { getStaticBatchStats } from './core/staticBatch';
 import { CampusSceneManager } from './core/sceneLoader';
@@ -41,6 +42,8 @@ function bootstrap(): void {
 
   const sceneManager = new CampusSceneManager(viewport.scene);
   const vegetation = new CampusVegetationManager(viewport.scene);
+  const roadDetails = new CampusRoadDetailManager();
+  viewport.scene.add(roadDetails.root);
   registerLodUpdater((cam, mode) => vegetation.updateLod(cam, mode));
   const selector = new SelectionManager(
     viewport.camera,
@@ -112,6 +115,9 @@ function bootstrap(): void {
   let enteredExploreOnce = false;
   const enterExplore = (): void => {
     roaming.stop();
+    if (!roadDetailsFromGlb) {
+      roadDetails.buildFromSceneData(sceneManager.currentSceneData);
+    }
     if (vegetationManifest) {
       vegetation.buildFromManifest(vegetationManifest, viewport.camera);
     } else {
@@ -120,6 +126,15 @@ function bootstrap(): void {
     explore.setSceneData(sceneManager.currentSceneData);
     explore.enter();
     enteredExploreOnce = true;
+  };
+
+  let roadDetailsFromGlb = false;
+  const loadRoadDetailsGlb = async (): Promise<void> => {
+    const ok = await roadDetails.tryLoadRoadDetailsGlb('./data/processed/road_details.glb');
+    if (ok) {
+      roadDetailsFromGlb = true;
+      sceneManager.setLayerVisible('roads', false);
+    }
   };
 
   const loadVegetationManifest = async (): Promise<void> => {
@@ -167,7 +182,7 @@ function bootstrap(): void {
     ui.updateNavPlaces(navPlaces);
     ui.renderRouteResult(null);
     explore.setSceneData(sceneManager.currentSceneData);
-    await Promise.all([loadCollisionWalkable(), loadVegetationManifest()]);
+    await Promise.all([loadCollisionWalkable(), loadVegetationManifest(), loadRoadDetailsGlb()]);
     if (!enteredExploreOnce) {
       enterExplore();
     } else if (explore.isActive()) {
@@ -289,6 +304,10 @@ function bootstrap(): void {
       sceneManager.setLayerVisible(category, visible);
       if (category === 'green') {
         vegetation.setVisible(visible);
+        roadDetails.setInfillVisible(visible);
+      } else if (category === 'roads') {
+        roadDetails.setRoadsVisible(visible);
+        if (roadDetailsFromGlb) sceneManager.setLayerVisible('roads', false);
       }
     },
     onCameraPreset: (preset) => {
@@ -377,6 +396,7 @@ function bootstrap(): void {
     getRuntimeLodStats: () => getRuntimeLodStats(),
     getStaticBatchStats: () => getStaticBatchStats(),
     getVegetationStats: (): VegetationStats => vegetation.getStats(),
+    getRoadDetailStats: (): RoadDetailStats => roadDetails.getStats(),
     getLandmarks: (): Array<{ id: string; name: string; isMajor: boolean; buildingId?: string | null }> =>
       landmarks.getItems().map(({ id, name, isMajor, buildingId }) => ({ id, name, isMajor, buildingId })),
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),
