@@ -116,10 +116,13 @@ export class CampusViewport {
     // 网格与坐标轴辅助（遵循 Y-up：红+X东，绿+Y天，蓝+Z南/-Z北）
     this.gridHelper = new THREE.GridHelper(1200, 60, 0x8ea0b5, 0xc3ceda);
     this.gridHelper.position.y = -0.04;
+    // 辅助显示：地面网格与坐标轴默认隐藏（界面不再提供开关）
+    this.gridHelper.visible = false;
     this.scene.add(this.gridHelper);
 
     this.axesHelper = new THREE.AxesHelper(60);
     this.axesHelper.position.set(0, 0.2, 0);
+    this.axesHelper.visible = false;
     this.scene.add(this.axesHelper);
 
     window.addEventListener('resize', this.handleResize);

@@ -121,12 +121,21 @@ export function scoreSearchMatch(item: SearchableItem, rawQuery: string): number
   return 0;
 }
 
+/** 查询本身就是五座标准校门的短名时，只保留对应校门，避免「东门」带出快递点或其他校门 */
+function isRequestedGate(item: SearchableItem, query: string): boolean {
+  const key = GATE_KEY_BY_DIR[query];
+  if (!key) return true;
+  if (getCanonicalGateKey(item.name) === key) return true;
+  return (item.aliases ?? []).some((alias) => getCanonicalGateKey(alias) === key);
+}
+
 export function rankSearchCandidates<T extends SearchableItem>(items: T[], query: string): T[] {
   const q = normalizeQuery(query);
   if (!q) return [...items];
 
   const scored: Array<{ item: T; score: number }> = [];
   for (const item of items) {
+    if (!isRequestedGate(item, q)) continue;
     const score = scoreSearchMatch(item, q);
     if (score > 0) {
       scored.push({ item, score });

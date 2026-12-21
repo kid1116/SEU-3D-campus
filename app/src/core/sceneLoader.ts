@@ -14,6 +14,8 @@ import {
 } from '../types/scene';
 import { createMaterialFromPreset, DEFAULT_CATEGORY_PRESET } from './materials';
 import { applyPbrSetToMaterial, ensureMetricUVs } from './textures';
+import { buildBatches, clearBatches, shareMaterials } from './staticBatch';
+import { clearRuntimeLod, registerRuntimeLod } from './runtimeLod';
 
 export interface LoadedSceneSummary {
   sceneName: string;
@@ -76,6 +78,8 @@ export class CampusSceneManager {
   }
 
   public clearScene(): void {
+    clearRuntimeLod();
+    clearBatches(this.layerGroups);
     for (const cat of ALL_LAYERS) {
       const group = this.layerGroups[cat];
       group.traverse((obj) => {
@@ -230,6 +234,9 @@ export class CampusSceneManager {
     if (data.campus_boundary) {
       counts.boundary = this.renderCampusBoundary(data.campus_boundary);
     }
+    shareMaterials(this.pickableMeshes);
+    buildBatches(this.pickableMeshes);
+    registerRuntimeLod(this.pickableMeshes);
     const totalEntities = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
     return {
       sceneName: this.currentSceneName,
@@ -368,6 +375,9 @@ export class CampusSceneManager {
       entityIds[category].add(meta.id);
     }
 
+    shareMaterials(this.pickableMeshes);
+    buildBatches(this.pickableMeshes);
+    registerRuntimeLod(this.pickableMeshes);
     const counts: Record<LayerCategory, number> = {
       buildings: entityIds.buildings.size,
       roads: entityIds.roads.size,

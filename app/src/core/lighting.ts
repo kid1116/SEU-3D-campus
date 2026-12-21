@@ -29,7 +29,7 @@ export const LIGHTING_PRESETS: LightingPreset[] = [
     hemiGround: '#59636e',
     hemiIntensity: 0.65,
     envIntensity: 0.72,
-    elevationDeg: 48,
+    elevationDeg: 52,
     azimuthDeg: 145,
   },
   {
@@ -80,7 +80,7 @@ export class LightingManager {
   private readonly scene: THREE.Scene;
   private readonly sunLight: THREE.DirectionalLight;
   private readonly hemiLight: THREE.HemisphereLight;
-  private elevationDeg = 48;
+  private elevationDeg = 52;
   private azimuthDeg = 145;
   private currentPreset: LightingPresetId = 'day';
 

@@ -55,60 +55,6 @@
             <div id="nav-result" class="nav-result"></div>
           </section>
 
-          <section class="panel-card">
-            <div class="panel-title">地标建筑标注</div>
-            <div class="form-row">
-              <label for="landmark-mode">3D 标注显示</label>
-              <select id="landmark-mode">
-                <option value="major" selected>仅主要地标（推荐）</option>
-                <option value="all">全部命名建筑</option>
-                <option value="hidden">隐藏标注</option>
-              </select>
-            </div>
-            <input id="landmark-search" class="landmark-search" type="text" placeholder="搜索地标（如：图书馆、焦廷标馆）..." />
-            <div id="landmark-list" class="landmark-list"></div>
-          </section>
-
-          <section class="panel-card">
-            <div class="panel-title">视角切换</div>
-            <div class="view-grid">
-              <button class="btn btn-sm" data-camera-preset="perspective">默认透视</button>
-              <button class="btn btn-sm" data-camera-preset="top">正交俯视</button>
-              <button class="btn btn-sm" data-camera-preset="south">南向立面</button>
-              <button class="btn btn-sm" data-camera-preset="north">北向立面</button>
-              <button class="btn btn-sm" data-camera-preset="east">东向立面</button>
-              <button class="btn btn-sm" data-camera-preset="west">西向立面</button>
-            </div>
-          </section>
-
-          <section class="panel-card">
-            <div class="panel-title">光照与环境</div>
-            <div class="form-row">
-              <label for="lighting-preset">光照预设</label>
-              <select id="lighting-preset"></select>
-            </div>
-            <div class="form-row">
-              <label for="sun-elevation">太阳高度角 <span id="sun-elevation-val">52°</span></label>
-              <input id="sun-elevation" type="range" min="5" max="88" value="52" />
-            </div>
-            <div class="form-row">
-              <label for="sun-azimuth">太阳方位角 <span id="sun-azimuth-val">145°</span></label>
-              <input id="sun-azimuth" type="range" min="0" max="360" value="145" />
-            </div>
-            <label class="checkbox-row">
-              <input id="toggle-shadows" type="checkbox" checked />
-              <span>启用实时阴影</span>
-            </label>
-            <label class="checkbox-row">
-              <input id="toggle-grid" type="checkbox" checked />
-              <span>显示地面网格</span>
-            </label>
-            <label class="checkbox-row">
-              <input id="toggle-axes" type="checkbox" checked />
-              <span>显示坐标轴（东+X / 天+Y / 北-Z）</span>
-            </label>
-          </section>
-
           <div id="extension-slot"></div>
         </aside>
 
@@ -116,12 +62,6 @@
           <div class="compass-badge">北 ↑ (-Z) · 东 → (+X) ｜ 左键拖动平移 · Ctrl+拖动旋转</div>
         </section>
 
-        <aside class="sidebar sidebar-right">
-          <section class="panel-card">
-            <div class="panel-title">属性与编辑</div>
-            <div id="property-panel-content"></div>
-          </section>
-        </aside>
       </main>
 
       <footer id="metrics-bar" class="statusbar">

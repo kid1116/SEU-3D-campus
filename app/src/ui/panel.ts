@@ -1,17 +1,11 @@
-import { rankSearchCandidates } from '../core/search';
 import {
   ALL_LAYERS,
   LAYER_LABELS,
   type ExtensionPanel,
-  type FeatureMetadata,
   type LayerCategory,
   type PerformanceMetrics,
 } from '../types/scene';
-import { LIGHTING_PRESETS, type LightingPresetId } from '../core/lighting';
-import { MATERIAL_PRESETS } from '../core/materials';
 import type { LoadedSceneSummary } from '../core/sceneLoader';
-import type { CameraViewPreset } from '../core/viewport';
-import type { LandmarkDisplayMode, LandmarkItem } from '../core/landmarks';
 import type { NavPlaceOption, RouteResult } from '../core/navigation';
 import type { RoamingMode, RoamingState } from '../core/roaming';
 
@@ -23,18 +17,7 @@ export interface UIHandlers {
   onExportObj: () => void;
   onExportJson: () => void;
   onToggleLayer: (category: LayerCategory, visible: boolean) => void;
-  onCameraPreset: (preset: CameraViewPreset) => void;
   onResetView: () => void;
-  onFocusSelected: () => void;
-  onLightingPreset: (preset: LightingPresetId) => void;
-  onSunAngleChange: (elevation: number, azimuth: number) => void;
-  onToggleShadows: (enabled: boolean) => void;
-  onToggleHelpers: (grid: boolean, axes: boolean) => void;
-  onUpdateHeight: (height: number) => void;
-  onUpdateMaterial: (presetId: string, customColor?: string) => void;
-  onToggleSelectedVisible: (visible: boolean) => void;
-  onLandmarkModeChange: (mode: LandmarkDisplayMode) => void;
-  onFocusLandmark: (item: LandmarkItem) => void;
   onPlanRoute: (start: string, end: string) => void;
   onClearRoute: () => void;
   onRoamToggle: () => void;
@@ -50,56 +33,33 @@ export class CampusUI {
   private readonly sceneTitleEl: HTMLElement;
   private readonly layerCountsEls: Record<LayerCategory, HTMLElement>;
   private readonly layerCheckboxes: Record<LayerCategory, HTMLInputElement>;
-  private readonly propContainer: HTMLElement;
   private readonly metricsBar: HTMLElement;
   private readonly toastEl: HTMLElement;
   private readonly extensionSlot: HTMLElement;
-  private readonly landmarkListEl: HTMLElement;
-  private readonly landmarkSearchInput: HTMLInputElement;
   private readonly navStartInput: HTMLInputElement;
   private readonly navEndInput: HTMLInputElement;
   private readonly navDatalist: HTMLDataListElement;
   private readonly navResultEl: HTMLElement;
-  private allLandmarks: LandmarkItem[] = [];
   private toastTimer = 0;
-
-  private sunElevInput: HTMLInputElement;
-  private sunAzimInput: HTMLInputElement;
-  private sunElevVal: HTMLElement;
-  private sunAzimVal: HTMLElement;
-  private gridCheckbox: HTMLInputElement;
-  private axesCheckbox: HTMLInputElement;
 
   constructor(handlers: UIHandlers) {
     this.handlers = handlers;
 
     this.fileInput = document.getElementById('file-import-input') as HTMLInputElement;
     this.sceneTitleEl = document.getElementById('scene-title') as HTMLElement;
-    this.propContainer = document.getElementById('property-panel-content') as HTMLElement;
     this.metricsBar = document.getElementById('metrics-bar') as HTMLElement;
     this.toastEl = document.getElementById('toast') as HTMLElement;
     this.extensionSlot = document.getElementById('extension-slot') as HTMLElement;
-    this.landmarkListEl = document.getElementById('landmark-list') as HTMLElement;
-    this.landmarkSearchInput = document.getElementById('landmark-search') as HTMLInputElement;
     this.navStartInput = document.getElementById('nav-start') as HTMLInputElement;
     this.navEndInput = document.getElementById('nav-end') as HTMLInputElement;
     this.navDatalist = document.getElementById('nav-place-options') as HTMLDataListElement;
     this.navResultEl = document.getElementById('nav-result') as HTMLElement;
 
-    this.sunElevInput = document.getElementById('sun-elevation') as HTMLInputElement;
-    this.sunAzimInput = document.getElementById('sun-azimuth') as HTMLInputElement;
-    this.sunElevVal = document.getElementById('sun-elevation-val') as HTMLElement;
-    this.sunAzimVal = document.getElementById('sun-azimuth-val') as HTMLElement;
-    this.gridCheckbox = document.getElementById('toggle-grid') as HTMLInputElement;
-    this.axesCheckbox = document.getElementById('toggle-axes') as HTMLInputElement;
-
     this.layerCountsEls = {} as Record<LayerCategory, HTMLElement>;
     this.layerCheckboxes = {} as Record<LayerCategory, HTMLInputElement>;
 
     this.renderLayerList();
-    this.renderLightingPresets();
     this.bindEvents();
-    this.renderSelectedFeature(null);
   }
 
   private renderLayerList(): void {
@@ -134,20 +94,6 @@ export class CampusUI {
     }
   }
 
-  private renderLightingPresets(): void {
-    const select = document.getElementById('lighting-preset') as HTMLSelectElement;
-    select.innerHTML = '';
-    for (const preset of LIGHTING_PRESETS) {
-      const opt = document.createElement('option');
-      opt.value = preset.id;
-      opt.textContent = preset.label;
-      select.appendChild(opt);
-    }
-    select.addEventListener('change', () => {
-      this.handlers.onLightingPreset(select.value as LightingPresetId);
-    });
-  }
-
   private bindEvents(): void {
     document.getElementById('btn-import')?.addEventListener('click', () => this.fileInput.click());
     this.fileInput.addEventListener('change', () => {
@@ -164,40 +110,6 @@ export class CampusUI {
     document.getElementById('btn-export-obj')?.addEventListener('click', () => this.handlers.onExportObj());
     document.getElementById('btn-export-json')?.addEventListener('click', () => this.handlers.onExportJson());
     document.getElementById('btn-reset-view')?.addEventListener('click', () => this.handlers.onResetView());
-
-    document.querySelectorAll<HTMLButtonElement>('[data-camera-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const preset = btn.dataset.cameraPreset as CameraViewPreset;
-        this.handlers.onCameraPreset(preset);
-      });
-    });
-
-    const handleSunChange = (): void => {
-      const elev = Number(this.sunElevInput.value);
-      const azim = Number(this.sunAzimInput.value);
-      this.sunElevVal.textContent = `${elev}°`;
-      this.sunAzimVal.textContent = `${azim}°`;
-      this.handlers.onSunAngleChange(elev, azim);
-    };
-    this.sunElevInput.addEventListener('input', handleSunChange);
-    this.sunAzimInput.addEventListener('input', handleSunChange);
-
-    const shadowCb = document.getElementById('toggle-shadows') as HTMLInputElement;
-    shadowCb.addEventListener('change', () => this.handlers.onToggleShadows(shadowCb.checked));
-
-    const handleHelperToggle = (): void => {
-      this.handlers.onToggleHelpers(this.gridCheckbox.checked, this.axesCheckbox.checked);
-    };
-    this.gridCheckbox.addEventListener('change', handleHelperToggle);
-    this.axesCheckbox.addEventListener('change', handleHelperToggle);
-
-    const landmarkModeSel = document.getElementById('landmark-mode') as HTMLSelectElement;
-    landmarkModeSel?.addEventListener('change', () => {
-      this.handlers.onLandmarkModeChange(landmarkModeSel.value as LandmarkDisplayMode);
-    });
-    this.landmarkSearchInput?.addEventListener('input', () => {
-      this.renderLandmarkList(this.landmarkSearchInput.value);
-    });
 
     document.getElementById('btn-nav-go')?.addEventListener('click', () => {
       this.handlers.onPlanRoute(this.navStartInput.value, this.navEndInput.value);
@@ -229,13 +141,6 @@ export class CampusUI {
         this.handlers.onImportFile(file);
       }
     });
-  }
-
-  public syncLightingSliders(elevationDeg: number, azimuthDeg: number): void {
-    this.sunElevInput.value = String(Math.round(elevationDeg));
-    this.sunAzimInput.value = String(Math.round(azimuthDeg));
-    this.sunElevVal.textContent = `${Math.round(elevationDeg)}°`;
-    this.sunAzimVal.textContent = `${Math.round(azimuthDeg)}°`;
   }
 
   public updateNavPlaces(places: NavPlaceOption[]): void {
@@ -300,7 +205,6 @@ export class CampusUI {
     slider?.addEventListener('input', () => this.handlers.onRoamSeek(Number(slider.value) / 1000));
   }
 
-
   public updateRoamingState(state: RoamingState): void {
     const toggleBtn = document.getElementById('btn-roam-toggle') as HTMLButtonElement | null;
     const progressEl = document.getElementById('roam-progress-text');
@@ -326,43 +230,6 @@ export class CampusUI {
     }
   }
 
-  public updateLandmarks(items: LandmarkItem[]): void {
-    this.allLandmarks = items;
-    this.renderLandmarkList(this.landmarkSearchInput?.value || '');
-  }
-
-  private renderLandmarkList(keyword: string): void {
-    if (!this.landmarkListEl) return;
-    const q = keyword.trim();
-    const filtered = q
-      ? rankSearchCandidates(
-          this.allLandmarks.map((it) => ({
-            id: it.id,
-            item: it,
-            name: it.name,
-            aliases: it.aliases,
-            category: it.categoryLabel === '校门' ? 'gate' : it.categoryLabel === '地铁' ? 'metro' : 'landmark',
-          })),
-          q
-        ).map((m) => m.item)
-      : this.allLandmarks;
-
-    this.landmarkListEl.innerHTML = '';
-    if (filtered.length === 0) {
-      this.landmarkListEl.innerHTML = '<div class="sub-hint">暂无匹配地标</div>';
-      return;
-    }
-
-    for (const item of filtered) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'landmark-list-item';
-      btn.innerHTML = `<span>${item.name}</span><span class="landmark-tag">${item.categoryLabel}</span>`;
-      btn.addEventListener('click', () => this.handlers.onFocusLandmark(item));
-      this.landmarkListEl.appendChild(btn);
-    }
-  }
-
   public updateSceneSummary(summary: LoadedSceneSummary): void {
     const typeLabel = summary.sourceType === 'glb' ? 'GLB 模型' : `场景契约 v${summary.schemaVersion ?? '0.1'}`;
     this.sceneTitleEl.textContent = `${summary.sceneName}（${typeLabel}）`;
@@ -384,127 +251,6 @@ export class CampusUI {
       `<span>加载耗时：<strong>${m.loadTimeMs} ms</strong></span>`,
       `<span>坐标系：<strong>Y-up（北=-Z，单位：米）</strong></span>`,
     ].join('');
-  }
-
-  public renderSelectedFeature(meta: FeatureMetadata | null, isVisible = true): void {
-    if (!meta) {
-      this.propContainer.innerHTML = `
-        <div class="empty-hint">
-          <p>在 3D 视口中左键点击任意建筑、道路、水体或绿地，即可查看中文属性并实时编辑高度与材质。</p>
-          <p class="sub-hint">操作提示：左键拖动平移地图 · 按住 Ctrl + 左键（或右键）旋转视角 · 滚轮缩放</p>
-        </div>
-      `;
-      return;
-    }
-
-    const materialOptions = MATERIAL_PRESETS.map(
-      (p) => `<option value="${p.id}" ${p.id === meta.materialPreset ? 'selected' : ''}>${p.label}</option>`
-    ).join('');
-
-    const tagsHtml =
-      meta.tags && Object.keys(meta.tags).length > 0
-        ? Object.entries(meta.tags)
-            .filter(([k]) => k !== 'campusMeta')
-            .map(([k, v]) => {
-              const formatted = typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v);
-              return `<div class="kv-row"><span class="kv-key">${k}</span><span class="kv-val">${formatted}</span></div>`;
-            })
-            .join('')
-        : '<div class="sub-hint">无额外标签</div>';
-
-    this.propContainer.innerHTML = `
-      <div class="prop-section">
-        <div class="prop-header-row">
-          <span class="badge badge-${meta.category}">${LAYER_LABELS[meta.category]}</span>
-          <button id="btn-focus-selected" class="btn btn-sm">聚焦视角</button>
-        </div>
-        <div class="kv-row"><span class="kv-key">名称</span><span class="kv-val">${meta.name}</span></div>
-        <div class="kv-row"><span class="kv-key">编号</span><span class="kv-val mono">${meta.id}</span></div>
-        ${meta.partCount && meta.partCount > 1 ? `<div class="kv-row"><span class="kv-key">子网格数</span><span class="kv-val">${meta.partCount} 个（整栋联动编辑）</span></div>` : ''}
-        ${meta.levels != null ? `<div class="kv-row"><span class="kv-key">层数</span><span class="kv-val">${meta.levels} 层</span></div>` : ''}
-        ${meta.roadType ? `<div class="kv-row"><span class="kv-key">道路类型</span><span class="kv-val">${meta.roadType}</span></div>` : ''}
-        ${meta.roadWidth ? `<div class="kv-row"><span class="kv-key">道路宽度</span><span class="kv-val">${meta.roadWidth} 米</span></div>` : ''}
-        ${meta.kind ? `<div class="kv-row"><span class="kv-key">子类型</span><span class="kv-val">${meta.kind}</span></div>` : ''}
-        <div class="quick-nav-row">
-          <button id="btn-set-nav-start" class="btn btn-sm">设为导航起点</button>
-          <button id="btn-set-nav-end" class="btn btn-sm">设为导航终点</button>
-        </div>
-      </div>
-
-      <div class="prop-section">
-        <div class="section-subtitle">对象编辑</div>
-        ${
-          meta.category === 'buildings'
-            ? `
-          <div class="form-row">
-            <label for="edit-height-range">建筑高度（米）</label>
-            <div class="inline-input">
-              <input id="edit-height-range" type="range" min="3" max="120" step="0.5" value="${meta.height ?? 15}" />
-              <input id="edit-height-num" type="number" min="1" max="300" step="0.5" value="${meta.height ?? 15}" />
-            </div>
-          </div>`
-            : ''
-        }
-        <div class="form-row">
-          <label for="edit-material-preset">材质预设</label>
-          <select id="edit-material-preset">${materialOptions}</select>
-        </div>
-        <div class="form-row">
-          <label for="edit-material-color">自定义颜色</label>
-          <input id="edit-material-color" type="color" value="${meta.colorHex || '#d6dce5'}" />
-        </div>
-        <label class="checkbox-row">
-          <input id="edit-visible" type="checkbox" ${isVisible ? 'checked' : ''} />
-          <span>显示该对象</span>
-        </label>
-      </div>
-
-      <div class="prop-section">
-        <div class="section-subtitle">附加属性（extras / tags）</div>
-        ${tagsHtml}
-      </div>
-    `;
-
-    document.getElementById('btn-focus-selected')?.addEventListener('click', () => {
-      this.handlers.onFocusSelected();
-    });
-    document.getElementById('btn-set-nav-start')?.addEventListener('click', () => {
-      this.setNavEndpoint('start', meta.name);
-      this.showToast(`已将「${meta.name}」设为导航起点`);
-    });
-    document.getElementById('btn-set-nav-end')?.addEventListener('click', () => {
-      this.setNavEndpoint('end', meta.name);
-      this.showToast(`已将「${meta.name}」设为导航终点`);
-    });
-
-    const heightRange = document.getElementById('edit-height-range') as HTMLInputElement | null;
-    const heightNum = document.getElementById('edit-height-num') as HTMLInputElement | null;
-    if (heightRange && heightNum) {
-      const applyH = (val: number): void => {
-        if (Number.isNaN(val)) return;
-        heightRange.value = String(Math.min(120, Math.max(3, val)));
-        heightNum.value = String(val);
-        this.handlers.onUpdateHeight(val);
-      };
-      heightRange.addEventListener('input', () => applyH(Number(heightRange.value)));
-      heightNum.addEventListener('change', () => applyH(Number(heightNum.value)));
-    }
-
-    const matSelect = document.getElementById('edit-material-preset') as HTMLSelectElement;
-    const colorInput = document.getElementById('edit-material-color') as HTMLInputElement;
-    matSelect.addEventListener('change', () => {
-      const preset = MATERIAL_PRESETS.find((p) => p.id === matSelect.value);
-      if (preset) colorInput.value = preset.color;
-      this.handlers.onUpdateMaterial(matSelect.value);
-    });
-    colorInput.addEventListener('input', () => {
-      this.handlers.onUpdateMaterial(matSelect.value, colorInput.value);
-    });
-
-    const visCb = document.getElementById('edit-visible') as HTMLInputElement;
-    visCb.addEventListener('change', () => {
-      this.handlers.onToggleSelectedVisible(visCb.checked);
-    });
   }
 
   /**

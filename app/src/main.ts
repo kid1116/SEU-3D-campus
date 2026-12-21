@@ -1,5 +1,6 @@
 import './styles.css';
 import { CampusViewport } from './core/viewport';
+import { getRuntimeLodStats, updateRuntimeLod } from './core/runtimeLod';
 import { CampusSceneManager } from './core/sceneLoader';
 import { SelectionManager } from './core/selector';
 import { LandmarkManager, type LandmarkItem } from './core/landmarks';
@@ -40,9 +41,7 @@ function bootstrap(): void {
     viewport.camera,
     viewport.renderer.domElement,
     sceneManager,
-    (mesh, meta) => {
-      ui.renderSelectedFeature(meta, mesh ? mesh.visible : true);
-    }
+    () => {}
   );
 
   const focusLandmark = (item: LandmarkItem): void => {
@@ -66,6 +65,7 @@ function bootstrap(): void {
     (landmarkId) => landmarks.setHighlighted(landmarkId)
   );
   viewport.addFrameListener((dt) => roaming.update(dt));
+  viewport.addFrameListener(() => updateRuntimeLod(viewport.camera));
   viewport.renderer.domElement.addEventListener('pointerdown', () => {
     if (roaming.isPlaying()) roaming.pause();
   });
@@ -73,14 +73,13 @@ function bootstrap(): void {
   const refreshAfterLoad = (summary: ReturnType<CampusSceneManager['loadSceneJson']>): void => {
     viewport.setMetricsContext(summary.loadTimeMs, summary.totalEntities, summary.totalMeshes);
     viewport.fitToObject(sceneManager.root);
-    const items = landmarks.rebuild(
+    landmarks.rebuild(
       sceneManager.getPickableMeshes(),
       sceneManager.currentSceneData?.landmarks,
       sceneManager.currentSceneData?.campus_boundary?.gates
     );
     roaming.setSceneData(sceneManager.currentSceneData);
     ui.updateSceneSummary(summary);
-    ui.updateLandmarks(items);
     const navPlaces = navigation.loadFromSceneData(sceneManager.currentSceneData);
     ui.updateNavPlaces(navPlaces);
     ui.renderRouteResult(null);
@@ -213,42 +212,9 @@ function bootstrap(): void {
     onToggleLayer: (category, visible) => {
       sceneManager.setLayerVisible(category, visible);
     },
-    onCameraPreset: (preset) => {
-      viewport.setViewPreset(preset);
-    },
     onResetView: () => {
       viewport.fitToObject(sceneManager.root);
     },
-    onFocusSelected: () => {
-      const meshes = selector.getSelectedMeshes();
-      if (meshes.length > 0) viewport.focusObjects(meshes);
-    },
-    onLightingPreset: (presetId) => {
-      const p = viewport.lighting.applyPreset(presetId);
-      ui.syncLightingSliders(p.elevationDeg, p.azimuthDeg);
-    },
-    onSunAngleChange: (elevation, azimuth) => {
-      viewport.lighting.setSunAngles(elevation, azimuth);
-    },
-    onToggleShadows: (enabled) => {
-      viewport.setShadowsEnabled(enabled);
-    },
-    onToggleHelpers: (grid, axes) => {
-      viewport.setHelpersVisible(grid, axes);
-    },
-    onUpdateHeight: (height) => {
-      selector.updateSelectedHeight(height);
-    },
-    onUpdateMaterial: (presetId, customColor) => {
-      selector.updateSelectedMaterial(presetId, customColor);
-    },
-    onToggleSelectedVisible: (visible) => {
-      selector.setSelectedVisible(visible);
-    },
-    onLandmarkModeChange: (mode) => {
-      landmarks.applyMode(mode);
-    },
-    onFocusLandmark: focusLandmark,
     onPlanRoute: (start, end) => {
       try {
         const route = navigation.planRoute(start, end);
@@ -277,6 +243,7 @@ function bootstrap(): void {
 
   const api = {
     getMetrics: (): PerformanceMetrics => viewport.getMetrics(),
+    getRuntimeLodStats: () => getRuntimeLodStats(),
     getLandmarks: (): Array<{ id: string; name: string; isMajor: boolean; buildingId?: string | null }> =>
       landmarks.getItems().map(({ id, name, isMajor, buildingId }) => ({ id, name, isMajor, buildingId })),
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { FeatureMetadata } from '../types/scene';
 import { applyPresetToMesh } from './materials';
 import type { CampusSceneManager } from './sceneLoader';
+import { getBatches, keepOutlineVisible, resolveBatchHit } from './staticBatch';
 
 export class SelectionManager {
   private readonly camera: THREE.Camera;
@@ -80,6 +81,7 @@ export class SelectionManager {
       const outline = new THREE.LineSegments(edges, lineMat);
       outline.name = '__selection_outline__';
       outline.renderOrder = 999;
+      keepOutlineVisible(outline);
       part.add(outline);
       this.highlightOutlines.push(outline);
     }
@@ -192,13 +194,29 @@ export class SelectionManager {
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const visibleMeshes = this.sceneManager
+    const isShown = (obj: THREE.Object3D): boolean => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    };
+    const batches = getBatches().filter((b) => isShown(b));
+    const looseMeshes = this.sceneManager
       .getPickableMeshes()
-      .filter((m) => m.visible && m.parent?.visible !== false);
+      .filter((m) => m.visible && m.parent?.visible !== false && m.layers.isEnabled(0));
 
-    const hits = this.raycaster.intersectObjects(visibleMeshes, false);
-    if (hits.length > 0 && hits[0].object instanceof THREE.Mesh) {
-      this.selectMesh(hits[0].object);
+    const hits = this.raycaster.intersectObjects([...batches, ...looseMeshes], false);
+    let picked: THREE.Mesh | null = null;
+    for (const hit of hits) {
+      const resolved = resolveBatchHit(hit.object, (hit as THREE.Intersection & { batchId?: number }).batchId);
+      if (!resolved || !resolved.visible || !isShown(resolved)) continue;
+      picked = resolved;
+      break;
+    }
+    if (picked) {
+      this.selectMesh(picked);
     } else {
       this.clearSelection();
     }
