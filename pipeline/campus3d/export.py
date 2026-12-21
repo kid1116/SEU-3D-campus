@@ -153,6 +153,15 @@ LANDMARK_MATERIALS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "sign_plaque": {
+        "name": "mat_sign_plaque",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.07, 0.08, 0.10, 1.0],
+            "metallicFactor": 0.15,
+            "roughnessFactor": 0.45,
+        },
+        "doubleSided": False,
+    },
 }
 
 

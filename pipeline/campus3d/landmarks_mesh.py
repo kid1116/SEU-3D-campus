@@ -18,7 +18,9 @@ within the building's real OSM footprint so it produces 0 overlaps and 0 mesh er
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -285,6 +287,89 @@ def _build_solid_dome_cap(
     return mesh
 
 
+
+_SIGNAGE_GLYPHS_CACHE: dict[str, list[dict[str, Any]]] | None = None
+
+
+def _load_signage_glyphs() -> dict[str, list[dict[str, Any]]]:
+    global _SIGNAGE_GLYPHS_CACHE
+    if _SIGNAGE_GLYPHS_CACHE is None:
+        glyph_path = Path(__file__).with_name("signage_glyphs.json")
+        _SIGNAGE_GLYPHS_CACHE = json.loads(glyph_path.read_text(encoding="utf-8"))
+    return _SIGNAGE_GLYPHS_CACHE
+
+
+def _build_sign_text_on_v_face(
+    origin: np.ndarray,
+    u: np.ndarray,
+    v: np.ndarray,
+    text: str,
+    u_center: float,
+    v_face: float,
+    z_center: float,
+    normal_sign: float,
+    char_size: float,
+    char_step: float,
+    depth: float = 0.14,
+    vertical: bool = False,
+) -> list[trimesh.Trimesh]:
+    """Extrude watertight 3D Chinese lettering onto a local v=v_face wall.
+
+    Uses right-handed basis (right3, up3, n3) where right3 = cross(-n3, +Z),
+    guaranteeing non-mirrored reading order and positive outward volume on any face.
+    """
+    glyphs = _load_signage_glyphs()
+    n_sign = 1.0 if normal_sign >= 0.0 else -1.0
+    n3 = np.array([n_sign * float(v[0]), n_sign * float(v[1]), 0.0], dtype=np.float64)
+    n_len = float(np.linalg.norm(n3))
+    if n_len < 1e-9:
+        return []
+    n3 /= n_len
+    up3 = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    right3 = np.array([-n3[1], n3[0], 0.0], dtype=np.float64)
+
+    base_xy = origin + u_center * u + v_face * v
+    base_center = np.array([float(base_xy[0]), float(base_xy[1]), float(z_center)], dtype=np.float64)
+
+    meshes: list[trimesh.Trimesh] = []
+    count = len(text)
+    for idx, ch in enumerate(text):
+        poly_list = glyphs.get(ch)
+        if not poly_list:
+            continue
+        if vertical:
+            offset = ((count - 1) * 0.5 - idx) * char_step * up3
+        else:
+            offset = (idx - (count - 1) * 0.5) * char_step * right3
+        char_center = base_center + offset
+        for pdef in poly_list:
+            ext = [(pt[0] * char_size, pt[1] * char_size) for pt in pdef["ext"]]
+            holes = [[(pt[0] * char_size, pt[1] * char_size) for pt in h] for h in pdef.get("holes", [])]
+            poly2d = Polygon(ext, holes)
+            if not poly2d.is_valid:
+                poly2d = poly2d.buffer(0)
+            if poly2d.is_empty or poly2d.area < 1e-6:
+                continue
+            sub_polys = [poly2d] if isinstance(poly2d, Polygon) else [g for g in getattr(poly2d, "geoms", []) if isinstance(g, Polygon)]
+            for sp in sub_polys:
+                if sp.area < 1e-6:
+                    continue
+                sp = orient(sp, sign=1.0)
+                m = trimesh.creation.extrude_polygon(sp, height=depth, engine="earcut")
+                lv = np.asarray(m.vertices, dtype=np.float64)
+                world_v = (
+                    char_center[None, :]
+                    + lv[:, 0:1] * right3[None, :]
+                    + lv[:, 1:2] * up3[None, :]
+                    + lv[:, 2:3] * n3[None, :]
+                )
+                wm = trimesh.Trimesh(vertices=world_v, faces=np.asarray(m.faces, dtype=np.int32), process=False)
+                if wm.volume < 0:
+                    wm.invert()
+                meshes.append(wm)
+    return meshes
+
+
 def build_seu_library_lod2(
     footprint: Polygon,
     height: float = 23.8,
@@ -416,6 +501,28 @@ def build_seu_library_lod2(
             )
         )
 
+    # South main entrance dark plaque & gilded 3D lettering ("李文正圖書館") beneath canopy
+    plaque_meshes: list[trimesh.Trimesh] = [
+        _local_box(
+            origin, u, v,
+            cu_mid - 6.6, cu_mid + 6.6,
+            cv_s + 0.50, cv_s + 0.85,
+            z_podium + 3.90, z_podium + 5.55,
+        )
+    ]
+    gold_meshes: list[trimesh.Trimesh] = _build_sign_text_on_v_face(
+        origin, u, v,
+        text="李文正圖書館",
+        u_center=cu_mid,
+        v_face=cv_s + 0.49,
+        z_center=z_podium + 4.72,
+        normal_sign=-1.0,
+        char_size=1.12,
+        char_step=1.82,
+        depth=0.14,
+        vertical=False,
+    )
+
     # 4. Heavy Classical Overhanging Cornice + Roof Parapet & Skylight Frames
     cornice_outer = _local_rect_poly(origin, u, v, cu_w + 0.1, cu_e - 0.1, cv_s + 0.0, cv_n - 0.0)
     cornice_poly = cornice_outer.difference(hole_w).difference(hole_e)
@@ -508,6 +615,8 @@ def build_seu_library_lod2(
         ("glass_curtain", glass_meshes),
         ("colonnade_cream", colonnade_meshes),
         ("roof_slate", roof_meshes),
+        ("sign_plaque", plaque_meshes),
+        ("gold_accent", gold_meshes),
     ):
         merged = _concat_meshes(mlist)
         if merged is not None:
@@ -1080,10 +1189,9 @@ def build_seu_south_gate_lod2(
     plinth_meshes.append(_local_box(origin, u, v, -9.2, 9.2, -1.5, 1.5, 0.0, 0.45))
     stone_meshes.append(_local_box(origin, u, v, -6.8, 6.8, -0.75, 0.75, 0.45, 2.85))
     cream_meshes.append(_local_box(origin, u, v, -7.0, 7.0, -0.9, 0.9, 2.85, 3.12))
-    # 4 gilded bronze character plaque blocks ("東南大學") on both South & North faces
-    for gu in (-4.0, -1.35, 1.35, 4.0):
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.55, gu + 0.55, -0.88, -0.72, 1.35, 2.35))
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.55, gu + 0.55, 0.72, 0.88, 1.35, 2.35))
+    # Gilded bronze 3D lettering ("東南大學") on both South (-v) & North (+v) faces
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, -0.74, 1.82, -1.0, 1.25, 2.65, 0.14))
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, 0.74, 1.82, 1.0, 1.25, 2.65, 0.14))
     # Twin central stone piers flanking the sign wall
     for sign in (-1.0, 1.0):
         pu = sign * 7.9
@@ -1137,10 +1245,9 @@ def build_seu_north_gate_lod2(
         # Monolithic granite tower (no wide cantilever eave)
         stone_meshes.append(_local_box(origin, u, v, cu - tw_u, cu + tw_u, -tw_v, tw_v, 0.5, H - 0.65))
         cream_meshes.append(_local_box(origin, u, v, cu - tw_u - 0.18, cu + tw_u + 0.18, -tw_v - 0.18, tw_v + 0.18, H - 0.65, H))
-        # Vertical gilded bronze "東南大學" plaque blocks on outer north (+v) & south (-v) faces
-        for gz in (6.1, 7.25, 8.4, 9.55):
-            gold_meshes.append(_local_box(origin, u, v, cu - 0.42, cu + 0.42, tw_v - 0.02, tw_v + 0.14, gz - 0.36, gz + 0.36))
-            gold_meshes.append(_local_box(origin, u, v, cu - 0.42, cu + 0.42, -tw_v - 0.14, -tw_v + 0.02, gz - 0.36, gz + 0.36))
+        # Vertical gilded bronze 3D lettering ("東南大學") on outer north (+v) & south (-v) faces
+        gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", cu, tw_v - 0.01, 7.825, 1.0, 0.92, 1.15, 0.14, vertical=True))
+        gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", cu, -tw_v + 0.01, 7.825, -1.0, 0.92, 1.15, 0.14, vertical=True))
 
         # Attached outer single-story flat-roof guardroom
         w0, w1 = sorted((sign * (t_center + tw_u), sign * (t_center + tw_u + 6.4)))
@@ -1215,9 +1322,9 @@ def build_seu_east_gate_lod2(
     plinth_meshes.append(_local_box(origin, u, v, -5.8, 5.8, -1.2, 1.2, 0.0, 0.4))
     stone_meshes.append(_local_box(origin, u, v, -4.2, 4.2, -0.65, 0.65, 0.4, 2.45))
     cream_meshes.append(_local_box(origin, u, v, -4.35, 4.35, -0.8, 0.8, 2.45, 2.7))
-    for gu in (-2.7, -0.9, 0.9, 2.7):
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.42, gu + 0.42, -0.78, -0.63, 1.15, 2.05))
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.42, gu + 0.42, 0.63, 0.78, 1.15, 2.05))
+    # Gilded bronze 3D lettering ("東南大學") on both West (-v) & East (+v) faces
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, -0.64, 1.55, -1.0, 1.02, 1.80, 0.14))
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, 0.64, 1.55, 1.0, 1.02, 1.80, 0.14))
     for sign in (-1.0, 1.0):
         pu = sign * 5.0
         stone_meshes.append(_local_box(origin, u, v, pu - 0.9, pu + 0.9, -1.0, 1.0, 0.4, 3.6))
@@ -1278,9 +1385,10 @@ def build_seu_west_gate_lod2(
     cream_meshes.append(_local_box(origin, u, v, -7.4, 7.4, -1.25, 1.25, z_ent_bot, z_ent_top))
     cream_meshes.append(_local_box(origin, u, v, -7.5, 7.5, -1.42, 1.42, z_ent_top - 0.48, z_ent_top))
     cream_meshes.append(_local_box(origin, u, v, -7.5, 7.5, -1.36, 1.36, z_ent_bot, z_ent_bot + 0.25))
-    for gu in (-4.3, -1.45, 1.45, 4.3):
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.48, gu + 0.48, -1.36, -1.22, z_ent_bot + 0.45, z_ent_top - 0.65))
-        gold_meshes.append(_local_box(origin, u, v, gu - 0.48, gu + 0.48, 1.22, 1.36, z_ent_bot + 0.45, z_ent_top - 0.65))
+    # Gilded bronze 3D lettering ("東南大學") on both West (-v) & East (+v) faces of entablature beam
+    z_sign = 0.5 * ((z_ent_bot + 0.25) + (z_ent_top - 0.48))
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, -1.24, z_sign, -1.0, 1.06, 2.85, 0.14))
+    gold_meshes.extend(_build_sign_text_on_v_face(origin, u, v, "東南大學", 0.0, 1.24, z_sign, 1.0, 1.06, 2.85, 0.14))
 
     # 4. Four pairs of fluted classical columns (u = -6.0, -2.5, +2.5, +6.0; v = ±0.68)
     for col_u in (-6.0, -2.5, 2.5, 6.0):
