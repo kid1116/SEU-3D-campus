@@ -365,6 +365,9 @@ export class CampusSceneManager {
 
       if (mesh.material instanceof THREE.MeshStandardMaterial) {
         meta.colorHex = `#${mesh.material.color.getHexString()}`;
+        if (mesh.material.map && (mesh.material.transparent || mesh.material.alphaTest > 0)) {
+          mesh.castShadow = false;
+        }
       }
       mesh.name = origName || meta.id;
       mesh.userData = { ...mesh.userData, parentId: meta.id, partName: origName || meta.id, campusMeta: meta };
@@ -443,6 +446,7 @@ export class CampusSceneManager {
 
     // 外部精模若自带贴图（如 data/custom_models/），保留其原生贴图与色彩，仅确保单套 UV 时 aoMap 通道正确
     if (mat.map) {
+      mat.map.anisotropy = Math.max(mat.map.anisotropy || 1, 8);
       if (mat.aoMap) {
         mat.aoMap.channel = 0;
       }
@@ -464,6 +468,14 @@ export class CampusSceneManager {
       mat.roughness = Math.min(mat.roughness, 0.36);
       mat.metalness = Math.max(mat.metalness, 0.72);
       mat.envMapIntensity = 1.5;
+      mat.needsUpdate = true;
+      return mat;
+    }
+
+    if (hint.includes('plaque') || hint.includes('sign_plaque')) {
+      mat.roughness = Math.min(mat.roughness, 0.42);
+      mat.metalness = Math.max(mat.metalness, 0.18);
+      mat.envMapIntensity = 0.75;
       mat.needsUpdate = true;
       return mat;
     }

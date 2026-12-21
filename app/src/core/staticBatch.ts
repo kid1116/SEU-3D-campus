@@ -36,7 +36,11 @@ function materialKey(mat: THREE.Material): string {
     m.aoMap?.uuid ?? '',
     m.envMapIntensity ?? '',
     m.emissive?.getHexString() ?? '',
+    m.alphaMap?.uuid ?? '',
+    m.emissiveMap?.uuid ?? '',
     m.alphaTest,
+    mat.depthWrite ? 1 : 0,
+    mat.polygonOffset ? 1 : 0,
   ].join('|');
 }
 
@@ -88,6 +92,7 @@ export function buildBatches(meshes: THREE.Mesh[]): { batchCount: number; batche
 
   let batchedMeshes = 0;
   for (const group of groups.values()) {
+    if (group.meshes.length <= 1) continue;
     let vertices = 0;
     let indices = 0;
     for (const mesh of group.meshes) {
