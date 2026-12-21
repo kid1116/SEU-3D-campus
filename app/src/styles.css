@@ -627,3 +627,113 @@ body {
   border-color: #fde047 !important;
   z-index: 20;
 }
+
+.explore-hud {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  max-width: min(560px, calc(100% - 24px));
+}
+
+.explore-hud[hidden] {
+  display: none;
+}
+
+.bigmap-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bigmap-overlay[hidden] {
+  display: none;
+}
+
+.bigmap-card {
+  flex: 1;
+  background: #f8fafc;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.28);
+}
+
+.bigmap-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.bigmap-hint {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.bigmap-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: block;
+}
+
+.bigmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: #334155;
+  border-top: 1px solid #e2e8f0;
+}
+
+.bigmap-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.lg-building { background: #d5dbe3; border: 1px solid #8b97a6; }
+.lg-green { background: #b7d7a8; }
+.lg-water { background: #7eb6d9; }
+.lg-road { background: #c5ced8; }
+.lg-player { background: #dc2626; border-radius: 50%; }
+
+.player-map-marker {
+  position: absolute;
+  z-index: 40;
+  width: 28px;
+  height: 36px;
+  margin: 0;
+  background: #e23b32;
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #7f1d1d);
+  color: transparent;
+  font-size: 0;
+  pointer-events: none;
+}

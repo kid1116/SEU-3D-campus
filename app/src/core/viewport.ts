@@ -168,7 +168,7 @@ export class CampusViewport {
       sphere.center.y + dist * 0.75,
       sphere.center.z + dist * 0.7
     );
-    this.controls.update();
+    if (this.controls.enabled) this.controls.update();
   }
 
   public fitToPoints(points: THREE.Vector3[]): void {
@@ -270,7 +270,7 @@ export class CampusViewport {
     for (const listener of this.frameListeners) {
       listener(dt);
     }
-    this.controls.update();
+    if (this.controls.enabled) this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
 

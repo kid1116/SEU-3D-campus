@@ -26,6 +26,10 @@
           <button id="btn-export-json" class="btn">导出 JSON</button>
           <span class="divider"></span>
           <button id="btn-reset-view" class="btn">重置视角</button>
+          <span class="divider"></span>
+          <button id="btn-explore" class="btn btn-primary">第一人称探索</button>
+          <button id="btn-bigmap" class="btn">大地图 (M)</button>
+          <button id="btn-map-mode" class="btn">返回探索</button>
         </div>
       </header>
 
@@ -34,25 +38,6 @@
           <section class="panel-card">
             <div class="panel-title">图层管理</div>
             <div id="layer-list"></div>
-          </section>
-
-          <section class="panel-card">
-            <div class="panel-title">校园路径导航</div>
-            <div class="form-row">
-              <label for="nav-start">起点</label>
-              <input id="nav-start" class="text-input" list="nav-place-options" placeholder="输入或选择起点（如：南门）" />
-            </div>
-            <div class="form-row">
-              <label for="nav-end">终点</label>
-              <input id="nav-end" class="text-input" list="nav-place-options" placeholder="输入或选择终点（如：李文正图书馆）" />
-            </div>
-            <datalist id="nav-place-options"></datalist>
-            <div class="nav-btn-row">
-              <button id="btn-nav-go" class="btn btn-primary btn-sm">规划路径</button>
-              <button id="btn-nav-swap" class="btn btn-sm" title="交换起点与终点">⇅ 交换</button>
-              <button id="btn-nav-clear" class="btn btn-sm">清除</button>
-            </div>
-            <div id="nav-result" class="nav-result"></div>
           </section>
 
           <section class="panel-card">

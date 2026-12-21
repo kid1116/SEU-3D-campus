@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
 export type LightingPresetId = 'day' | 'sunset' | 'overcast' | 'night';
 
@@ -83,6 +84,9 @@ export class LightingManager {
   private elevationDeg = 48;
   private azimuthDeg = 145;
   private currentPreset: LightingPresetId = 'day';
+  private sky: Sky | null = null;
+  private exploreSky = false;
+  private readonly defaultFogDensity = 0.00038;
 
   constructor(scene: THREE.Scene) {
     this.scene = scene;
@@ -115,7 +119,8 @@ export class LightingManager {
     const preset = LIGHTING_PRESETS.find((p) => p.id === presetId) ?? LIGHTING_PRESETS[0];
     this.currentPreset = preset.id;
     this.scene.background = new THREE.Color(preset.background);
-    this.scene.fog = new THREE.FogExp2(preset.fogColor, 0.00038);
+    this.scene.fog = new THREE.FogExp2(preset.fogColor, this.defaultFogDensity);
+    this.refreshExploreSky();
     this.scene.environmentIntensity = preset.envIntensity;
 
     this.sunLight.color.set(preset.sunColor);
@@ -144,6 +149,62 @@ export class LightingManager {
     this.sunLight.position.set(x, y, z);
     this.sunLight.target.position.set(0, 0, 0);
     this.sunLight.target.updateMatrixWorld();
+    this.syncSkySun();
+  }
+
+  /** 第一人称探索时显示程序生成的晴朗蓝天；大地图和原始俯瞰仍用原来的背景色。 */
+  public setExploreSky(enabled: boolean): void {
+    if (this.exploreSky === enabled) return;
+    this.exploreSky = enabled;
+    this.refreshExploreSky();
+  }
+
+  public isExploreSkyVisible(): boolean {
+    return Boolean(this.sky?.visible);
+  }
+
+  private refreshExploreSky(): void {
+    const show = this.exploreSky && this.currentPreset === 'day';
+    if (show) {
+      if (!this.sky) {
+        this.sky = new Sky();
+        this.sky.scale.setScalar(9000);
+        this.sky.frustumCulled = false;
+        const uniforms = this.sky.material.uniforms;
+        uniforms.turbidity.value = 1.6;
+        uniforms.rayleigh.value = 3.2;
+        uniforms.mieCoefficient.value = 0.004;
+        uniforms.mieDirectionalG.value = 0.7;
+        // Sky 输出偏亮，ACES 色调映射后会洗成灰白。压低亮度并加强蓝色，保留晴朗蓝天。
+        this.sky.material.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            'gl_FragColor = vec4( retColor, 1.0 );',
+            'retColor = vec3(retColor.r * 0.08, retColor.g * 0.22, retColor.b * 0.72);\n\tgl_FragColor = vec4( retColor, 1.0 );'
+          );
+        };
+        this.scene.add(this.sky);
+      }
+      this.sky.visible = true;
+      this.syncSkySun();
+      if (this.scene.fog instanceof THREE.FogExp2) {
+        this.scene.fog.density = 0.00012;
+        this.scene.fog.color.set('#b9d7f2');
+      }
+      return;
+    }
+    if (this.sky) this.sky.visible = false;
+    const preset = LIGHTING_PRESETS.find((p) => p.id === this.currentPreset) ?? LIGHTING_PRESETS[0];
+    this.scene.background = new THREE.Color(preset.background);
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.density = this.defaultFogDensity;
+      this.scene.fog.color.set(preset.fogColor);
+    }
+  }
+
+  private syncSkySun(): void {
+    if (!this.sky) return;
+    const sun = this.sunLight.position.clone().sub(this.sunLight.target.position).normalize();
+    this.sky.material.uniforms.sunPosition.value.copy(sun);
   }
 
   public setShadowsEnabled(enabled: boolean): void {

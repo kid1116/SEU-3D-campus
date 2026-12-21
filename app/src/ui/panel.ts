@@ -246,8 +246,8 @@ export class CampusUI {
 
   public setNavEndpoint(role: 'start' | 'end', name: string): void {
     if (role === 'start') {
-      this.navStartInput.value = name;
-    } else {
+      if (this.navStartInput) this.navStartInput.value = name;
+    } else if (this.navEndInput) {
       this.navEndInput.value = name;
     }
   }
@@ -412,8 +412,6 @@ export class CampusUI {
         ${meta.roadWidth ? `<div class="kv-row"><span class="kv-key">道路宽度</span><span class="kv-val">${meta.roadWidth} 米</span></div>` : ''}
         ${meta.kind ? `<div class="kv-row"><span class="kv-key">子类型</span><span class="kv-val">${meta.kind}</span></div>` : ''}
         <div class="quick-nav-row">
-          <button id="btn-set-nav-start" class="btn btn-sm">设为导航起点</button>
-          <button id="btn-set-nav-end" class="btn btn-sm">设为导航终点</button>
         </div>
       </div>
 
@@ -453,14 +451,6 @@ export class CampusUI {
 
     document.getElementById('btn-focus-selected')?.addEventListener('click', () => {
       this.handlers.onFocusSelected();
-    });
-    document.getElementById('btn-set-nav-start')?.addEventListener('click', () => {
-      this.setNavEndpoint('start', meta.name);
-      this.showToast(`已将「${meta.name}」设为导航起点`);
-    });
-    document.getElementById('btn-set-nav-end')?.addEventListener('click', () => {
-      this.setNavEndpoint('end', meta.name);
-      this.showToast(`已将「${meta.name}」设为导航终点`);
     });
 
     const heightRange = document.getElementById('edit-height-range') as HTMLInputElement | null;

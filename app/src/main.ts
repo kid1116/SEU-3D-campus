@@ -5,6 +5,7 @@ import { SelectionManager } from './core/selector';
 import { LandmarkManager, type LandmarkItem } from './core/landmarks';
 import { CampusNavigationManager, type RouteResult } from './core/navigation';
 import { RouteRoamingController, type RoamingMode } from './core/roaming';
+import { ExploreController } from './core/explore';
 import { exportSceneJson, exportSceneToGlb, exportSceneToObj } from './core/exporter';
 import { CampusUI } from './ui/panel';
 import type { ActiveScenePointer, CampusSceneData, ExtensionPanel, PerformanceMetrics } from './types/scene';
@@ -70,7 +71,60 @@ function bootstrap(): void {
     if (roaming.isPlaying()) roaming.pause();
   });
 
+  const hud = document.createElement('div');
+  hud.className = 'explore-hud';
+  hud.hidden = true;
+  viewportContainer.appendChild(hud);
+
+  const refreshExploreUi = (): void => {
+    const state = explore.getState();
+    const exploreBtn = document.getElementById('btn-explore');
+    const mapBtn = document.getElementById('btn-bigmap');
+    if (exploreBtn) exploreBtn.textContent = state.active && !state.mapOpen ? '探索中' : '第一人称探索';
+    if (mapBtn) mapBtn.textContent = state.mapOpen ? '返回探索 (M)' : '大地图 (M)';
+    selector.setEnabled(!state.active || state.mapOpen);
+    hud.hidden = !state.active || state.mapOpen;
+    viewport.lighting.setExploreSky(state.active && !state.mapOpen);
+    hud.textContent = state.pointerLocked
+      ? 'WASD 移动 · Shift 加速 · 鼠标转动视角 · M 打开大地图'
+      : '点击画面锁定鼠标后可用鼠标转视角 · WASD 移动 · Shift 加速 · M 打开大地图';
+  };
+
+  const explore = new ExploreController(
+    viewport.camera,
+    viewport.controls,
+    viewport.scene,
+    viewport.renderer.domElement,
+    () => refreshExploreUi()
+  );
+  viewport.addFrameListener((dt) => {
+    explore.update(dt);
+  });
+
+  let enteredExploreOnce = false;
+  const enterExplore = (): void => {
+    roaming.stop();
+    explore.setSceneData(sceneManager.currentSceneData);
+    explore.enter();
+    enteredExploreOnce = true;
+  };
+
+  const loadCollisionWalkable = async (): Promise<void> => {
+    try {
+      const resp = await fetch('./data/processed/collision_walkable.json');
+      if (!resp.ok) return;
+      const data = await resp.json();
+      explore.setCollisionData(data);
+    } catch {
+      // 碰撞文件缺失时退回场景建筑轮廓
+    }
+  };
+
   const refreshAfterLoad = (summary: ReturnType<CampusSceneManager['loadSceneJson']>): void => {
+    void refreshAfterLoadAsync(summary);
+  };
+
+  const refreshAfterLoadAsync = async (summary: ReturnType<CampusSceneManager['loadSceneJson']>): Promise<void> => {
     viewport.setMetricsContext(summary.loadTimeMs, summary.totalObjects);
     viewport.fitToObject(sceneManager.root);
     const items = landmarks.rebuild(
@@ -83,6 +137,13 @@ function bootstrap(): void {
     const navPlaces = navigation.loadFromSceneData(sceneManager.currentSceneData);
     ui.updateNavPlaces(navPlaces);
     ui.renderRouteResult(null);
+    explore.setSceneData(sceneManager.currentSceneData);
+    await loadCollisionWalkable();
+    if (!enteredExploreOnce) {
+      enterExplore();
+    } else if (explore.isActive()) {
+      explore.enter();
+    }
   };
 
   const loadUrlWithFeedback = async (
@@ -260,6 +321,24 @@ function bootstrap(): void {
     onRoamSeek: (progress) => roaming.seek(progress),
   });
 
+  document.getElementById('btn-explore')?.addEventListener('click', () => {
+    if (!explore.isActive()) enterExplore();
+  });
+  document.getElementById('btn-bigmap')?.addEventListener('click', () => {
+    if (!explore.isActive()) enterExplore();
+    explore.toggleMap();
+  });
+  document.getElementById('btn-map-mode')?.addEventListener('click', () => {
+    if (!explore.isActive()) enterExplore();
+    else if (explore.isMapOpen()) explore.setMapOpen(false);
+    refreshExploreUi();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && explore.isMapOpen()) {
+      explore.setMapOpen(false);
+    }
+  });
+
   const api = {
     getMetrics: (): PerformanceMetrics => viewport.getMetrics(),
     getLandmarks: (): Array<{ id: string; name: string; isMajor: boolean; buildingId?: string | null }> =>
@@ -267,31 +346,40 @@ function bootstrap(): void {
     registerExtensionPanel: (ext: ExtensionPanel): void => ui.registerExtensionPanel(ext),
     loadUrl: (url: string, companionJson?: string): Promise<boolean> =>
       loadUrlWithFeedback(url, false, companionJson),
-    planRoute: (start: string, end: string): RouteResult => {
-      const route = navigation.planRoute(start, end);
-      ui.renderRouteResult(route);
-      roaming.setRoute(route, landmarks.getItems());
-      viewport.fitToPoints(route.pointsYUp);
-      return route;
+    planRoute: (_start: string, _end: string): RouteResult => {
+      roaming.setRoute(null, []);
+      navigation.clearRoute();
+      ui.renderRouteResult(null);
+      throw new Error('探索模式已关闭路径规划');
     },
     clearRoute: (): void => {
       roaming.setRoute(null, []);
       navigation.clearRoute();
       ui.renderRouteResult(null);
     },
-    startRoaming: (mode: RoamingMode = 'follow', speed = 1): void => {
-      roaming.setMode(mode);
-      roaming.setSpeed(speed);
-      roaming.play();
+    startRoaming: (_mode: RoamingMode = 'follow', _speed = 1): void => {
+      roaming.stop();
     },
     stopRoaming: (): void => roaming.stop(),
-    startWalkthrough: (mode: RoamingMode = 'follow', speed = 1): void => {
-      roaming.setMode(mode);
-      roaming.setSpeed(speed);
-      roaming.play();
+    startWalkthrough: (_mode: RoamingMode = 'follow', _speed = 1): void => {
+      roaming.stop();
     },
     stopWalkthrough: (): void => roaming.stop(),
     getWalkthroughState: () => roaming.getState(),
+    startExplore: (): void => enterExplore(),
+    stopExplore: (): void => {
+      explore.exit();
+      viewport.fitToObject(sceneManager.root);
+      refreshExploreUi();
+    },
+    toggleBigMap: (): void => {
+      if (!explore.isActive()) enterExplore();
+      explore.toggleMap();
+    },
+    getExploreState: () => ({ ...explore.getState(), collisionSource: explore.getCollisionSource() }),
+    get mode() { return explore.getContractState().mode; },
+    get player() { return explore.getContractState().player; },
+    get speed_mps() { return explore.getContractState().speed_mps; },
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
 

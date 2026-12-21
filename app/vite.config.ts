@@ -24,7 +24,7 @@ const MIME_MAP: Record<string, string> = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
-const RELEASE_ASSETS = ['active_scene.json', 'campus_scene.json', 'campus_scene.glb', 'road_graph.json'];
+const RELEASE_ASSETS = ['active_scene.json', 'campus_scene.json', 'campus_scene.glb', 'road_graph.json', 'collision_walkable.json'];
 
 // 仅打包运行时实际引用的 HDRI 与 PBR 贴图（Poly Haven 使用合并 arm 图，避免冗余 ao/rough 增大体积）
 const RUNTIME_TEXTURES = [

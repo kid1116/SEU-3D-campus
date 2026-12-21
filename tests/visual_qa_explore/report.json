@@ -1,0 +1,213 @@
+{
+  "steps": [
+    {
+      "name": "initial",
+      "value": {
+        "mode": "explore",
+        "player": {
+          "x": -101.01,
+          "y": -640,
+          "heading_deg": 0
+        },
+        "speed_mps": 0,
+        "explore": {
+          "active": true,
+          "mapOpen": false,
+          "pointerLocked": false,
+          "x": -101.01,
+          "y": -640,
+          "yawDeg": 0,
+          "speed": 0,
+          "collisionSource": "collision_walkable"
+        },
+        "metrics": {
+          "fps": 1,
+          "drawCalls": 930,
+          "triangles": 33499,
+          "loadTimeMs": 321,
+          "objectCount": 1609
+        }
+      }
+    },
+    {
+      "name": "walk_north",
+      "value": {
+        "dt_s": 2.718,
+        "dist_m": 0.67,
+        "implied_mps": 0.247,
+        "before": {
+          "x": -101.01,
+          "y": -640,
+          "heading_deg": 0
+        },
+        "during": {
+          "mode": "explore",
+          "player": {
+            "x": -101.01,
+            "y": -639.33,
+            "heading_deg": 0
+          },
+          "speed_mps": 1.35,
+          "explore": {
+            "active": true,
+            "mapOpen": false,
+            "pointerLocked": false,
+            "x": -101.01,
+            "y": -639.33,
+            "yawDeg": 0,
+            "speed": 1.35,
+            "collisionSource": "collision_walkable"
+          },
+          "metrics": {
+            "fps": 2,
+            "drawCalls": 929,
+            "triangles": 33407,
+            "loadTimeMs": 321,
+            "objectCount": 1609
+          }
+        },
+        "after": {
+          "x": -101.01,
+          "y": -639.33,
+          "heading_deg": 0
+        },
+        "speed_during": 1.35
+      }
+    },
+    {
+      "name": "run_shift",
+      "value": {
+        "dt_s": 2.013,
+        "dist_m": 1.2,
+        "implied_mps": 0.596,
+        "speed_during": 3,
+        "after": {
+          "x": -101.01,
+          "y": -638.13,
+          "heading_deg": 0
+        }
+      }
+    },
+    {
+      "name": "walk_south_toward_gate",
+      "value": {
+        "before": {
+          "x": -101.01,
+          "y": -638.13,
+          "heading_deg": 0
+        },
+        "after": {
+          "x": -101.01,
+          "y": -641.63,
+          "heading_deg": 0
+        },
+        "moved": 3.5
+      }
+    },
+    {
+      "name": "walk_south_more",
+      "value": {
+        "after": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "moved": 2.57
+      }
+    },
+    {
+      "name": "map_open",
+      "value": {
+        "before": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "map": {
+          "mode": "map",
+          "player": {
+            "x": -101.01,
+            "y": -644.2,
+            "heading_deg": 0
+          },
+          "speed_mps": 0,
+          "explore": {
+            "active": true,
+            "mapOpen": true,
+            "pointerLocked": false,
+            "x": -101.01,
+            "y": -644.2,
+            "yawDeg": 0,
+            "speed": 0,
+            "collisionSource": "collision_walkable"
+          },
+          "metrics": {
+            "fps": 1,
+            "drawCalls": 1636,
+            "triangles": 51446,
+            "loadTimeMs": 321,
+            "objectCount": 1609
+          }
+        }
+      }
+    },
+    {
+      "name": "map_wasd_ignored",
+      "value": {
+        "before": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "after": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "mode": "map"
+      }
+    },
+    {
+      "name": "route",
+      "value": {
+        "ok": true,
+        "keys": [
+          "start",
+          "end",
+          "totalDistanceM",
+          "walkMinutes",
+          "bikeMinutes",
+          "roadNames",
+          "pointsYUp"
+        ],
+        "distance": null,
+        "points": 43
+      }
+    },
+    {
+      "name": "return_explore",
+      "value": {
+        "beforeMap": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "after": {
+          "x": -101.01,
+          "y": -644.2,
+          "heading_deg": 0
+        },
+        "mode": "explore",
+        "delta_m": 0,
+        "heading_delta": 0
+      }
+    },
+    {
+      "name": "esc_close_map",
+      "value": {
+        "opened_mode": "map",
+        "after_esc_mode": "explore"
+      }
+    }
+  ]
+}

@@ -127,12 +127,18 @@ export class SelectionManager {
     this.highlightOutlines = [];
   }
 
+  private enabled = true;
+
+  public setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+  }
+
   private readonly handlePointerDown = (e: PointerEvent): void => {
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
   };
 
   private readonly handlePointerUp = (e: PointerEvent): void => {
-    if (e.button !== 0) return;
+    if (!this.enabled || e.button !== 0) return;
     const dist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
     if (dist > 5) return; // 拖动相机时不触发拾取
 
