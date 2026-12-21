@@ -1,0 +1,134 @@
+name: CI - Tests, Scene Validation & Build
+
+on:
+  push:
+    branches: [main, explore]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-tests-and-scene-validation:
+    name: Linux - Python Tests & Campus Scene Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip numpy
+
+      - name: Run Python offline regression & quality overhaul tests
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run real campus scene geometry & OBJ/GLB validation
+        run: |
+          python tests/run_validation.py \
+            --scene data/processed/campus_scene.json \
+            --glb data/processed/campus_scene.glb \
+            --obj data/processed/campus_scene.obj \
+            --dataset-id seu-jiulonghu-full \
+            --label ci-linux \
+            --repeats 1
+
+      - name: Run campus navigation geometric audit summary
+        run: |
+          python -c "
+          import json, sys
+          sys.path.insert(0, 'tests')
+          from validators.navigation_audit import audit_navigation
+          scene = json.load(open('data/processed/campus_scene.json', encoding='utf-8'))
+          rep = audit_navigation(scene)
+          print('Navigation audit summary:', json.dumps({
+              k: rep[k] for k in (
+                  'landmark_pairs_total',
+                  'landmark_pairs_reachable',
+                  'access_building_pierce_count',
+                  'access_water_pierce_count',
+                  'edge_building_pierce_count',
+                  'edge_water_pierce_count',
+                  'high_detour_pair_count',
+                  'buildings_with_entrances',
+                  'building_height_breakdown',
+              )
+          }, ensure_ascii=False, indent=2))
+          "
+
+  frontend-typecheck-and-build:
+    name: Linux - TypeScript Check & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies, typecheck & build
+        working-directory: app
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+
+  windows-python-and-electron-packaging:
+    name: Windows - Python Compat & Electron Packaging Test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify Python offline tests on Windows (resource compatibility)
+        run: |
+          python -m pip install --upgrade pip numpy
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      - name: Build web dist
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Electron & package Windows portable + NSIS
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-save electron@33.2.0 electron-builder@25.1.8
+          npx electron-builder --win portable nsis --publish never
+
+      - name: Verify Windows packaged artifacts exist and are non-empty
+        shell: pwsh
+        run: |
+          $exes = Get-ChildItem -Path app/release -Filter *.exe
+          if ($exes.Count -lt 2) {
+            throw "Expected both portable and NSIS .exe artifacts, found $($exes.Count)"
+          }
+          foreach ($f in $exes) {
+            if ($f.Length -lt 10MB) {
+              throw "Packaged artifact $($f.Name) unexpectedly small ($($f.Length) bytes)"
+            }
+            Write-Host "Verified artifact: $($f.Name) ($([math]::Round($f.Length / 1MB, 1)) MB)"
+          }

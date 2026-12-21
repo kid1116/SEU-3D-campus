@@ -23,7 +23,7 @@ REQUIRED_TOP_KEYS = (
     "green",
 )
 
-SUPPORTED_SCHEMA_VERSIONS = ("0.1", "0.2", "0.3")
+SUPPORTED_SCHEMA_VERSIONS = ("0.1", "0.2", "0.3", "0.4")
 
 VALID_LANDMARK_CATEGORIES = {
     "library",
@@ -162,6 +162,46 @@ def _polygons_overlap(poly_a: list[tuple[float, float]], poly_b: list[tuple[floa
     return False
 
 
+
+def _point_distance_to_polygon(x: float, y: float, poly: list[tuple[float, float]]) -> float:
+    """Planar distance from a point to a polygon outline. Inside counts as 0."""
+    if len(poly) < 3:
+        return math.inf
+    if _point_in_polygon((x, y), poly):
+        return 0.0
+    best = math.inf
+    n = len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        bx, by = poly[(i + 1) % n]
+        dx, dy = bx - ax, by - ay
+        length2 = dx * dx + dy * dy
+        t = 0.0 if length2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / length2))
+        best = min(best, math.hypot(x - (ax + t * dx), y - (ay + t * dy)))
+    return best
+
+
+def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    pts = sorted(set((float(p[0]), float(p[1])) for p in points))
+    if len(pts) <= 2:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: list[tuple[float, float]] = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    upper: list[tuple[float, float]] = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
 def _point_distance_to_bbox(x: float, y: float, bb: tuple[float, float, float, float]) -> float:
     dx = max(bb[0] - x, 0.0, x - bb[2])
     dy = max(bb[1] - y, 0.0, y - bb[3])
@@ -226,6 +266,7 @@ def validate_scene_dict(
     seen_ids: set[str] = set()
     building_polys: list[tuple[str, list[tuple[float, float]], tuple[float, float, float, float]]] = []
     building_bbox_by_id: dict[str, tuple[float, float, float, float]] = {}
+    building_outline_by_id: dict[str, list[tuple[float, float]]] = {}
     out_of_bounds_count = 0
 
     def _check_points_in_bounds(fid: str, pts: list[tuple[float, float]]) -> None:
@@ -287,6 +328,18 @@ def validate_scene_dict(
         bb = _bbox_of_pts(pts)
         building_polys.append((fid, pts, bb))
         building_bbox_by_id[fid] = bb
+        outline = list(pts)
+        style = b.get("style") if isinstance(b.get("style"), dict) else {}
+        pair = style.get("pair_polygon") if isinstance(style, dict) else None
+        if isinstance(pair, list) and len(pair) >= 3:
+            pair_pts = []
+            for q in pair:
+                if isinstance(q, (list, tuple)) and len(q) >= 2:
+                    pair_pts.append((float(q[0]), float(q[1])))
+            if len(pair_pts) >= 3:
+                # Paired gatehouses: distance is to the convex hull of both wings.
+                outline = _convex_hull(list(pts) + pair_pts)
+        building_outline_by_id[fid] = outline
 
     # Building 2D overlaps
     overlap_pairs: list[tuple[str, str]] = []
@@ -435,7 +488,11 @@ def validate_scene_dict(
                         report.add_error(f"Landmark '{lid}' references missing building_id '{bid}'.")
                     else:
                         linked_landmarks += 1
-                        drift = _point_distance_to_bbox(lx, ly, building_bbox_by_id[bid])
+                        outline = building_outline_by_id.get(bid)
+                        if outline:
+                            drift = _point_distance_to_polygon(lx, ly, outline)
+                        else:
+                            drift = _point_distance_to_bbox(lx, ly, building_bbox_by_id[bid])
                         if drift > landmark_building_max_drift_m:
                             report.add_error(
                                 f"Landmark '{lid}' ({lm.get('name')}) is {drift:.1f}m away from linked building '{bid}' "

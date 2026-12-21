@@ -9,7 +9,11 @@ Strict metric-consistency rule:
 from __future__ import annotations
 
 import json
-import resource
+import sys
+try:
+    import resource
+except ImportError:  # Windows does not ship the Unix `resource` module
+    resource = None  # type: ignore[assignment]
 import time
 import tracemalloc
 from datetime import datetime, timezone
@@ -36,6 +40,45 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "fps_avg": "higher",
     "fps_p5": "higher",
 }
+
+
+
+def _get_process_max_rss_mb() -> float | None:
+    """Return peak resident set size in MiB across Linux, macOS, and Windows."""
+    if resource is not None:
+        raw = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        # macOS reports ru_maxrss in bytes; Linux reports kilobytes.
+        if sys.platform == "darwin":
+            return round(raw / (1024.0 * 1024.0), 2)
+        return round(raw / 1024.0, 2)
+
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            counters = PROCESS_MEMORY_COUNTERS()
+            counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
+            h_proc = ctypes.windll.kernel32.GetCurrentProcess()
+            if ctypes.windll.psapi.GetProcessMemoryInfo(h_proc, ctypes.byref(counters), counters.cb):
+                return round(counters.PeakWorkingSetSize / (1024.0 * 1024.0), 2)
+        except Exception:
+            return None
+    return None
 
 
 def run_offline_benchmark(
@@ -89,7 +132,7 @@ def run_offline_benchmark(
         s = sorted(vals)
         return round(s[len(s) // 2], 4)
 
-    max_rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    max_rss_mb = _get_process_max_rss_mb()
     peak_tracemalloc_mb = round(max(scene_peak_bytes, glb_peak_bytes) / (1024 * 1024), 4)
 
     metrics: dict[str, Any] = {
@@ -100,7 +143,7 @@ def run_offline_benchmark(
         "obj_bytes": obj_p.stat().st_size if (obj_p and obj_p.exists()) else None,
         "obj_validate_ms": _median(obj_times),
         "peak_tracemalloc_mb": peak_tracemalloc_mb,
-        "process_max_rss_mb": round(max_rss_kb / 1024.0, 2),
+        "process_max_rss_mb": max_rss_mb,
         "vertex_count": glb_report.metrics.get("vertex_count") if glb_report else None,
         "triangle_count": glb_report.metrics.get("triangle_count") if glb_report else None,
         "node_count": glb_report.metrics.get("node_count") if glb_report else None,

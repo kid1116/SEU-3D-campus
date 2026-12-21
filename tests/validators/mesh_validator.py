@@ -156,6 +156,177 @@ def _aabb_overlap_3d(min_a: list[float], max_a: list[float], min_b: list[float],
     return True
 
 
+
+
+def _segments_intersect_triangles(
+    seg_p0: np.ndarray,
+    seg_p1: np.ndarray,
+    tri_v0: np.ndarray,
+    tri_v1: np.ndarray,
+    tri_v2: np.ndarray,
+    *,
+    eps: float = 1e-4,
+    interior_margin: float = 1e-3,
+) -> bool:
+    """Return True if any segment (seg_p0->seg_p1) strictly pierces any triangle interior."""
+    if len(seg_p0) == 0 or len(tri_v0) == 0:
+        return False
+    seg_dir = seg_p1 - seg_p0  # (S, 3)
+    e1 = tri_v1 - tri_v0  # (T, 3)
+    e2 = tri_v2 - tri_v0  # (T, 3)
+
+    # Precompute AABBs for segments and triangles to prune quickly
+    s_min = np.minimum(seg_p0, seg_p1)
+    s_max = np.maximum(seg_p0, seg_p1)
+    t_min = np.minimum(np.minimum(tri_v0, tri_v1), tri_v2)
+    t_max = np.maximum(np.maximum(tri_v0, tri_v1), tri_v2)
+
+    # Broadcast overlap matrix (S, T)
+    ov = (
+        (s_max[:, None, 0] >= t_min[None, :, 0] - eps)
+        & (s_min[:, None, 0] <= t_max[None, :, 0] + eps)
+        & (s_max[:, None, 1] >= t_min[None, :, 1] - eps)
+        & (s_min[:, None, 1] <= t_max[None, :, 1] + eps)
+        & (s_max[:, None, 2] >= t_min[None, :, 2] - eps)
+        & (s_min[:, None, 2] <= t_max[None, :, 2] + eps)
+    )
+    si, ti = np.nonzero(ov)
+    if len(si) == 0:
+        return False
+
+    d = seg_dir[si]
+    v0 = tri_v0[ti]
+    ee1 = e1[ti]
+    ee2 = e2[ti]
+    pvec = np.cross(d, ee2)
+    det = np.einsum("ij,ij->i", ee1, pvec)
+    valid = np.abs(det) > 1e-8
+    if not np.any(valid):
+        return False
+
+    si = si[valid]
+    det = det[valid]
+    d = d[valid]
+    v0 = v0[valid]
+    ee1 = ee1[valid]
+    ee2 = ee2[valid]
+    pvec = pvec[valid]
+
+    inv_det = 1.0 / det
+    tvec = seg_p0[si] - v0
+    u = np.einsum("ij,ij->i", tvec, pvec) * inv_det
+    qvec = np.cross(tvec, ee1)
+    v = np.einsum("ij,ij->i", d, qvec) * inv_det
+    t = np.einsum("ij,ij->i", ee2, qvec) * inv_det
+
+    # Strict interior piercing (excludes shared boundary vertices/edges/coplanar touching)
+    hit = (
+        (u > interior_margin)
+        & (v > interior_margin)
+        & (u + v < 1.0 - interior_margin)
+        & (t > interior_margin)
+        & (t < 1.0 - interior_margin)
+    )
+    return bool(np.any(hit))
+
+
+def _point_strictly_inside_closed_mesh(
+    point: np.ndarray,
+    tri_v0: np.ndarray,
+    tri_v1: np.ndarray,
+    tri_v2: np.ndarray,
+) -> bool:
+    """Odd-even +X ray-casting test with slight irrational direction perturbation."""
+    ray_dir = np.array([1.0, 0.13719, 0.07311], dtype=np.float64)
+    e1 = tri_v1 - tri_v0
+    e2 = tri_v2 - tri_v0
+    pvec = np.cross(ray_dir[None, :], e2)
+    det = np.einsum("ij,ij->i", e1, pvec)
+    valid = np.abs(det) > 1e-9
+    if not np.any(valid):
+        return False
+    inv_det = 1.0 / det[valid]
+    tvec = point[None, :] - tri_v0[valid]
+    u = np.einsum("ij,ij->i", tvec, pvec[valid]) * inv_det
+    qvec = np.cross(tvec, e1[valid])
+    v = np.einsum("ij,ij->i", np.broadcast_to(ray_dir, qvec.shape), qvec) * inv_det
+    t = np.einsum("ij,ij->i", e2[valid], qvec) * inv_det
+    hits = (t > 1e-4) & (u >= 0.0) & (v >= 0.0) & (u + v <= 1.0)
+    return (int(np.sum(hits)) % 2) == 1
+
+
+def _mesh_pair_true_interpenetration(
+    pos_a: np.ndarray,
+    tris_a: np.ndarray,
+    pos_b: np.ndarray,
+    tris_b: np.ndarray,
+    *,
+    aabb_tol: float = 0.05,
+) -> str:
+    """Classify two 3D AABB-overlapping meshes into:
+    - 'true_interpenetration': meshes genuinely penetrate each other's interior
+    - 'touching_or_adjacent': AABBs overlap by <= aabb_tol or only touch at boundary
+    - 'aabb_false_positive': 3D AABBs overlap but actual triangles do not intersect
+    """
+    min_a, max_a = pos_a.min(axis=0), pos_a.max(axis=0)
+    min_b, max_b = pos_b.min(axis=0), pos_b.max(axis=0)
+    overlap_depth = np.minimum(max_a, max_b) - np.maximum(min_a, min_b)
+    if float(np.min(overlap_depth)) <= aabb_tol:
+        return "touching_or_adjacent"
+
+    # Extract triangles inside the intersection box of the two AABBs
+    ov_min = np.maximum(min_a, min_b) - 1e-3
+    ov_max = np.minimum(max_a, max_b) + 1e-3
+
+    def _filter_tris(pos: np.ndarray, tris: np.ndarray):
+        v0, v1, v2 = pos[tris[:, 0]], pos[tris[:, 1]], pos[tris[:, 2]]
+        tmin = np.minimum(np.minimum(v0, v1), v2)
+        tmax = np.maximum(np.maximum(v0, v1), v2)
+        mask = np.all((tmax >= ov_min) & (tmin <= ov_max), axis=1)
+        return v0[mask], v1[mask], v2[mask]
+
+    av0, av1, av2 = _filter_tris(pos_a, tris_a)
+    bv0, bv1, bv2 = _filter_tris(pos_b, tris_b)
+
+    if len(av0) == 0 or len(bv0) == 0:
+        # Check containment (one mesh completely inside the other without crossing edges)
+        all_bv0, all_bv1, all_bv2 = pos_b[tris_b[:, 0]], pos_b[tris_b[:, 1]], pos_b[tris_b[:, 2]]
+        if _point_strictly_inside_closed_mesh(pos_a.mean(axis=0), all_bv0, all_bv1, all_bv2):
+            return "true_interpenetration"
+        all_av0, all_av1, all_av2 = pos_a[tris_a[:, 0]], pos_a[tris_a[:, 1]], pos_a[tris_a[:, 2]]
+        if _point_strictly_inside_closed_mesh(pos_b.mean(axis=0), all_av0, all_av1, all_av2):
+            return "true_interpenetration"
+        return "aabb_false_positive"
+
+    # Build unique edges for candidate triangles of A and B
+    edges_a_p0 = np.concatenate([av0, av1, av2], axis=0)
+    edges_a_p1 = np.concatenate([av1, av2, av0], axis=0)
+    if _segments_intersect_triangles(edges_a_p0, edges_a_p1, bv0, bv1, bv2):
+        return "true_interpenetration"
+
+    edges_b_p0 = np.concatenate([bv0, bv1, bv2], axis=0)
+    edges_b_p1 = np.concatenate([bv1, bv2, bv0], axis=0)
+    if _segments_intersect_triangles(edges_b_p0, edges_b_p1, av0, av1, av2):
+        return "true_interpenetration"
+
+    # Check if any vertex inside overlap box is strictly inside the other mesh
+    cand_pts_a = pos_a[np.all((pos_a >= ov_min) & (pos_a <= ov_max), axis=1)]
+    if len(cand_pts_a) > 0:
+        all_bv0, all_bv1, all_bv2 = pos_b[tris_b[:, 0]], pos_b[tris_b[:, 1]], pos_b[tris_b[:, 2]]
+        for pt in cand_pts_a[:8]:
+            if _point_strictly_inside_closed_mesh(pt, all_bv0, all_bv1, all_bv2):
+                return "true_interpenetration"
+
+    cand_pts_b = pos_b[np.all((pos_b >= ov_min) & (pos_b <= ov_max), axis=1)]
+    if len(cand_pts_b) > 0:
+        all_av0, all_av1, all_av2 = pos_a[tris_a[:, 0]], pos_a[tris_a[:, 1]], pos_a[tris_a[:, 2]]
+        for pt in cand_pts_b[:8]:
+            if _point_strictly_inside_closed_mesh(pt, all_av0, all_av1, all_av2):
+                return "true_interpenetration"
+
+    return "aabb_false_positive"
+
+
 def _build_node_category_map(gltf: dict[str, Any]) -> dict[int, str]:
     nodes = gltf.get("nodes", [])
     cat_map: dict[int, str] = {}
@@ -266,7 +437,7 @@ def _validate_gltf_structure(
     total_boundary_edges_buildings = 0
     flipped_buildings = 0
     flipped_ground_meshes = 0
-    building_aabbs: list[tuple[str, list[float], list[float]]] = []
+    building_aabbs: list[tuple[str, str, list[float], list[float], np.ndarray, np.ndarray]] = []
     global_min = np.array([np.inf, np.inf, np.inf], dtype=np.float64)
     global_max = np.array([-np.inf, -np.inf, -np.inf], dtype=np.float64)
 
@@ -364,7 +535,7 @@ def _validate_gltf_structure(
                         f"Building '{node_name}' has {stats['winding_conflicts']} inconsistent edge windings."
                     )
                 parent_key = str((node.get("extras") or {}).get("parent_id") or node_name)
-                building_aabbs.append((parent_key, stats["bbox_min"], stats["bbox_max"]))
+                building_aabbs.append((parent_key, node_name, stats["bbox_min"], stats["bbox_max"], pos, indices.reshape(-1, 3)))
             elif cat in ("roads", "water", "green"):
                 if stats["upward_normal_ratio"] < 0.99:
                     flipped_ground_meshes += 1
@@ -373,15 +544,34 @@ def _validate_gltf_structure(
                         f"(upward_ratio={stats['upward_normal_ratio']:.3f})."
                     )
 
-    # Check 3D AABB overlaps between buildings
+    # Check 3D AABB overlaps between buildings and classify true interpenetration vs AABB false positives
     overlap_3d = 0
+    pair_classification: dict[tuple[str, str], str] = {}
+    severity_rank = {"aabb_false_positive": 0, "touching_or_adjacent": 1, "true_interpenetration": 2}
     for i in range(len(building_aabbs)):
-        name_a, min_a, max_a = building_aabbs[i]
+        name_a, _node_a, min_a, max_a, pos_a, tris_a = building_aabbs[i]
         for j in range(i + 1, len(building_aabbs)):
-            name_b, min_b, max_b = building_aabbs[j]
+            name_b, _node_b, min_b, max_b, pos_b, tris_b = building_aabbs[j]
             if name_a != name_b and _aabb_overlap_3d(min_a, max_a, min_b, max_b):
                 overlap_3d += 1
+                pair_key = (name_a, name_b) if name_a < name_b else (name_b, name_a)
+                # Only upgrade classification if not already proven true_interpenetration
+                if pair_classification.get(pair_key) != "true_interpenetration":
+                    cls = _mesh_pair_true_interpenetration(pos_a, tris_a, pos_b, tris_b)
+                    prev = pair_classification.get(pair_key)
+                    if prev is None or severity_rank[cls] > severity_rank[prev]:
+                        pair_classification[pair_key] = cls
                 report.add_warning(f"3D AABB overlap between buildings '{name_a}' and '{name_b}'.")
+
+    true_interpenetration_pairs = sorted(
+        k for k, v in pair_classification.items() if v == "true_interpenetration"
+    )
+    touching_pairs = sorted(
+        k for k, v in pair_classification.items() if v == "touching_or_adjacent"
+    )
+    aabb_false_positive_pairs = sorted(
+        k for k, v in pair_classification.items() if v == "aabb_false_positive"
+    )
 
     span = (global_max - global_min) if np.all(np.isfinite(global_min)) else np.zeros(3)
     if np.all(np.isfinite(global_min)) and max(span[0], span[2]) < 1.0:
@@ -397,6 +587,11 @@ def _validate_gltf_structure(
         "flipped_buildings": flipped_buildings,
         "flipped_ground_meshes": flipped_ground_meshes,
         "building_3d_aabb_overlaps": overlap_3d,
+        "building_aabb_overlap_unique_pairs": len(pair_classification),
+        "building_true_interpenetration_pairs": len(true_interpenetration_pairs),
+        "building_touching_pairs": len(touching_pairs),
+        "building_aabb_false_positive_pairs": len(aabb_false_positive_pairs),
+        "building_true_interpenetration_examples": [f"{a} <-> {b}" for a, b in true_interpenetration_pairs[:20]],
         "meshes_with_uv": meshes_with_uv,
         "building_uv_coverage_ratio": round(building_uv_prim_count / building_prim_count, 4) if building_prim_count else 0.0,
         "categories_present": sorted(categories_present),
@@ -468,8 +663,11 @@ def validate_obj_file(path: str | Path, expected_up_axis: str = "z") -> Validati
         if not tris_list:
             continue
         idx_arr = np.asarray(tris_list, dtype=np.int64).ravel()
+        # Slice only vertices referenced by this group so np.unique does not reprocess global vertices
+        used_verts, local_idx = np.unique(idx_arr, return_inverse=True)
+        local_pos = pos[used_verts]
         is_building = grp.startswith("buildings") or "building" in grp.lower()
-        stats = _analyze_triangle_mesh(pos, idx_arr, is_closed_solid=is_building, up_axis=expected_up_axis)
+        stats = _analyze_triangle_mesh(local_pos, local_idx, is_closed_solid=is_building, up_axis=expected_up_axis)
         total_tris += stats["triangle_count"]
         total_degen += stats["degenerate_triangles"]
         if is_building and stats["boundary_edges"] > 0:

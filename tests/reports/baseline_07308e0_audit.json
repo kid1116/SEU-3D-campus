@@ -1,0 +1,586 @@
+{
+  "commit": "07308e0",
+  "timings_ms": {
+    "scene_validate_ms": 63.9,
+    "glb_validate_ms": 1032.8,
+    "obj_validate_ms": 1014.0,
+    "nav_audit_ms": 334.6
+  },
+  "scene": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "metrics": {
+      "schema_version": "0.3",
+      "building_count": 241,
+      "road_count": 461,
+      "water_count": 7,
+      "green_count": 108,
+      "building_overlap_pairs": 0,
+      "out_of_bounds_features": 0,
+      "has_campus_boundary": true,
+      "campus_boundary_area_m2": 2459323.34,
+      "gate_count": 5,
+      "landmark_count": 31,
+      "linked_landmark_count": 26,
+      "transit_landmark_count": 2
+    }
+  },
+  "glb": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 468,
+    "metrics": {
+      "node_count": 1854,
+      "mesh_count": 1609,
+      "vertex_count": 152610,
+      "triangle_count": 50870,
+      "degenerate_triangles": 0,
+      "building_boundary_edges": 0,
+      "flipped_buildings": 0,
+      "flipped_ground_meshes": 0,
+      "building_3d_aabb_overlaps": 468,
+      "building_aabb_overlap_unique_pairs": 103,
+      "building_true_interpenetration_pairs": 1,
+      "building_touching_pairs": 0,
+      "building_aabb_false_positive_pairs": 102,
+      "building_true_interpenetration_examples": [
+        "osm:way/300020024 <-> osm:way/300020030"
+      ],
+      "meshes_with_uv": 1609,
+      "building_uv_coverage_ratio": 1.0,
+      "categories_present": [
+        "buildings",
+        "green",
+        "roads",
+        "water"
+      ],
+      "bbox_min": [
+        -1104.5135498046875,
+        0.0,
+        -1060.46142578125
+      ],
+      "bbox_max": [
+        1066.462158203125,
+        27.899999618530273,
+        905.1079711914062
+      ]
+    }
+  },
+  "obj": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "metrics": {
+      "vertex_count": 152610,
+      "triangle_count": 50870,
+      "group_count": 1609,
+      "degenerate_triangles": 0,
+      "bbox_min": [
+        -1104.5135,
+        -905.108,
+        0.0
+      ],
+      "bbox_max": [
+        1066.4622,
+        1060.4614,
+        27.9
+      ]
+    }
+  },
+  "navigation_audit": {
+    "landmark_count": 31,
+    "landmark_pairs_total": 465,
+    "landmark_pairs_reachable": 465,
+    "same_snap_node_pairs": [
+      {
+        "from": "焦廷标馆",
+        "to": "圆形报告厅",
+        "shared_node": "n744",
+        "euclid_m": 52.0,
+        "planned_m": 89.05
+      },
+      {
+        "from": "教学楼7",
+        "to": "教学楼3",
+        "shared_node": "n180",
+        "euclid_m": 75.29,
+        "planned_m": 127.77
+      },
+      {
+        "from": "教学楼7",
+        "to": "教学楼5",
+        "shared_node": "n180",
+        "euclid_m": 51.22,
+        "planned_m": 51.37
+      },
+      {
+        "from": "教学楼3",
+        "to": "教学楼5",
+        "shared_node": "n180",
+        "euclid_m": 81.3,
+        "planned_m": 84.86
+      }
+    ],
+    "access_building_pierce_count": 3,
+    "access_building_pierces": [
+      {
+        "landmark_id": "lm:13",
+        "landmark_name": "教学楼3",
+        "snap_node": "n180",
+        "snap_dist_m": 80.63,
+        "pierced_building_id": "osm:way/299961591",
+        "pierced_building_name": "教学楼5",
+        "pierce_m": 38.79
+      },
+      {
+        "landmark_id": "lm:14",
+        "landmark_name": "教学楼4",
+        "snap_node": "n691",
+        "snap_dist_m": 23.33,
+        "pierced_building_id": "osm:way/299961615",
+        "pierced_building_name": "教学楼2",
+        "pierce_m": 2.62
+      },
+      {
+        "landmark_id": "lm:21",
+        "landmark_name": "教学楼8",
+        "snap_node": "n693",
+        "snap_dist_m": 38.1,
+        "pierced_building_id": "osm:way/299961595",
+        "pierced_building_name": "教学楼6",
+        "pierce_m": 5.13
+      }
+    ],
+    "access_water_pierce_count": 2,
+    "access_water_pierces": [
+      {
+        "landmark_id": "lm:1",
+        "landmark_name": "九龙湖",
+        "snap_node": "n216",
+        "pierced_water_id": "osm:way/332131128",
+        "pierced_water_name": "九龙湖",
+        "pierce_m": 43.93
+      },
+      {
+        "landmark_id": "lm:2",
+        "landmark_name": "月牙湾",
+        "snap_node": "n415",
+        "pierced_water_id": "osm:way/332132208",
+        "pierced_water_name": "月牙湾",
+        "pierce_m": 3.48
+      }
+    ],
+    "edge_building_pierce_count": 23,
+    "edge_building_pierces_sample": [
+      {
+        "edge_id": "e7",
+        "road_type": "primary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 124.86
+      },
+      {
+        "edge_id": "e8",
+        "road_type": "primary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 22.68
+      },
+      {
+        "edge_id": "e9",
+        "road_type": "secondary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 11.55
+      },
+      {
+        "edge_id": "e217",
+        "road_type": "unclassified",
+        "building_id": "gate_struct:west",
+        "building_name": "九龙湖校区西门",
+        "pierce_m": 5.2
+      },
+      {
+        "edge_id": "e354",
+        "road_type": "secondary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 9.57
+      },
+      {
+        "edge_id": "e359",
+        "road_type": "secondary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 11.66
+      },
+      {
+        "edge_id": "e362",
+        "road_type": "primary",
+        "building_id": "osm:way/863326702",
+        "building_name": "地铁3号线·东大九龙湖校区站",
+        "pierce_m": 164.25
+      },
+      {
+        "edge_id": "e536",
+        "road_type": "footway",
+        "building_id": "osm:way/998738587",
+        "building_name": null,
+        "pierce_m": 14.04
+      },
+      {
+        "edge_id": "e562",
+        "road_type": "cycleway",
+        "building_id": "osm:way/299961591",
+        "building_name": "教学楼5",
+        "pierce_m": 4.87
+      },
+      {
+        "edge_id": "e582",
+        "road_type": "service",
+        "building_id": "osm:way/300020042",
+        "building_name": "行政办公楼",
+        "pierce_m": 9.2
+      },
+      {
+        "edge_id": "e899",
+        "road_type": "cycleway",
+        "building_id": "osm:way/630686644",
+        "building_name": "九龙湖体育馆",
+        "pierce_m": 17.48
+      },
+      {
+        "edge_id": "e903",
+        "road_type": "cycleway",
+        "building_id": "osm:way/630686644",
+        "building_name": "九龙湖体育馆",
+        "pierce_m": 14.68
+      },
+      {
+        "edge_id": "e921",
+        "road_type": "footway",
+        "building_id": "osm:way/299961592",
+        "building_name": "教学楼7",
+        "pierce_m": 6.29
+      },
+      {
+        "edge_id": "e959",
+        "road_type": "cycleway",
+        "building_id": "osm:way/171400094",
+        "building_name": "特色餐厅",
+        "pierce_m": 24.59
+      },
+      {
+        "edge_id": "e968",
+        "road_type": "primary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 48.91
+      },
+      {
+        "edge_id": "e1029",
+        "road_type": "secondary",
+        "building_id": "osm:way/1056855662",
+        "building_name": "地铁5号线·九龙湖南站",
+        "pierce_m": 9.53
+      },
+      {
+        "edge_id": "e1101",
+        "road_type": "footway",
+        "building_id": "osm:way/1056927519",
+        "building_name": null,
+        "pierce_m": 16.08
+      },
+      {
+        "edge_id": "e1102",
+        "road_type": "footway",
+        "building_id": "osm:way/1056927521",
+        "building_name": null,
+        "pierce_m": 11.79
+      },
+      {
+        "edge_id": "e1105",
+        "road_type": "footway",
+        "building_id": "osm:way/1056927517",
+        "building_name": null,
+        "pierce_m": 14.3
+      },
+      {
+        "edge_id": "e1105",
+        "road_type": "footway",
+        "building_id": "osm:way/1056927518",
+        "building_name": null,
+        "pierce_m": 13.01
+      }
+    ],
+    "edge_water_pierce_count": 10,
+    "edge_water_pierces_sample": [
+      {
+        "edge_id": "e162",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.67
+      },
+      {
+        "edge_id": "e437",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.88
+      },
+      {
+        "edge_id": "e472",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.85
+      },
+      {
+        "edge_id": "e483",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.43
+      },
+      {
+        "edge_id": "e484",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.9
+      },
+      {
+        "edge_id": "e564",
+        "road_type": "footway",
+        "water_id": "osm:way/332131128",
+        "water_name": "九龙湖",
+        "pierce_m": 140.98
+      },
+      {
+        "edge_id": "e947",
+        "road_type": "steps",
+        "water_id": "osm:way/332132208",
+        "water_name": "月牙湾",
+        "pierce_m": 6.55
+      },
+      {
+        "edge_id": "e966",
+        "road_type": "primary",
+        "water_id": "osm:way/332131128",
+        "water_name": "九龙湖",
+        "pierce_m": 37.4
+      },
+      {
+        "edge_id": "e967",
+        "road_type": "primary",
+        "water_id": "osm:way/332131128",
+        "water_name": "九龙湖",
+        "pierce_m": 22.8
+      },
+      {
+        "edge_id": "e1045",
+        "road_type": "unclassified",
+        "water_id": "osm:way/332131128",
+        "water_name": "九龙湖",
+        "pierce_m": 57.58
+      }
+    ],
+    "high_detour_pair_count": 25,
+    "high_detour_pairs_top15": [
+      {
+        "from": "大学生活动中心",
+        "to": "圆形报告厅",
+        "euclid_m": 55.39,
+        "graph_m": 233.03,
+        "planned_m": 310.88,
+        "detour_ratio": 5.61
+      },
+      {
+        "from": "教学楼2",
+        "to": "教学楼5",
+        "euclid_m": 114.26,
+        "graph_m": 474.04,
+        "planned_m": 513.5,
+        "detour_ratio": 4.49
+      },
+      {
+        "from": "教学楼4",
+        "to": "教学楼6",
+        "euclid_m": 42.24,
+        "graph_m": 146.78,
+        "planned_m": 179.76,
+        "detour_ratio": 4.26
+      },
+      {
+        "from": "教学楼1",
+        "to": "教学楼3",
+        "euclid_m": 67.18,
+        "graph_m": 143.83,
+        "planned_m": 277.83,
+        "detour_ratio": 4.14
+      },
+      {
+        "from": "教学楼4",
+        "to": "教学楼5",
+        "euclid_m": 118.8,
+        "graph_m": 454.88,
+        "planned_m": 482.44,
+        "detour_ratio": 4.06
+      },
+      {
+        "from": "教学楼8",
+        "to": "教学楼5",
+        "euclid_m": 102.27,
+        "graph_m": 349.62,
+        "planned_m": 391.95,
+        "detour_ratio": 3.83
+      },
+      {
+        "from": "计算机楼",
+        "to": "软件楼",
+        "euclid_m": 44.98,
+        "graph_m": 42.29,
+        "planned_m": 158.99,
+        "detour_ratio": 3.53
+      },
+      {
+        "from": "教学楼2",
+        "to": "教学楼3",
+        "euclid_m": 168.27,
+        "graph_m": 474.04,
+        "planned_m": 589.9,
+        "detour_ratio": 3.51
+      },
+      {
+        "from": "教学楼7",
+        "to": "教学楼8",
+        "euclid_m": 127.07,
+        "graph_m": 349.62,
+        "planned_m": 434.86,
+        "detour_ratio": 3.42
+      },
+      {
+        "from": "教学楼1",
+        "to": "教学楼2",
+        "euclid_m": 131.53,
+        "graph_m": 355.41,
+        "planned_m": 444.01,
+        "detour_ratio": 3.38
+      },
+      {
+        "from": "教学楼2",
+        "to": "教学楼7",
+        "euclid_m": 165.45,
+        "graph_m": 474.04,
+        "planned_m": 556.41,
+        "detour_ratio": 3.36
+      },
+      {
+        "from": "教学楼2",
+        "to": "教学楼4",
+        "euclid_m": 56.81,
+        "graph_m": 122.5,
+        "planned_m": 181.06,
+        "detour_ratio": 3.19
+      },
+      {
+        "from": "教学楼7",
+        "to": "教学楼4",
+        "euclid_m": 164.99,
+        "graph_m": 454.88,
+        "planned_m": 525.35,
+        "detour_ratio": 3.18
+      },
+      {
+        "from": "教学楼6",
+        "to": "教学楼5",
+        "euclid_m": 121.32,
+        "graph_m": 369.87,
+        "planned_m": 383.75,
+        "detour_ratio": 3.16
+      },
+      {
+        "from": "教学楼3",
+        "to": "教学楼4",
+        "euclid_m": 191.61,
+        "graph_m": 454.88,
+        "planned_m": 558.84,
+        "detour_ratio": 2.92
+      }
+    ],
+    "focus_pairs": {
+      "九龙湖校区东门 -> 九龙湖体育馆": {
+        "euclid_m": 317.04,
+        "graph_m": 345.5,
+        "planned_m": 405.73,
+        "detour_ratio": 1.28,
+        "same_snap_node": false,
+        "from_snap_node": "n695",
+        "to_snap_node": "n375"
+      },
+      "九龙湖校区南门 -> 李文正图书馆": {
+        "euclid_m": 741.03,
+        "graph_m": 871.74,
+        "planned_m": 941.35,
+        "detour_ratio": 1.27,
+        "same_snap_node": false,
+        "from_snap_node": "n125",
+        "to_snap_node": "n256"
+      },
+      "教学楼5 -> 教学楼2": {
+        "euclid_m": 114.26,
+        "graph_m": 474.04,
+        "planned_m": 513.5,
+        "detour_ratio": 4.49,
+        "same_snap_node": false,
+        "from_snap_node": "n690",
+        "to_snap_node": "n180"
+      },
+      "教学楼3 -> 教学楼7": {
+        "euclid_m": 75.29,
+        "graph_m": 0.0,
+        "planned_m": 127.77,
+        "detour_ratio": 1.7,
+        "same_snap_node": true,
+        "from_snap_node": "n180",
+        "to_snap_node": "n180"
+      },
+      "教学楼5 -> 教学楼4": {
+        "euclid_m": 118.8,
+        "graph_m": 454.88,
+        "planned_m": 482.44,
+        "detour_ratio": 4.06,
+        "same_snap_node": false,
+        "from_snap_node": "n691",
+        "to_snap_node": "n180"
+      },
+      "九龙湖校区东北门 -> 地铁3号线·东大九龙湖校区站": {
+        "euclid_m": 236.43,
+        "graph_m": 254.32,
+        "planned_m": 296.82,
+        "detour_ratio": 1.26,
+        "same_snap_node": false,
+        "from_snap_node": "n759",
+        "to_snap_node": "n815"
+      },
+      "九龙湖校区西门 -> 地铁5号线·九龙湖南站": {
+        "euclid_m": 773.29,
+        "graph_m": 843.5,
+        "planned_m": 926.94,
+        "detour_ratio": 1.2,
+        "same_snap_node": false,
+        "from_snap_node": "n11",
+        "to_snap_node": "n212"
+      }
+    },
+    "buildings_with_entrances": 0,
+    "building_height_breakdown": {
+      "total": 241,
+      "explicit_or_measured": 26,
+      "from_levels": 93,
+      "default_fallback": 122
+    }
+  }
+}
