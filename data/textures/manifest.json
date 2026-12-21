@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20",
+  "generated_at": "2026-12-21 23:24:23+08:00",
   "project": "SEU-3D-campus 校园环境 3D 建模软件",
   "base_dir": "data/textures",
   "pipeline": {
@@ -24,7 +24,8 @@
     "pbr_total_bytes": 23607927,
     "hdri_total_bytes": 2741663,
     "asset_total_bytes": 26349590,
-    "license": "全部 CC0-1.0（可免费商用、无需署名）"
+    "license": "全部 CC0-1.0（可免费商用、无需署名）",
+    "pbr_count": 8
   },
   "pbr_materials": [
     {
@@ -723,6 +724,61 @@
         "real_world_size_m": null,
         "tiling_hint": "ambientCG 未提供物理尺寸；建议草坪按约 2–4 m/张、金属按约 1 m/张试调 repeat"
       }
+    },
+    {
+      "id": "vegetation_runtime_pack",
+      "type": "pbr",
+      "category": "vegetation_runtime",
+      "title": "校园三维植被运行时轻量贴图包（树皮 + 透明叶丛卡）",
+      "source": "Poly Haven (bark_platanus, japanese_camphor_bark) & AmbientCG (LeafSet010, LeafSet005)",
+      "source_asset_id": "bark_platanus+japanese_camphor_bark+LeafSet010+LeafSet005",
+      "source_page": "https://polyhaven.com/a/bark_platanus",
+      "source_authors": [
+        "Poly Haven",
+        "ambientCG"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "resolution": "512x512",
+      "usage": "供 explore 分支 InstancedMesh + LOD 植被模块直接加载（bark_color.jpg, bark_normal.jpg, bark_camphor_color.jpg, foliage_broadleaf.png, foliage_shrub.png）",
+      "suggested_targets": [
+        "street_trees",
+        "broadleaf_trees",
+        "lakeside_trees",
+        "shrubs"
+      ],
+      "directory": "vegetation",
+      "files": [
+        {
+          "filename": "bark_camphor_color.jpg",
+          "path": "vegetation/bark_camphor_color.jpg",
+          "bytes": 82774
+        },
+        {
+          "filename": "bark_color.jpg",
+          "path": "vegetation/bark_color.jpg",
+          "bytes": 71563
+        },
+        {
+          "filename": "bark_normal.jpg",
+          "path": "vegetation/bark_normal.jpg",
+          "bytes": 96922
+        },
+        {
+          "filename": "foliage_broadleaf.png",
+          "path": "vegetation/foliage_broadleaf.png",
+          "bytes": 299565
+        },
+        {
+          "filename": "foliage_shrub.png",
+          "path": "vegetation/foliage_shrub.png",
+          "bytes": 376316
+        }
+      ],
+      "file_count": 5,
+      "total_bytes": 927140,
+      "bytes_without_packed_arm": 927140,
+      "recommended": true
     }
   ],
   "hdri": [
