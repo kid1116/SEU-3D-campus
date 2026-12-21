@@ -1,0 +1,302 @@
+{
+  "viewport": "1440x900",
+  "defaultState": {
+    "metrics": {
+      "fps": 2,
+      "drawCalls": 34,
+      "triangles": 52640,
+      "loadTimeMs": 521,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    },
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 0,
+      "distances": [
+        3857,
+        3607,
+        3571,
+        3567,
+        3545,
+        3316,
+        3314,
+        3313,
+        3232,
+        3229,
+        3229,
+        3228,
+        3178,
+        3176,
+        3174,
+        3166,
+        3153,
+        3129,
+        3124,
+        3114,
+        3105,
+        3087,
+        3078,
+        3068,
+        3059,
+        3052,
+        3051,
+        3050,
+        3048,
+        3043,
+        3019,
+        3003,
+        3003,
+        2995,
+        2986,
+        2984,
+        2984,
+        2981,
+        2976,
+        2972,
+        2969,
+        2966,
+        2959,
+        2956,
+        2955,
+        2952,
+        2949,
+        2947,
+        2943,
+        2940,
+        2935,
+        2934,
+        2932,
+        2930,
+        2928,
+        2928,
+        2920,
+        2918,
+        2917,
+        2911,
+        2911,
+        2908,
+        2905,
+        2900,
+        2900,
+        2896,
+        2893,
+        2883,
+        2882,
+        2876,
+        2865,
+        2863,
+        2858,
+        2851,
+        2840,
+        2823,
+        2817,
+        2799,
+        2789,
+        2782,
+        2771,
+        2766,
+        2748,
+        2737,
+        2719,
+        2716,
+        2714,
+        2711,
+        2696,
+        2688,
+        2674,
+        2672,
+        2669,
+        2665,
+        2646,
+        2646,
+        2552,
+        2530,
+        2527,
+        2525,
+        2472,
+        2469,
+        2468,
+        2389,
+        2366,
+        2302,
+        2294,
+        2284,
+        2275,
+        2272,
+        2271,
+        2263,
+        2257,
+        2249,
+        2247,
+        2245,
+        2236,
+        2228,
+        2224,
+        2223,
+        2217,
+        2207,
+        2207,
+        2205,
+        2197,
+        2188,
+        2183,
+        2179,
+        2167,
+        2164,
+        2149,
+        2143,
+        2125
+      ]
+    },
+    "canvasRect": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+    },
+    "fabRect": {
+      "x": 1382,
+      "y": 16,
+      "w": 42,
+      "h": 42
+    },
+    "drawerHidden": true,
+    "drawerAriaHidden": "true",
+    "fabAriaExpanded": "false",
+    "badgeHidden": true,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 900,
+    "innerHeight": 900,
+    "visibleTextSample": "九龙湖\n九龙湖体育馆\n李文正图书馆\n行政办公楼\n焦廷标馆\n至善亭\n地铁3号线·东大九龙湖校区站\n地铁5号线·九龙湖南站\n九龙湖校区北门\n九龙湖校区东门\n九龙湖校区南门\n九龙湖校区西门\n九龙湖校区东北门\n已加载：seu-jiulonghu-campus（818 个要素，31 处地标，耗时 521 ms）",
+    "visibleLabelsCount": 0,
+    "visibleLabelsSample": [],
+    "legacyUiPresent": {
+      "topbar": false,
+      "sidebar": false,
+      "compass": false,
+      "editPanel": false
+    }
+  },
+  "realClickHit": {
+    "x": 700,
+    "y": 430,
+    "text": "李文正图书馆"
+  },
+  "badgeClosedByBtn": true,
+  "libSelection": {
+    "lib": {
+      "id": "lm:4",
+      "name": "李文正图书馆",
+      "aliases": [
+        "图书馆",
+        "李文正馆",
+        "九龙湖图书馆",
+        "东南大学图书馆"
+      ],
+      "category": "地标",
+      "isMajor": true,
+      "buildingId": "osm:way/300030310",
+      "enu": [
+        -143.717,
+        33.81,
+        24
+      ],
+      "accessNodeId": "n125",
+      "accessLine": [
+        [
+          -143.717,
+          33.81
+        ],
+        [
+          -143.717,
+          33.81
+        ]
+      ]
+    },
+    "sel": null,
+    "badgeHidden": true,
+    "badgeText": "",
+    "hasEditPanel": false,
+    "metricsWhileSelected": {
+      "fps": 1,
+      "drawCalls": 39,
+      "triangles": 52656,
+      "loadTimeMs": 521,
+      "objectCount": 818,
+      "entityCount": 818,
+      "meshCount": 1610
+    }
+  },
+  "badgeAfterBlankClick": true,
+  "drawerOpenState": {
+    "hidden": false,
+    "ariaHidden": "false",
+    "fabAriaExpanded": "true",
+    "headings": [
+      "设置",
+      "图层管理",
+      "校园路径导航",
+      "文件与场景"
+    ],
+    "buttons": [
+      "btn-settings-close",
+      "btn-nav-go",
+      "btn-nav-swap",
+      "btn-nav-clear",
+      "btn-import",
+      "btn-load-processed",
+      "btn-load-demo",
+      "btn-reset-view",
+      "btn-export-glb",
+      "btn-export-obj",
+      "btn-export-json"
+    ],
+    "layerCheckboxes": 5
+  },
+  "drawerClosedByEsc": true,
+  "drawerClosedByBtn": true,
+  "navAndSearch": {
+    "resultText": "全程约 1172 米 · 步行 15 分钟 · 骑行 5 分钟\n        途经：南工路 → 东南路 → 两江东路 → 南工路\n      \n      \n        \n          3D 路径预演\n          0 / 1172 m\n        \n        \n          ▶ 开始预演\n          ■ 停止\n        \n        \n          \n            低空跟拍\n            第一人称\n          \n          \n            1x 速度\n            2x 速度\n            4x 速度\n          \n        \n        \n        点击「开始预演」沿 3D 路径沉浸式漫游",
+    "clearedText": "",
+    "searches": {
+      "东门": [
+        "九龙湖校区东门"
+      ],
+      "快递": [
+        "东南大学东门快递服务中心"
+      ],
+      "图书馆": [
+        "李文正图书馆"
+      ]
+    }
+  },
+  "exportedGlbAudit": {
+    "bytes": 47647896,
+    "nodes": 1617,
+    "meshes": 1611,
+    "hasSkyDome": false,
+    "hasBatched": false,
+    "detailCount": 133
+  },
+  "exportedJsonBytes": 1513799,
+  "farState": {
+    "drawCalls": 31,
+    "triangles": 45548,
+    "lodHidden": 129,
+    "lodDetailMeshes": 133
+  },
+  "resetState": {
+    "drawCalls": 34,
+    "triangles": 52640,
+    "lodHidden": 0
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.glb",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.json",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/seu-jiulonghu-core.glb",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/favicon.ico",
+    "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:41979/data/processed/seu_jiulonghu_core/campus_scene.json"
+  ]
+}
