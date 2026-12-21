@@ -3,10 +3,12 @@
   "spawnCheck": {
     "metrics": {
       "fps": 1,
-      "drawCalls": 487,
-      "triangles": 20455,
-      "loadTimeMs": 465,
-      "objectCount": 1609
+      "drawCalls": 79,
+      "triangles": 18903,
+      "loadTimeMs": 293,
+      "objectCount": 817,
+      "entityCount": 817,
+      "meshCount": 1609
     },
     "exploreState": {
       "active": true,
@@ -105,7 +107,7 @@
     "mode": "explore",
     "player": {
       "x": -144.5,
-      "y": -118.3,
+      "y": -118.88,
       "z": 0,
       "heading_deg": 0,
       "anim": "run"
@@ -121,7 +123,7 @@
     "mode": "explore",
     "player": {
       "x": -144.5,
-      "y": -114.85,
+      "y": -115.42,
       "z": 0,
       "heading_deg": 0,
       "anim": "idle"
@@ -137,7 +139,7 @@
     "mode": "explore",
     "player": {
       "x": -144.5,
-      "y": -114.85,
+      "y": -115.42,
       "z": 0.31,
       "heading_deg": 0,
       "anim": "jump"

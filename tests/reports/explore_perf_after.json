@@ -1,0 +1,27 @@
+{
+  "label": "after",
+  "viewport": "1440x900",
+  "renderer": "headless-chrome-angle-swiftshader",
+  "spawn": {
+    "drawCalls": 79,
+    "triangles": 18903,
+    "fps": 1,
+    "loadTimeMs": 333,
+    "objectCount": 817,
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 131
+    }
+  },
+  "bigmap": {
+    "drawCalls": 100,
+    "triangles": 55398,
+    "fps": 0,
+    "objectCount": 817,
+    "lod": {
+      "detailMeshes": 133,
+      "hidden": 0
+    }
+  },
+  "errors": []
+}
