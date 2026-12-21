@@ -35,6 +35,21 @@ export class SelectionManager {
     return this.selectedMesh;
   }
 
+  public getSelectedMeshes(): THREE.Mesh[] {
+    if (!this.selectedMesh) return [];
+    const meta = this.selectedMesh.userData?.campusMeta as FeatureMetadata | undefined;
+    if (!meta) return [this.selectedMesh];
+    const parts = this.sceneManager.getMeshesByFeatureId(meta.id);
+    return parts.length > 0 ? parts : [this.selectedMesh];
+  }
+
+  public selectByFeatureId(featureId: string): boolean {
+    const parts = this.sceneManager.getMeshesByFeatureId(featureId);
+    if (parts.length === 0) return false;
+    this.selectMesh(parts[0]);
+    return true;
+  }
+
   public clearSelection(): void {
     this.removeHighlight();
     this.selectedMesh = null;
@@ -80,10 +95,16 @@ export class SelectionManager {
     const safeHeight = Math.max(1, Math.min(300, newHeight));
     const baseHeight = meta.baseHeight && meta.baseHeight > 0 ? meta.baseHeight : safeHeight;
     const parts = this.sceneManager.getMeshesByFeatureId(meta.id);
-    for (const part of parts.length > 0 ? parts : [mesh]) {
+    const targetParts = parts.length > 0 ? parts : [mesh];
+    const rounded = Number(safeHeight.toFixed(2));
+    for (const part of targetParts) {
       part.scale.y = safeHeight / baseHeight;
+      const partMeta = part.userData?.campusMeta as FeatureMetadata | undefined;
+      if (partMeta) {
+        partMeta.height = rounded;
+      }
     }
-    meta.height = Number(safeHeight.toFixed(2));
+    meta.height = rounded;
 
     // 同步回当前 campus_scene.json 便于导出编辑结果
     const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
@@ -97,11 +118,35 @@ export class SelectionManager {
     const mesh = this.selectedMesh;
     if (!mesh) return null;
     const meta = mesh.userData?.campusMeta as FeatureMetadata | undefined;
-    applyPresetToMesh(mesh, presetId, customColor);
+    const parts = meta ? this.sceneManager.getMeshesByFeatureId(meta.id) : [];
+    const targetParts = parts.length > 0 ? parts : [mesh];
+
+    let resolvedHex: string | undefined;
+    for (const part of targetParts) {
+      applyPresetToMesh(part, presetId, customColor);
+      if (!resolvedHex && part.material instanceof THREE.MeshStandardMaterial) {
+        resolvedHex = `#${part.material.color.getHexString()}`;
+      }
+    }
+
     if (meta) {
+      for (const part of targetParts) {
+        const partMeta = part.userData?.campusMeta as FeatureMetadata | undefined;
+        if (partMeta) {
+          partMeta.materialPreset = presetId;
+          if (resolvedHex) partMeta.colorHex = resolvedHex;
+        }
+      }
       meta.materialPreset = presetId;
-      if (mesh.material instanceof THREE.MeshStandardMaterial) {
-        meta.colorHex = `#${mesh.material.color.getHexString()}`;
+      if (resolvedHex) meta.colorHex = resolvedHex;
+
+      const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
+      if (bldg) {
+        bldg.tags = {
+          ...(bldg.tags ?? {}),
+          material_preset: presetId,
+          ...(resolvedHex ? { color_hex: resolvedHex } : {}),
+        };
       }
       return meta;
     }
@@ -114,6 +159,12 @@ export class SelectionManager {
       const parts = meta ? this.sceneManager.getMeshesByFeatureId(meta.id) : [];
       for (const part of parts.length > 0 ? parts : [this.selectedMesh]) {
         part.visible = visible;
+      }
+      if (meta) {
+        const bldg = this.sceneManager.currentSceneData?.buildings.find((b) => b.id === meta.id);
+        if (bldg) {
+          bldg.tags = { ...(bldg.tags ?? {}), hidden: !visible };
+        }
       }
     }
   }

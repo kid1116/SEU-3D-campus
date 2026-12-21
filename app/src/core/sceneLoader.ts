@@ -19,7 +19,13 @@ export interface LoadedSceneSummary {
   sceneName: string;
   sourceType: 'glb' | 'json';
   schemaVersion?: string;
+  /** 各图层实体数量（按建筑/要素 ID 去重，如 241 栋建筑） */
   counts: Record<LayerCategory, number>;
+  /** 各图层实际渲染子网格数量（如 1033 个建筑子网格） */
+  meshCounts: Record<LayerCategory, number>;
+  totalEntities: number;
+  totalMeshes: number;
+  /** 向后兼容字段：等于 totalEntities */
   totalObjects: number;
   loadTimeMs: number;
 }
@@ -224,13 +230,16 @@ export class CampusSceneManager {
     if (data.campus_boundary) {
       counts.boundary = this.renderCampusBoundary(data.campus_boundary);
     }
-    const totalObjects = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
+    const totalEntities = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
     return {
       sceneName: this.currentSceneName,
       sourceType: 'json',
       schemaVersion: data.schema_version,
       counts,
-      totalObjects,
+      meshCounts: { ...counts },
+      totalEntities,
+      totalMeshes: totalEntities,
+      totalObjects: totalEntities,
       loadTimeMs: performance.now() - startTime,
     };
   }
@@ -239,16 +248,23 @@ export class CampusSceneManager {
     this.clearScene();
     this.currentSceneName = fileName;
 
-    const counts: Record<LayerCategory, number> = {
+    const meshCounts: Record<LayerCategory, number> = {
       buildings: 0,
       roads: 0,
       water: 0,
       green: 0,
       boundary: 0,
     };
+    const entityIds: Record<LayerCategory, Set<string>> = {
+      buildings: new Set<string>(),
+      roads: new Set<string>(),
+      water: new Set<string>(),
+      green: new Set<string>(),
+      boundary: new Set<string>(),
+    };
 
     gltfRoot.updateMatrixWorld(true);
-    const meshesToMove: Array<{ mesh: THREE.Mesh; category: LayerCategory; meta: FeatureMetadata }> = [];
+    const meshesToMove: Array<{ mesh: THREE.Mesh; category: LayerCategory; meta: FeatureMetadata; origName: string }> = [];
 
     gltfRoot.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -256,17 +272,18 @@ export class CampusSceneManager {
       const category = this.resolveCategoryFromObject(obj);
       const mergedExtras = this.collectFeatureExtras(obj);
       const id =
+        (typeof mergedExtras.entity_id === 'string' && mergedExtras.entity_id) ||
         (typeof mergedExtras.parent_id === 'string' && mergedExtras.parent_id) ||
         (typeof mergedExtras.id === 'string' && mergedExtras.id) ||
         (typeof mergedExtras.building_id === 'string' && mergedExtras.building_id) ||
         this.resolveParentFeatureName(obj) ||
         obj.name ||
-        `${category}_${counts[category] + 1}`;
+        `${category}_${meshesToMove.length + 1}`;
       const displayName =
         (typeof mergedExtras.name === 'string' && mergedExtras.name) ||
         this.resolveParentFeatureName(obj) ||
         obj.name ||
-        `${LAYER_LABELS[category]} #${counts[category] + 1}`;
+        `${LAYER_LABELS[category]} #${meshesToMove.length + 1}`;
       const extras = mergedExtras;
 
       // 计算包围盒高度供属性面板显示
@@ -287,13 +304,30 @@ export class CampusSceneManager {
         roadWidth: typeof extras.width === 'number' ? extras.width : undefined,
         kind: typeof extras.kind === 'string' ? extras.kind : undefined,
         materialPreset: DEFAULT_CATEGORY_PRESET[category],
+        partName: obj.name || undefined,
         tags: extras,
       };
 
-      meshesToMove.push({ mesh: obj, category, meta });
+      meshesToMove.push({ mesh: obj, category, meta, origName: obj.name || '' });
     });
 
-    for (const { mesh, category, meta } of meshesToMove) {
+    // 统计每个实体的子网格数量，确保多子网格建筑（LOD2）展示与整栋联动一致
+    const partCountById = new Map<string, number>();
+    const maxHeightById = new Map<string, number>();
+    for (const entry of meshesToMove) {
+      partCountById.set(entry.meta.id, (partCountById.get(entry.meta.id) ?? 0) + 1);
+      if (typeof entry.meta.height === 'number' && entry.meta.height > 0) {
+        maxHeightById.set(entry.meta.id, Math.max(maxHeightById.get(entry.meta.id) ?? 0, entry.meta.height));
+      }
+    }
+
+    for (const { mesh, category, meta, origName } of meshesToMove) {
+      meta.partCount = partCountById.get(meta.id) ?? 1;
+      const unifiedHeight = maxHeightById.get(meta.id);
+      if (unifiedHeight && (!meta.height || meta.height < unifiedHeight)) {
+        meta.height = unifiedHeight;
+        meta.baseHeight = unifiedHeight;
+      }
       // 保留世界变换并挂载到对应图层组
       mesh.applyMatrix4(mesh.matrixWorld);
       mesh.position.set(0, 0, 0);
@@ -322,20 +356,35 @@ export class CampusSceneManager {
         mesh.material = createMaterialFromPreset(DEFAULT_CATEGORY_PRESET[category]);
       }
 
-      mesh.name = meta.id;
-      mesh.userData = { ...mesh.userData, campusMeta: meta };
+      if (mesh.material instanceof THREE.MeshStandardMaterial) {
+        meta.colorHex = `#${mesh.material.color.getHexString()}`;
+      }
+      mesh.name = origName || meta.id;
+      mesh.userData = { ...mesh.userData, parentId: meta.id, partName: origName || meta.id, campusMeta: meta };
 
       this.layerGroups[category].add(mesh);
       this.pickableMeshes.push(mesh);
-      counts[category] += 1;
+      meshCounts[category] += 1;
+      entityIds[category].add(meta.id);
     }
 
-    const totalObjects = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
+    const counts: Record<LayerCategory, number> = {
+      buildings: entityIds.buildings.size,
+      roads: entityIds.roads.size,
+      water: entityIds.water.size,
+      green: entityIds.green.size,
+      boundary: entityIds.boundary.size,
+    };
+    const totalEntities = counts.buildings + counts.roads + counts.water + counts.green + counts.boundary;
+    const totalMeshes = meshCounts.buildings + meshCounts.roads + meshCounts.water + meshCounts.green + meshCounts.boundary;
     return {
       sceneName: this.currentSceneName,
       sourceType: 'glb',
       counts,
-      totalObjects,
+      meshCounts,
+      totalEntities,
+      totalMeshes,
+      totalObjects: totalEntities,
       loadTimeMs: performance.now() - startTime,
     };
   }
@@ -562,16 +611,20 @@ export class CampusSceneManager {
     geo.rotateX(-Math.PI / 2);
     geo.computeVertexNormals();
 
+    const savedPreset = typeof bldg.tags?.material_preset === 'string' ? bldg.tags.material_preset : null;
+    const savedColor = typeof bldg.tags?.color_hex === 'string' ? bldg.tags.color_hex : undefined;
     const presetId =
-      bldg.tags && String(bldg.tags.building) === 'library'
+      savedPreset ||
+      (bldg.tags && String(bldg.tags.building) === 'library'
         ? 'stone'
         : bldg.tags && String(bldg.tags.building) === 'university'
           ? 'warm-brick'
-          : 'concrete';
+          : 'concrete');
 
-    const mat = createMaterialFromPreset(presetId);
+    const mat = createMaterialFromPreset(presetId, savedColor);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.y = minHeight;
+    mesh.visible = bldg.tags?.hidden === true ? false : true;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.name = bldg.id;

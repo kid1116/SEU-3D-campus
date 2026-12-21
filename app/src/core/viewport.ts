@@ -30,6 +30,7 @@ export class CampusViewport {
   private currentFps = 60;
   private lastLoadTimeMs = 0;
   private objectCount = 0;
+  private meshCount = 0;
   private onMetrics?: (metrics: PerformanceMetrics) => void;
 
   private sceneCenter = new THREE.Vector3(0, 0, 0);
@@ -136,9 +137,10 @@ export class CampusViewport {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  public setMetricsContext(loadTimeMs: number, objectCount: number): void {
+  public setMetricsContext(loadTimeMs: number, objectCount: number, meshCount?: number): void {
     this.lastLoadTimeMs = loadTimeMs;
     this.objectCount = objectCount;
+    this.meshCount = meshCount ?? objectCount;
   }
 
   public fitToObject(target: THREE.Object3D): void {
@@ -158,7 +160,15 @@ export class CampusViewport {
   }
 
   public focusObject(target: THREE.Object3D): void {
-    const box = new THREE.Box3().setFromObject(target);
+    this.focusObjects([target]);
+  }
+
+  public focusObjects(targets: THREE.Object3D[]): void {
+    if (targets.length === 0) return;
+    const box = new THREE.Box3();
+    for (const target of targets) {
+      box.expandByObject(target);
+    }
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const dist = Math.max(sphere.radius * 2.8, 35);
@@ -233,6 +243,8 @@ export class CampusViewport {
       triangles: this.renderer.info.render.triangles,
       loadTimeMs: Math.round(this.lastLoadTimeMs),
       objectCount: this.objectCount,
+      entityCount: this.objectCount,
+      meshCount: this.meshCount,
     };
   }
 

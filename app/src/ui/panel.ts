@@ -1,3 +1,4 @@
+import { rankSearchCandidates } from '../core/search';
 import {
   ALL_LAYERS,
   LAYER_LABELS,
@@ -332,9 +333,18 @@ export class CampusUI {
 
   private renderLandmarkList(keyword: string): void {
     if (!this.landmarkListEl) return;
-    const q = keyword.trim().toLowerCase();
+    const q = keyword.trim();
     const filtered = q
-      ? this.allLandmarks.filter((it) => it.name.toLowerCase().includes(q))
+      ? rankSearchCandidates(
+          this.allLandmarks.map((it) => ({
+            id: it.id,
+            item: it,
+            name: it.name,
+            aliases: it.aliases,
+            category: it.categoryLabel === '校门' ? 'gate' : it.categoryLabel === '地铁' ? 'metro' : 'landmark',
+          })),
+          q
+        ).map((m) => m.item)
       : this.allLandmarks;
 
     this.landmarkListEl.innerHTML = '';
@@ -357,7 +367,10 @@ export class CampusUI {
     const typeLabel = summary.sourceType === 'glb' ? 'GLB 模型' : `场景契约 v${summary.schemaVersion ?? '0.1'}`;
     this.sceneTitleEl.textContent = `${summary.sceneName}（${typeLabel}）`;
     for (const cat of ALL_LAYERS) {
-      this.layerCountsEls[cat].textContent = String(summary.counts[cat]);
+      const entityCnt = summary.counts[cat];
+      const meshCnt = summary.meshCounts?.[cat] ?? entityCnt;
+      this.layerCountsEls[cat].textContent =
+        meshCnt > entityCnt ? `${entityCnt}（${meshCnt} 网格）` : String(entityCnt);
       this.layerCheckboxes[cat].checked = true;
     }
   }
@@ -367,7 +380,7 @@ export class CampusUI {
       `<span>帧率：<strong>${m.fps} FPS</strong></span>`,
       `<span>绘制调用：<strong>${m.drawCalls}</strong></span>`,
       `<span>三角面数：<strong>${m.triangles.toLocaleString('zh-CN')}</strong></span>`,
-      `<span>对象数：<strong>${m.objectCount}</strong></span>`,
+      `<span>实体/网格：<strong>${m.entityCount ?? m.objectCount} / ${m.meshCount ?? m.objectCount}</strong></span>`,
       `<span>加载耗时：<strong>${m.loadTimeMs} ms</strong></span>`,
       `<span>坐标系：<strong>Y-up（北=-Z，单位：米）</strong></span>`,
     ].join('');
@@ -407,6 +420,7 @@ export class CampusUI {
         </div>
         <div class="kv-row"><span class="kv-key">名称</span><span class="kv-val">${meta.name}</span></div>
         <div class="kv-row"><span class="kv-key">编号</span><span class="kv-val mono">${meta.id}</span></div>
+        ${meta.partCount && meta.partCount > 1 ? `<div class="kv-row"><span class="kv-key">子网格数</span><span class="kv-val">${meta.partCount} 个（整栋联动编辑）</span></div>` : ''}
         ${meta.levels != null ? `<div class="kv-row"><span class="kv-key">层数</span><span class="kv-val">${meta.levels} 层</span></div>` : ''}
         ${meta.roadType ? `<div class="kv-row"><span class="kv-key">道路类型</span><span class="kv-val">${meta.roadType}</span></div>` : ''}
         ${meta.roadWidth ? `<div class="kv-row"><span class="kv-key">道路宽度</span><span class="kv-val">${meta.roadWidth} 米</span></div>` : ''}

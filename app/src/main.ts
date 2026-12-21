@@ -48,7 +48,7 @@ function bootstrap(): void {
   const focusLandmark = (item: LandmarkItem): void => {
     if (item.mesh) {
       selector.selectMesh(item.mesh);
-      viewport.focusObject(item.mesh);
+      viewport.focusObjects(selector.getSelectedMeshes());
     } else {
       selector.clearSelection();
       viewport.focusPoint(item.anchorPosition, 140);
@@ -71,13 +71,14 @@ function bootstrap(): void {
   });
 
   const refreshAfterLoad = (summary: ReturnType<CampusSceneManager['loadSceneJson']>): void => {
-    viewport.setMetricsContext(summary.loadTimeMs, summary.totalObjects);
+    viewport.setMetricsContext(summary.loadTimeMs, summary.totalEntities, summary.totalMeshes);
     viewport.fitToObject(sceneManager.root);
     const items = landmarks.rebuild(
       sceneManager.getPickableMeshes(),
       sceneManager.currentSceneData?.landmarks,
       sceneManager.currentSceneData?.campus_boundary?.gates
     );
+    roaming.setSceneData(sceneManager.currentSceneData);
     ui.updateSceneSummary(summary);
     ui.updateLandmarks(items);
     const navPlaces = navigation.loadFromSceneData(sceneManager.currentSceneData);
@@ -102,6 +103,20 @@ function bootstrap(): void {
             const companion = (await resp.json()) as CampusSceneData;
             const boundaryCount = sceneManager.attachCompanionSceneData(companion);
             summary.counts.boundary = boundaryCount;
+            summary.meshCounts.boundary = boundaryCount;
+            summary.totalEntities =
+              summary.counts.buildings +
+              summary.counts.roads +
+              summary.counts.water +
+              summary.counts.green +
+              summary.counts.boundary;
+            summary.totalMeshes =
+              summary.meshCounts.buildings +
+              summary.meshCounts.roads +
+              summary.meshCounts.water +
+              summary.meshCounts.green +
+              summary.meshCounts.boundary;
+            summary.totalObjects = summary.totalEntities;
             summary.sceneName = companion.name || summary.sceneName;
             summary.schemaVersion = companion.schema_version;
           }
@@ -205,8 +220,8 @@ function bootstrap(): void {
       viewport.fitToObject(sceneManager.root);
     },
     onFocusSelected: () => {
-      const mesh = selector.getSelectedMesh();
-      if (mesh) viewport.focusObject(mesh);
+      const meshes = selector.getSelectedMeshes();
+      if (meshes.length > 0) viewport.focusObjects(meshes);
     },
     onLightingPreset: (presetId) => {
       const p = viewport.lighting.applyPreset(presetId);
@@ -292,6 +307,22 @@ function bootstrap(): void {
     },
     stopWalkthrough: (): void => roaming.stop(),
     getWalkthroughState: () => roaming.getState(),
+    searchPlaces: (query: string, limit = 10) => navigation.searchPlaces(query).slice(0, limit),
+    getNavPlaces: () => navigation.getPlaces(),
+    selectByFeatureId: (id: string) => selector.selectByFeatureId(id),
+    getSelectedPartCount: () => selector.getSelectedMeshes().length,
+    updateSelectedHeight: (h: number) => selector.updateSelectedHeight(h),
+    updateSelectedMaterial: (presetId: string, color?: string) => selector.updateSelectedMaterial(presetId, color),
+    setSelectedVisible: (v: boolean) => selector.setSelectedVisible(v),
+    getMeshesByFeatureId: (id: string) =>
+      sceneManager.getMeshesByFeatureId(id).map((m) => ({
+        name: m.name,
+        visible: m.visible,
+        scaleY: m.scale.y,
+        meta: m.userData?.campusMeta,
+      })),
+    sampleRoamingTrajectory: (mode: RoamingMode = 'first-person', steps = 120) =>
+      roaming.sampleTrajectory(mode, steps),
   };
   (window as unknown as { __CAMPUS3D_APP__: typeof api }).__CAMPUS3D_APP__ = api;
 

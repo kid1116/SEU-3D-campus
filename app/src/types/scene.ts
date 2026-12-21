@@ -50,15 +50,29 @@ export interface CampusDefaults {
   roof: string;
 }
 
+export interface BuildingEntrance {
+  id?: string;
+  name?: string;
+  position: Point2D | Point3D;
+  main?: boolean;
+}
+
 export interface BuildingFeature {
   id: string;
   name?: string | null;
+  aliases?: string[];
   polygon: Point2D[];
   holes?: Point2D[][];
   height?: number | null;
+  height_source?: string | null;
+  confidence?: number | string | null;
   levels?: number | null;
   min_height?: number;
+  elevation?: number | null;
   roof?: string;
+  entrances?: BuildingEntrance[];
+  custom_asset?: string | null;
+  lod?: Record<string, unknown> | null;
   tags?: Record<string, unknown>;
 }
 
@@ -83,6 +97,7 @@ export interface AreaFeature {
 export interface CampusGate {
   id: string;
   name: string;
+  aliases?: string[];
   position: Point3D;
 }
 
@@ -124,11 +139,13 @@ export const LANDMARK_CATEGORY_LABELS: Record<LandmarkCategory, string> = {
 export interface LandmarkFeature {
   id: string;
   name: string;
+  aliases?: string[];
   category: LandmarkCategory | string;
   position: Point3D; // ENU Z-up [x, y, z]
   building_id?: string | null;
   priority?: number; // 1 = 核心地标常显, 2 = 次级地标
   description?: string | null;
+  entrances?: BuildingEntrance[];
   meta?: { line?: string; color?: string; [key: string]: unknown } | null;
 }
 
@@ -148,9 +165,21 @@ export interface RoutingEdge {
   coords?: Point2D[];
 }
 
+export interface RoutingLandmarkNode {
+  landmark_id: string;
+  building_id?: string | null;
+  name?: string;
+  node_id: string;
+  entrance_pos?: Point2D;
+  access_line?: Point2D[];
+  access_valid?: boolean;
+}
+
 export interface RoutingGraph {
   nodes: RoutingNode[];
   edges: RoutingEdge[];
+  /** v0.4：地标到路网接入点；兼容数组或按 landmark_id 索引的字典 */
+  landmark_nodes?: RoutingLandmarkNode[] | Record<string, RoutingLandmarkNode>;
 }
 
 export interface TerrainInfo {
@@ -190,6 +219,8 @@ export interface FeatureMetadata {
   kind?: string;
   materialPreset?: string;
   colorHex?: string;
+  partName?: string;
+  partCount?: number;
   tags?: Record<string, unknown>;
 }
 
@@ -199,6 +230,8 @@ export interface PerformanceMetrics {
   triangles: number;
   loadTimeMs: number;
   objectCount: number;
+  entityCount?: number;
+  meshCount?: number;
 }
 
 export interface ExtensionPanel {

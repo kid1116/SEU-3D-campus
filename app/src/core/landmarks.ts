@@ -8,12 +8,14 @@ import {
   type LandmarkFeature,
   type LayerCategory,
 } from '../types/scene';
+import { getBuiltinAliases, getCanonicalGateKey } from './search';
 
 export type LandmarkDisplayMode = 'major' | 'all' | 'hidden';
 
 export interface LandmarkItem {
   id: string;
   name: string;
+  aliases?: string[];
   categoryLabel: string;
   isMajor: boolean;
   isWater: boolean;
@@ -122,6 +124,7 @@ export class LandmarkManager {
         this.addLandmarkPin({
           id: gate.id,
           name: gate.name,
+          aliases: Array.from(new Set([...(gate.aliases ?? []), ...getBuiltinAliases(gate.name)])),
           categoryLabel: '校门',
           isMajor: true,
           isWater: false,
@@ -150,9 +153,12 @@ export class LandmarkManager {
     }
 
     const seenIds = new Set<string>();
+    const seenGateKeys = new Set<string>();
 
     for (const lm of contractLandmarks) {
       seenIds.add(lm.id);
+      const gateKey = getCanonicalGateKey(lm.name);
+      if (gateKey) seenGateKeys.add(gateKey);
       const linkedMesh = lm.building_id ? meshById.get(lm.building_id) ?? null : null;
       const base = enuToYUp(lm.position);
       const metroInfo = detectMetroLine(lm.name, lm.category);
@@ -174,6 +180,7 @@ export class LandmarkManager {
         {
           id: lm.id,
           name: lm.name,
+          aliases: Array.from(new Set([...(lm.aliases ?? []), ...getBuiltinAliases(lm.name)])),
           categoryLabel,
           isMajor: metroInfo.isMetro || (lm.priority ?? 1) === 1,
           isWater: lm.category === 'lake',
@@ -192,7 +199,9 @@ export class LandmarkManager {
 
     // 补充未在 landmarks 中列出的校门
     for (const gate of gates ?? []) {
-      if (seenIds.has(gate.id)) continue;
+      const gKey = getCanonicalGateKey(gate.name);
+      if (seenIds.has(gate.id) || (gKey && seenGateKeys.has(gKey))) continue;
+      if (gKey) seenGateKeys.add(gKey);
       const base = enuToYUp(gate.position);
       const anchor = new THREE.Vector3(base.x, base.y + 12, base.z);
       this.addLandmarkPin(

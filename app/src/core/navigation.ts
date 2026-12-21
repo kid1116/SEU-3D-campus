@@ -1,12 +1,19 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import type { CampusSceneData, Point2D, RoutingGraph } from '../types/scene';
+import type { BuildingEntrance, CampusSceneData, Point2D, RoutingGraph, RoutingLandmarkNode } from '../types/scene';
+import { findBestMatch, getBuiltinAliases, getCanonicalGateKey, rankSearchCandidates } from './search';
 
 export interface NavPlaceOption {
   id: string;
   name: string;
+  aliases?: string[];
   category: string;
+  isMajor?: boolean;
+  buildingId?: string | null;
   enu: [number, number, number]; // [x, y, z] ENU Z-up
+  /** v0.4 路网接入节点；有值时路径从该节点出发，不再就近吸附 */
+  accessNodeId?: string;
+  accessLine?: Point2D[];
 }
 
 export interface RouteResult {
@@ -16,7 +23,24 @@ export interface RouteResult {
   walkMinutes: number;
   bikeMinutes: number;
   roadNames: string[];
+  roadPointsYUp: THREE.Vector3[];
   pointsYUp: THREE.Vector3[];
+}
+
+function mergeAliases(target: NavPlaceOption, extras: Array<string | null | undefined>): void {
+  const set = new Set<string>(target.aliases ?? []);
+  for (const raw of extras) {
+    const a = (raw || '').trim();
+    if (a && a !== target.name) set.add(a);
+  }
+  target.aliases = Array.from(set);
+}
+
+function pickEntranceEnu(entrances: BuildingEntrance[] | undefined, fallbackZ = 0): [number, number, number] | null {
+  if (!entrances || entrances.length === 0) return null;
+  const chosen = entrances.find((e) => e.main) ?? entrances[0];
+  if (!chosen?.position || chosen.position.length < 2) return null;
+  return [chosen.position[0], chosen.position[1], chosen.position[2] ?? fallbackZ];
 }
 
 interface GraphEdge {
@@ -52,6 +76,7 @@ export class CampusNavigationManager {
   private nodes = new Map<string, GraphNode>();
   private mainComponentKeys: string[] = [];
   private places: NavPlaceOption[] = [];
+  private landmarkAccess = new Map<string, RoutingLandmarkNode>();
   private routeLabels: CSS2DObject[] = [];
 
   constructor(parentScene: THREE.Scene) {
@@ -65,8 +90,20 @@ export class CampusNavigationManager {
     this.nodes.clear();
     this.mainComponentKeys = [];
     this.places = [];
+    this.landmarkAccess.clear();
 
     if (!data) return [];
+
+    const rawAccess = data.routing_graph?.landmark_nodes;
+    const accessList: RoutingLandmarkNode[] = Array.isArray(rawAccess)
+      ? rawAccess
+      : rawAccess
+        ? Object.entries(rawAccess).map(([landmarkId, item]) => ({ ...item, landmark_id: item.landmark_id || landmarkId }))
+        : [];
+    for (const item of accessList) {
+      if (item?.landmark_id) this.landmarkAccess.set(item.landmark_id, item);
+      if (item?.building_id) this.landmarkAccess.set(`building:${item.building_id}`, item);
+    }
 
     // 1. 优先使用 v0.3 预构建拓扑路网 routing_graph（已含 shapely 路口打断与全连通保障），否则回退到 raw roads
     if (data.routing_graph && data.routing_graph.nodes?.length && data.routing_graph.edges?.length) {
@@ -101,47 +138,122 @@ export class CampusNavigationManager {
     }
     this.mainComponentKeys = bestComp;
 
-    // 3. 汇总可检索的起终点（地标 + 校门 + 命名建筑，按名称去重）
+    // 3. 汇总可检索的起终点（地标 + 校门 + 命名建筑，按规范校门键 / building_id / 名称去重并合并别名）
     const byName = new Map<string, NavPlaceOption>();
+    const byGateKey = new Map<string, NavPlaceOption>();
+    const byBuildingId = new Map<string, NavPlaceOption>();
+    const buildingById = new Map((data.buildings ?? []).map((b) => [b.id, b]));
+
+    const registerPlace = (opt: NavPlaceOption): void => {
+      mergeAliases(opt, getBuiltinAliases(opt.name));
+      byName.set(opt.name, opt);
+      const gateKey = getCanonicalGateKey(opt.name);
+      if (gateKey && !byGateKey.has(gateKey)) byGateKey.set(gateKey, opt);
+      if (opt.buildingId && !byBuildingId.has(opt.buildingId)) byBuildingId.set(opt.buildingId, opt);
+    };
 
     for (const lm of data.landmarks ?? []) {
       const name = lm.name.trim();
-      if (!name || byName.has(name)) continue;
-      byName.set(name, {
+      if (!name) continue;
+      const gateKey = getCanonicalGateKey(name);
+      const existing = byName.get(name) ?? (gateKey ? byGateKey.get(gateKey) : undefined);
+      if (existing) {
+        mergeAliases(existing, [name, lm.id, ...(lm.aliases ?? []), ...getBuiltinAliases(name)]);
+        if (lm.building_id && !existing.buildingId) {
+          existing.buildingId = lm.building_id;
+          byBuildingId.set(lm.building_id, existing);
+        }
+        continue;
+      }
+      const isMetro =
+        lm.category === 'metro' ||
+        lm.category === 'subway' ||
+        lm.category === 'transit' ||
+        name.includes('地铁') ||
+        name.includes('号线');
+      const isGate = lm.category === 'gate' || Boolean(gateKey);
+      const linkedBldg = lm.building_id ? buildingById.get(lm.building_id) : undefined;
+      const entranceEnu =
+        pickEntranceEnu(lm.entrances, lm.position[2] ?? 0) ??
+        pickEntranceEnu(linkedBldg?.entrances, lm.position[2] ?? 0);
+      const access = this.landmarkAccess.get(lm.id) ?? (lm.building_id ? this.landmarkAccess.get(`building:${lm.building_id}`) : undefined);
+      const accessEnu =
+        access?.entrance_pos && access.entrance_pos.length >= 2
+          ? ([access.entrance_pos[0], access.entrance_pos[1], lm.position[2] ?? 0] as [number, number, number])
+          : null;
+      registerPlace({
         id: lm.id,
         name,
-        category: (lm.category === 'metro' || lm.category === 'subway' || lm.category === 'transit' || name.includes('地铁') || name.includes('号线')) ? '地铁' : '地标',
-        enu: [lm.position[0], lm.position[1], lm.position[2] ?? 0],
+        aliases: [...(lm.aliases ?? [])],
+        category: isMetro ? '地铁' : isGate ? '校门' : '地标',
+        isMajor: isMetro || isGate || (lm.priority ?? 1) === 1,
+        buildingId: lm.building_id ?? null,
+        enu: accessEnu ?? entranceEnu ?? [lm.position[0], lm.position[1], lm.position[2] ?? 0],
+        accessNodeId: access?.node_id,
+        accessLine: access?.access_line,
       });
     }
 
     for (const gate of data.campus_boundary?.gates ?? []) {
       const name = gate.name.trim();
-      if (!name || byName.has(name)) continue;
-      byName.set(name, {
+      if (!name) continue;
+      const gateKey = getCanonicalGateKey(name);
+      const existing = byName.get(name) ?? (gateKey ? byGateKey.get(gateKey) : undefined);
+      if (existing) {
+        mergeAliases(existing, [name, gate.id, ...(gate.aliases ?? []), ...getBuiltinAliases(name)]);
+        continue;
+      }
+      registerPlace({
         id: gate.id,
         name,
+        aliases: [...(gate.aliases ?? [])],
         category: '校门',
+        isMajor: true,
         enu: [gate.position[0], gate.position[1], gate.position[2] ?? 0],
       });
     }
 
     for (const b of data.buildings ?? []) {
       const name = (b.name || '').trim();
-      if (!name || byName.has(name) || !b.polygon?.length) continue;
+      if (!name || !b.polygon?.length) continue;
+      const gateKey = getCanonicalGateKey(name);
+      const existing =
+        byBuildingId.get(b.id) ??
+        (gateKey ? byGateKey.get(gateKey) : undefined) ??
+        byName.get(name);
+      if (existing) {
+        mergeAliases(existing, [name, ...(b.aliases ?? []), ...getBuiltinAliases(name)]);
+        continue;
+      }
       const [cx, cy] = polygonCenter(b.polygon);
       const h =
         b.height ??
         (b.levels ? b.levels * (data.defaults?.level_height ?? 3.2) : data.defaults?.building_height ?? 12);
-      byName.set(name, {
+      const entranceEnu = pickEntranceEnu(b.entrances, h);
+      const access = this.landmarkAccess.get(`building:${b.id}`);
+      const accessEnu =
+        access?.entrance_pos && access.entrance_pos.length >= 2
+          ? ([access.entrance_pos[0], access.entrance_pos[1], h] as [number, number, number])
+          : null;
+      registerPlace({
         id: b.id,
         name,
+        aliases: [...(b.aliases ?? [])],
         category: '建筑',
-        enu: [cx, cy, h],
+        isMajor: false,
+        buildingId: b.id,
+        enu: accessEnu ?? entranceEnu ?? [cx, cy, h],
+        accessNodeId: access?.node_id,
+        accessLine: access?.access_line,
       });
     }
 
-    this.places = Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+    const catOrder = (cat: string): number => (cat === '校门' ? 0 : cat === '地铁' ? 1 : cat === '地标' ? 2 : 3);
+    this.places = Array.from(byName.values()).sort((a, b) => {
+      const diff = catOrder(a.category) - catOrder(b.category);
+      if (diff !== 0) return diff;
+      return a.name.localeCompare(b.name, 'zh-CN');
+    });
     return this.places;
   }
 
@@ -199,13 +311,12 @@ export class CampusNavigationManager {
     return this.places;
   }
 
+  public searchPlaces(query: string): NavPlaceOption[] {
+    return rankSearchCandidates(this.places, query);
+  }
+
   public findPlace(query: string): NavPlaceOption | null {
-    const q = query.trim();
-    if (!q) return null;
-    const exact = this.places.find((p) => p.name === q || p.id === q);
-    if (exact) return exact;
-    const lower = q.toLowerCase();
-    return this.places.find((p) => p.name.toLowerCase().includes(lower)) ?? null;
+    return findBestMatch(this.places, query);
   }
 
   public planRoute(startQuery: string, endQuery: string): RouteResult {
@@ -225,8 +336,8 @@ export class CampusNavigationManager {
       throw new Error('起点与终点相同，请选择不同的目的地。');
     }
 
-    const startNode = this.findNearestMainNode(start.enu[0], start.enu[1]);
-    const endNode = this.findNearestMainNode(end.enu[0], end.enu[1]);
+    const startNode = this.resolveAccessNode(start);
+    const endNode = this.resolveAccessNode(end);
 
     const edgePath = this.runAStar(startNode.key, endNode.key);
     if (!edgePath) {
@@ -273,6 +384,7 @@ export class CampusNavigationManager {
       walkMinutes,
       bikeMinutes,
       roadNames,
+      roadPointsYUp,
       pointsYUp: [startPointYUp, ...roadPointsYUp, endPointYUp],
     };
   }
@@ -293,6 +405,14 @@ export class CampusNavigationManager {
       }
     });
     this.routeGroup.clear();
+  }
+
+  private resolveAccessNode(place: NavPlaceOption): GraphNode {
+    if (place.accessNodeId && this.mainComponentKeys.includes(place.accessNodeId)) {
+      const bound = this.nodes.get(place.accessNodeId);
+      if (bound) return bound;
+    }
+    return this.findNearestMainNode(place.enu[0], place.enu[1]);
   }
 
   private findNearestMainNode(x: number, y: number): GraphNode {
@@ -374,19 +494,43 @@ export class CampusNavigationManager {
     this.clearRoute();
 
     if (roadPts.length >= 2) {
-      const curve = new THREE.CatmullRomCurve3(roadPts, false, 'centripetal', 0.15);
-      const tubularSegments = Math.min(Math.max(roadPts.length * 3, 32), 800);
-      const tubeGeo = new THREE.TubeGeometry(curve, tubularSegments, 1.8, 8, false);
-      const tubeMat = new THREE.MeshStandardMaterial({
-        color: 0x10b981,
-        emissive: 0x059669,
-        emissiveIntensity: 0.45,
-        roughness: 0.3,
-        metalness: 0.1,
-      });
-      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-      tubeMesh.name = 'nav_route_tube';
-      this.routeGroup.add(tubeMesh);
+      // 严格沿路网折线段生成路径管道，避免样条曲线平滑导致转弯偏移道路或切角穿楼
+      const path = new THREE.CurvePath<THREE.Vector3>();
+      let validSegments = 0;
+      for (let i = 0; i < roadPts.length - 1; i += 1) {
+        if (roadPts[i].distanceToSquared(roadPts[i + 1]) > 1e-4) {
+          path.add(new THREE.LineCurve3(roadPts[i], roadPts[i + 1]));
+          validSegments += 1;
+        }
+      }
+      if (validSegments > 0) {
+        const tubeMat = new THREE.MeshStandardMaterial({
+          color: 0x10b981,
+          emissive: 0x059669,
+          emissiveIntensity: 0.45,
+          roughness: 0.3,
+          metalness: 0.1,
+        });
+        const tubularSegments = Math.min(Math.max(validSegments * 2, 16), 1200);
+        const tubeGeo = new THREE.TubeGeometry(path, tubularSegments, 1.6, 8, false);
+        const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        tubeMesh.name = 'nav_route_tube';
+        this.routeGroup.add(tubeMesh);
+
+        // 在路口折点补小圆节，保证 90° 拐角视觉连续且不越出道路
+        if (roadPts.length > 2) {
+          const jointGeo = new THREE.SphereGeometry(1.6, 8, 8);
+          const joints = new THREE.InstancedMesh(jointGeo, tubeMat, roadPts.length - 2);
+          joints.name = 'nav_route_joints';
+          const mtx = new THREE.Matrix4();
+          for (let i = 1; i < roadPts.length - 1; i += 1) {
+            mtx.makeTranslation(roadPts[i].x, roadPts[i].y, roadPts[i].z);
+            joints.setMatrixAt(i - 1, mtx);
+          }
+          joints.instanceMatrix.needsUpdate = true;
+          this.routeGroup.add(joints);
+        }
+      }
     }
 
     const drawConnector = (from: THREE.Vector3, to: THREE.Vector3, color: number): void => {
