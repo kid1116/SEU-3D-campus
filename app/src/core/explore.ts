@@ -462,6 +462,87 @@ export class ExploreController {
     this.virtualKeys = new Set(keys.map((k) => k.toLowerCase()));
   }
 
+  /**
+   * 大地图传送落点：在目标附近由近及远搜索安全可行走位置。
+   * 复用角色碰撞判定（建筑/水体障碍、树干、校园边界），并额外检查四周留有余量，避免贴墙或卡在树干旁。
+   */
+  /**
+   * 大地图传送安全落点：从地标位置向外按环搜索（半径 0~250 m，步长 2 m，每环 24 个方向），
+   * 返回离地标最近的安全点；找不到返回 null，不回退到被阻挡的原点。
+   */
+  public findSafeTeleportPoint(
+    targetX: number,
+    targetY: number
+  ): { x: number; y: number; yaw: number; distance: number } | null {
+    const faceTarget = (x: number, y: number): number => {
+      const dx = targetX - x;
+      const dy = targetY - y;
+      if (Math.hypot(dx, dy) < 0.5) return this.characterYaw;
+      return Math.atan2(-dx, dy);
+    };
+    const safe = (x: number, y: number): boolean => {
+      // 1. 建筑、水体、边界、树干
+      if (this.blocked(x, y)) return false;
+      // 2. 地面可站立：脚印范围内高差不超过最大台阶高度
+      const h0 = this.sampleGroundHeight(x, y, 6, true, true);
+      const r = PLAYER_RADIUS;
+      for (const [ox, oy] of [[r, 0], [-r, 0], [0, r], [0, -r]] as const) {
+        const h = this.sampleGroundHeight(x + ox, y + oy, 6, true, true);
+        if (Math.abs(h - h0) > MAX_STEP_HEIGHT) return false;
+      }
+      // 3. 相机背后约 3 m 不卡进建筑
+      const yaw = faceTarget(x, y);
+      const backX = Math.sin(yaw);
+      const backY = -Math.cos(yaw);
+      if (this.cameraPointHitsBuilding(x + backX * 3, y + backY * 3)) return false;
+      return true;
+    };
+    const pack = (x: number, y: number) => ({
+      x,
+      y,
+      yaw: faceTarget(x, y),
+      distance: Math.hypot(x - targetX, y - targetY),
+    });
+    if (safe(targetX, targetY)) return pack(targetX, targetY);
+    for (let radius = 2; radius <= 250; radius += 2) {
+      let best: { x: number; y: number } | null = null;
+      let bestScore = Infinity;
+      for (let i = 0; i < 24; i += 1) {
+        const a = (i / 24) * Math.PI * 2;
+        const sx = targetX + Math.cos(a) * radius;
+        const sy = targetY + Math.sin(a) * radius;
+        if (!safe(sx, sy)) continue;
+        // 同一环上优先选靠近角色当前所在的一侧
+        const score = Math.hypot(sx - this.posX, sy - this.posY);
+        if (score < bestScore) {
+          bestScore = score;
+          best = { x: sx, y: sy };
+        }
+      }
+      if (best) return pack(best.x, best.y);
+    }
+    return null;
+  }
+
+  public findSafeTeleportSpot(targetX: number, targetY: number) {
+    return this.findSafeTeleportPoint(targetX, targetY);
+  }
+
+  /** 传送到目标附近的安全落点并面向目标；失败返回 null 且不移动角色 */
+  public teleportNear(targetX: number, targetY: number): { x: number; y: number; distance: number } | null {
+    const spot = this.findSafeTeleportPoint(targetX, targetY);
+    if (!spot) return null;
+    this.teleport(spot.x, spot.y, spot.yaw);
+    this.currentSpeed = 0;
+    this.keys.clear();
+    this.virtualKeys.clear();
+    return { x: spot.x, y: spot.y, distance: spot.distance };
+  }
+
+  public isBlockedAt(x: number, y: number): boolean {
+    return this.blocked(x, y);
+  }
+
   public teleport(x: number, y: number, yaw?: number): void {
     this.posX = x;
     this.posY = y;
@@ -478,7 +559,23 @@ export class ExploreController {
     if (this.active && !this.mapOpen) this.applyCamera();
   }
 
+  private inputLocked = false;
+
+  /** 传送过渡期间屏蔽移动、跳跃与地图按键 */
+  public setInputLocked(locked: boolean): void {
+    this.inputLocked = locked;
+    if (locked) {
+      this.keys.clear();
+      this.virtualKeys.clear();
+    }
+  }
+
+  public isInputLocked(): boolean {
+    return this.inputLocked;
+  }
+
   private hasKey(key: string): boolean {
+    if (this.inputLocked) return false;
     return this.keys.has(key) || this.virtualKeys.has(key);
   }
 
@@ -677,7 +774,7 @@ export class ExploreController {
     return { x: rx, y: ry };
   }
 
-  private sampleGroundHeight(x: number, y: number, refZ: number, force = false): number {
+  private sampleGroundHeight(x: number, y: number, refZ: number, force = false, singleRay = false): number {
     if (
       !force &&
       Number.isFinite(this.lastGroundSampleX) &&
@@ -695,7 +792,7 @@ export class ExploreController {
     const rayStartY = ceiling + 0.45;
     const rayFar = MAX_STEP_HEIGHT + 3.0;
     // 中心 + 脚印四向微偏移采样，确保跨路缘/台阶时平稳过渡不悬空
-    const offsets: ReadonlyArray<[number, number]> = [
+    const offsets: ReadonlyArray<[number, number]> = singleRay ? [[0, 0]] : [
       [0, 0],
       [0.14, 0],
       [-0.14, 0],
@@ -732,6 +829,7 @@ export class ExploreController {
     }
 
     const resolved = Number.isFinite(bestY) ? bestY : 0;
+    if (singleRay) return resolved;
     this.lastGroundSampleX = x;
     this.lastGroundSampleY = y;
     this.lastGroundSampleRefZ = refZ;
@@ -904,7 +1002,7 @@ export class ExploreController {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
     const key = e.key.toLowerCase();
-    if (!this.active) return;
+    if (!this.active || this.inputLocked) return;
     if (key === 'm') {
       e.preventDefault();
       this.toggleMap();

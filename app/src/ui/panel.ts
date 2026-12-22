@@ -63,6 +63,8 @@ export class CampusUI {
   private readonly settingsDrawer: HTMLElement;
   private readonly buildingNameBadge: HTMLElement;
   private readonly buildingNameText: HTMLElement;
+  private teleportBtn: HTMLButtonElement | null = null;
+  private onTeleportClick: (() => void) | null = null;
 
   private readonly layerCheckboxes = {} as Record<LayerCategory, HTMLInputElement>;
   private readonly layerCountsEls = {} as Record<LayerCategory, HTMLElement>;
@@ -81,6 +83,8 @@ export class CampusUI {
     this.settingsDrawer = document.getElementById('settings-drawer') as HTMLElement;
     this.buildingNameBadge = document.getElementById('building-name-badge') as HTMLElement;
     this.buildingNameText = document.getElementById('building-name-text') as HTMLElement;
+    this.teleportBtn = document.getElementById('btn-teleport-landmark') as HTMLButtonElement | null;
+    this.teleportBtn?.addEventListener('click', () => this.onTeleportClick?.());
 
     this.renderLayerList();
     this.bindEvents();
@@ -205,11 +209,21 @@ export class CampusUI {
     this.setSettingsOpen(!this.settingsOpen);
   }
 
+  public setTeleportHandler(handler: () => void): void {
+    this.onTeleportClick = handler;
+  }
+
+  /** 大地图选中地标后显示「传送到此处」按钮 */
+  public setTeleportOfferVisible(visible: boolean): void {
+    this.teleportBtn?.classList.toggle('hidden', !visible);
+  }
+
   public showBuildingName(name: string | null): void {
     const clean = name?.trim() ?? '';
     if (!clean) {
       this.buildingNameBadge.classList.add('hidden');
       this.buildingNameText.textContent = '';
+      this.setTeleportOfferVisible(false);
       return;
     }
     this.buildingNameText.textContent = clean;

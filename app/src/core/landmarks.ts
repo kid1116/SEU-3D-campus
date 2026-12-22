@@ -360,6 +360,14 @@ export class LandmarkManager {
     }
   }
 
+  /** 大地图打开时允许点击地标标注（湖泊、校门等无建筑轮廓的地标也能选中传送） */
+  public setLabelsInteractive(interactive: boolean): void {
+    for (const entry of this.labelObjects) {
+      entry.labelObj.element.style.pointerEvents = interactive ? 'auto' : 'none';
+      entry.labelObj.element.style.cursor = interactive ? 'pointer' : '';
+    }
+  }
+
   public setHighlighted(landmarkId: string | null): void {
     for (const entry of this.labelObjects) {
       entry.labelObj.element.classList.toggle('landmark-roam-highlight', landmarkId !== null && entry.item.id === landmarkId);

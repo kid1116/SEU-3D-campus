@@ -1,4 +1,5 @@
 import './styles.css';
+import * as THREE from 'three';
 import { CampusViewport } from './core/viewport';
 import { getRuntimeLodStats, registerLodUpdater, updateRuntimeLod } from './core/runtimeLod';
 import { CampusRoadDetailManager, type RoadDetailStats } from './core/roadDetails';
@@ -51,10 +52,117 @@ function bootstrap(): void {
     sceneManager,
     (mesh, meta) => {
       ui.renderSelectedFeature(meta, mesh ? mesh.visible : true);
+      // 大地图中点击地标建筑：显示名称并提供「传送到此处」
+      if (mesh && meta && meta.category === 'buildings' && explore.isActive() && explore.isMapOpen()) {
+        const lm = findLandmarkForFeature(meta.id, meta.name);
+        const box = new THREE.Box3().setFromObject(mesh);
+        const center = box.getCenter(new THREE.Vector3());
+        offerTeleport({
+          id: lm?.id ?? meta.id,
+          name: lm?.name ?? (meta.name?.trim() || '未命名建筑'),
+          x: lm ? lm.anchorPosition.x : center.x,
+          y: lm ? -lm.anchorPosition.z : -center.z,
+        });
+      } else {
+        clearTeleportOffer();
+      }
     }
   );
 
+  // ---- 大地图快速传送 ----
+  interface TeleportTarget {
+    id: string;
+    name: string;
+    x: number;
+    y: number;
+  }
+  let teleportTarget: TeleportTarget | null = null;
+  let teleporting = false;
+  const teleportFade = document.createElement('div');
+  teleportFade.className = 'teleport-fade';
+  teleportFade.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(teleportFade);
+
+  const clearTeleportOffer = (): void => {
+    teleportTarget = null;
+    ui?.setTeleportOfferVisible(false);
+  };
+
+  const offerTeleport = (target: TeleportTarget): void => {
+    teleportTarget = target;
+    const spot = explore.findSafeTeleportPoint(target.x, target.y);
+    const far = spot !== null && spot.distance > 30;
+    ui.showBuildingName(far ? `${target.name}（将传送至最近的校内位置）` : target.name);
+    ui.setTeleportOfferVisible(true);
+  };
+
+  const findLandmarkForFeature = (id: string | undefined, name: string | undefined): LandmarkItem | undefined => {
+    const items = landmarks.getItems();
+    return (
+      items.find((it) => it.buildingId && id && it.buildingId === id) ??
+      items.find((it) => name && it.name === name.trim())
+    );
+  };
+
+  const wait = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  const runTeleport = async (): Promise<{ ok: boolean; reason?: string; target?: string; x?: number; y?: number; blocked?: boolean }> => {
+    if (teleporting) return { ok: false, reason: '正在传送' };
+    if (!teleportTarget) return { ok: false, reason: '未选择地标' };
+    if (!explore.isActive()) enterExplore();
+    const target = teleportTarget;
+    // 先淡出，落点搜索放在黑屏期间进行，避免搜索耗时造成画面卡住
+    teleporting = true;
+    explore.setInputLocked(true);
+    teleportFade.classList.add('active');
+    teleportFade.style.transitionDuration = '220ms';
+    teleportFade.style.opacity = '1';
+    await wait(220);
+    const spot = explore.findSafeTeleportPoint(target.x, target.y);
+    if (!spot) {
+      teleportFade.style.transitionDuration = '280ms';
+      teleportFade.style.opacity = '0';
+      await wait(280);
+      teleportFade.classList.remove('active');
+      teleporting = false;
+      explore.setInputLocked(false);
+      clearTeleportOffer();
+      ui.showBuildingName(null);
+      selector.clearSelection();
+      ui.showToast('附近没有可安全落脚的位置', 'error');
+      return { ok: false, reason: '附近没有可安全落脚的位置', target: target.name };
+    }
+    explore.teleportNear(target.x, target.y);
+    explore.setVirtualKeys([]);
+    if (explore.isMapOpen()) explore.setMapOpen(false);
+    selector.clearSelection();
+    ui.showBuildingName(null);
+    clearTeleportOffer();
+    refreshExploreUi();
+    await wait(80);
+    teleportFade.style.transitionDuration = '280ms';
+    teleportFade.style.opacity = '0';
+    await wait(280);
+    teleportFade.classList.remove('active');
+    teleporting = false;
+    explore.setInputLocked(false);
+    ui.showToast(
+      spot.distance > 30 ? `已传送至「${target.name}」最近的校内位置` : `已传送至「${target.name}」附近`
+    );
+    return {
+      ok: true,
+      target: target.name,
+      x: Number(spot.x.toFixed(2)),
+      y: Number(spot.y.toFixed(2)),
+      blocked: explore.isBlockedAt(spot.x, spot.y),
+    };
+  };
+
   const focusLandmark = (item: LandmarkItem): void => {
+    if (explore.isActive() && explore.isMapOpen()) {
+      offerTeleport({ id: item.id, name: item.name, x: item.anchorPosition.x, y: -item.anchorPosition.z });
+      return;
+    }
     if (item.mesh) {
       selector.selectMesh(item.mesh);
       viewport.focusObject(item.mesh);
@@ -91,6 +199,8 @@ function bootstrap(): void {
     if (exploreBtn) exploreBtn.textContent = state.active && !state.mapOpen ? '探索中' : '第三人称探索';
     if (mapBtn) mapBtn.textContent = state.mapOpen ? '返回探索 (M)' : '大地图 (M)';
     selector.setEnabled(!state.active || state.mapOpen);
+    landmarks.setLabelsInteractive(state.active && state.mapOpen);
+    if (!(state.active && state.mapOpen)) clearTeleportOffer();
     hud.hidden = !state.active || state.mapOpen;
     viewport.lighting.setExploreSky(state.active && !state.mapOpen);
     hud.textContent = state.pointerLocked
@@ -376,6 +486,9 @@ function bootstrap(): void {
     onRoamSeek: (progress) => roaming.seek(progress),
     onClearSelection: () => selector.clearSelection(),
   });
+  ui.setTeleportHandler(() => {
+    void runTeleport();
+  });
 
   document.getElementById('btn-explore')?.addEventListener('click', () => {
     if (!explore.isActive()) enterExplore();
@@ -390,9 +503,21 @@ function bootstrap(): void {
     refreshExploreUi();
   });
   window.addEventListener('keydown', (e) => {
+    if (explore.isInputLocked()) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape' && explore.isMapOpen()) {
+      // 传送卡片打开时，Esc 先只关闭卡片
+      if (teleportTarget) {
+        clearTeleportOffer();
+        ui.showBuildingName(null);
+        selector.clearSelection();
+        return;
+      }
       explore.setMapOpen(false);
     }
+    if (explore.isMapOpen() && e.key.toLowerCase() === 'm' && teleporting) return;
   });
 
   const api = {
@@ -449,6 +574,21 @@ function bootstrap(): void {
     triggerExploreJump: (): boolean => explore.triggerJump(),
     setExploreKeys: (keys: string[]): void => explore.setVirtualKeys(keys),
     teleportExplore: (x: number, y: number, yaw?: number): void => explore.teleport(x, y, yaw),
+    selectTeleportLandmark: (idOrName: string): boolean => {
+      const item = landmarks.getItems().find((it) => it.id === idOrName || it.name === idOrName);
+      if (!item || !explore.isActive() || !explore.isMapOpen()) return false;
+      offerTeleport({ id: item.id, name: item.name, x: item.anchorPosition.x, y: -item.anchorPosition.z });
+      return true;
+    },
+    confirmTeleport: () => runTeleport(),
+    previewTeleportSpot: (idOrName: string) => {
+      const item = landmarks.getItems().find((it) => it.id === idOrName || it.name === idOrName);
+      if (!item) return null;
+      return explore.findSafeTeleportSpot(item.anchorPosition.x, -item.anchorPosition.z);
+    },
+    isBlockedAt: (x: number, y: number): boolean => explore.isBlockedAt(x, y),
+    getTeleportTargets: () =>
+      landmarks.getItems().map((it) => ({ id: it.id, name: it.name, x: it.anchorPosition.x, y: -it.anchorPosition.z })),
     get mode() { return explore.getContractState().mode; },
     get player() { return explore.getContractState().player; },
     get camera() { return explore.getContractState().camera; },
