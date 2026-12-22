@@ -335,11 +335,66 @@ def build_detailed_roads(scene: dict[str, Any], defaults: dict[str, Any]) -> lis
                 curb_lines.extend(_extract_lines(simp))
 
     # 5. Lane markings (yellow dashed centerline + white edge lines) & intersection crosswalks (Z = 0.095 m)
-    junction_pts = [Point(xy) for xy, deg in endpoint_deg.items() if deg >= 3]
+    # Junctions include shared endpoints (deg >= 3) AND mid-segment crossings / T-junctions,
+    # where one road meets another away from both endpoints.
+    raw_junctions: list[Point] = [Point(xy) for xy, deg in endpoint_deg.items() if deg >= 3]
+
+    def _geom_points(geom: Any) -> list[Point]:
+        if geom is None or geom.is_empty:
+            return []
+        if isinstance(geom, Point):
+            return [geom]
+        if geom.geom_type == "MultiPoint":
+            return [g for g in geom.geoms if isinstance(g, Point)]
+        if isinstance(geom, LineString):
+            coords = list(geom.coords)
+            if len(coords) >= 2:
+                return [Point(coords[0]), Point(coords[-1])]
+            return []
+        if hasattr(geom, "geoms"):
+            out: list[Point] = []
+            for g in geom.geoms:
+                out.extend(_geom_points(g))
+            return out
+        return []
+
+    main_lines = [ln for ln, _w in motor_main_entries]
+    for i, li in enumerate(main_lines):
+        for lj in main_lines[i + 1 :]:
+            if li.distance(lj) > 1.2:
+                continue
+            inter = li.intersection(lj)
+            if inter.is_empty:
+                from shapely.ops import nearest_points
+                a, b = nearest_points(li, lj)
+                if a.distance(b) <= 1.2:
+                    raw_junctions.append(Point(((a.x + b.x) * 0.5, (a.y + b.y) * 0.5)))
+                continue
+            # Ignore long colinear overlaps; keep their ends only if they are real joins.
+            if isinstance(inter, LineString) and inter.length > 8.0:
+                continue
+            for g in _geom_points(inter):
+                di = li.project(g)
+                dj = lj.project(g)
+                i_end = di <= 1.0 or (li.length - di) <= 1.0
+                j_end = dj <= 1.0 or (lj.length - dj) <= 1.0
+                # Both roads ending here is either an endpoint junction (already added
+                # when degree >= 3) or a continuation/bend (degree 2). Neither is a
+                # mid-segment crossing.
+                if i_end and j_end:
+                    continue
+                raw_junctions.append(g)
+
+    junction_pts: list[Point] = []
+    for pt in raw_junctions:
+        if any(pt.distance(prev) < 6.0 for prev in junction_pts):
+            continue
+        junction_pts.append(pt)
     junction_keepout = unary_union([pt.buffer(8.0) for pt in junction_pts]) if junction_pts else Polygon()
 
     yellow_markings: list[Polygon] = []
     white_markings: list[Polygon] = []
+    placed_crosswalk_centers: list[tuple[float, float]] = []
 
     for ln, width in motor_main_entries:
         seg = ln.intersection(campus_poly) if campus_poly is not None else ln
@@ -382,40 +437,68 @@ def build_detailed_roads(scene: dict[str, Any], defaults: dict[str, Any]) -> lis
                             white_markings.append(_oriented_rect(ex, ey, tx, ty, min(L, 5.5), 0.13))
                 d += 6.0
 
-            # Crosswalks & stop bars near junction endpoints (deg >= 3)
-            for end_idx in (0, -1):
-                end_xy = sl.coords[end_idx]
-                key = (round(float(end_xy[0]), 1), round(float(end_xy[1]), 1))
-                if endpoint_deg.get(key, 0) < 3 or sl.length < 18.0:
+            # Crosswalks & stop bars on every approach to a detected junction,
+            # including crossings that fall in the middle of a road centerline.
+            if sl.length < 18.0 or not junction_pts:
+                continue
+            placed_along: list[float] = []
+            for jp in junction_pts:
+                if sl.distance(jp) > 2.0:
                     continue
-                cw_dist = 7.2
-                dist_along = cw_dist if end_idx == 0 else (sl.length - cw_dist)
-                p_back = sl.interpolate(max(0.0, dist_along - 0.8))
-                p_fwd = sl.interpolate(min(sl.length, dist_along + 0.8))
-                dx, dy = p_fwd.x - p_back.x, p_fwd.y - p_back.y
-                L = math.hypot(dx, dy)
-                if L < 0.5:
-                    continue
-                tx, ty = dx / L, dy / L
-                nx, ny = -ty, tx
-                c_pt = sl.interpolate(dist_along)
+                j_along = float(sl.project(jp))
+                for direction in (-1.0, 1.0):
+                    remaining = j_along if direction < 0 else (sl.length - j_along)
+                    if remaining < 12.0:
+                        continue
+                    # Skip the short connector between the two carriageways of a divided
+                    # road: another junction lies ahead on this same centerline.
+                    internal = False
+                    for k in range(1, 9):
+                        probe_d = j_along + direction * (16.0 * k / 8.0)
+                        if probe_d < -0.05 or probe_d > sl.length + 0.05:
+                            break
+                        probe = sl.interpolate(min(max(probe_d, 0.0), sl.length))
+                        if any(other is not jp and probe.distance(other) < 3.0 for other in junction_pts):
+                            internal = True
+                            break
+                    if internal:
+                        continue
+                    dist_along = j_along + direction * 7.2
+                    if not (1.0 < dist_along < sl.length - 1.0):
+                        continue
+                    if any(abs(dist_along - prev) < 4.0 for prev in placed_along):
+                        continue
+                    placed_along.append(dist_along)
+                    p_back = sl.interpolate(max(0.0, dist_along - 0.8))
+                    p_fwd = sl.interpolate(min(sl.length, dist_along + 0.8))
+                    dx, dy = p_fwd.x - p_back.x, p_fwd.y - p_back.y
+                    L = math.hypot(dx, dy)
+                    if L < 0.5:
+                        continue
+                    tx, ty = dx / L, dy / L
+                    nx, ny = -ty, tx
+                    c_pt = sl.interpolate(dist_along)
+                    # Divided-road directions can meet at one endpoint and still be only
+                    # 1~4 m apart 7.2 m away, which would stack two crosswalks.
+                    if any(math.hypot(c_pt.x - px, c_pt.y - py) < 3.5 for px, py in placed_crosswalk_centers):
+                        continue
+                    placed_crosswalk_centers.append((float(c_pt.x), float(c_pt.y)))
 
-                # Zebra stripes: 0.45m wide, 0.45m gap (pitch 0.90m), 3.2m long across carriageway
-                usable_w = max(width - 0.9, 3.0)
-                n_stripes = max(3, int(usable_w / 0.90))
-                start_off = -0.5 * (n_stripes - 1) * 0.90
-                for s_i in range(n_stripes):
-                    off = start_off + s_i * 0.90
-                    sx = c_pt.x + off * nx
-                    sy = c_pt.y + off * ny
-                    white_markings.append(_oriented_rect(sx, sy, tx, ty, 3.2, 0.45))
+                    # Zebra stripes: 0.45m wide, 0.45m gap (pitch 0.90m), 3.2m long across carriageway
+                    usable_w = max(width - 0.9, 3.0)
+                    n_stripes = max(3, int(usable_w / 0.90))
+                    start_off = -0.5 * (n_stripes - 1) * 0.90
+                    for s_i in range(n_stripes):
+                        off = start_off + s_i * 0.90
+                        sx = c_pt.x + off * nx
+                        sy = c_pt.y + off * ny
+                        white_markings.append(_oriented_rect(sx, sy, tx, ty, 3.2, 0.45))
 
-                # Stop bar 2.6m further away from junction
-                dir_sign = 1.0 if end_idx == 0 else -1.0
-                stop_dist = dist_along + dir_sign * 2.6
-                if 1.0 < stop_dist < sl.length - 1.0:
-                    st_pt = sl.interpolate(stop_dist)
-                    white_markings.append(_oriented_rect(st_pt.x, st_pt.y, tx, ty, 0.30, usable_w))
+                    # Stop bar 2.6m further away from junction
+                    stop_dist = dist_along + direction * 2.6
+                    if 1.0 < stop_dist < sl.length - 1.0:
+                        st_pt = sl.interpolate(stop_dist)
+                        white_markings.append(_oriented_rect(st_pt.x, st_pt.y, tx, ty, 0.30, usable_w))
 
     # 6. Campus paving fill layer (Z = 0.035 m) eliminating blank gaps around roads and buildings
     paving_polys: list[Polygon] = []
