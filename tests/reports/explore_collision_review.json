@@ -1,0 +1,691 @@
+{
+  "timestamp": "2026-12-22T02:11:12.154Z",
+  "errors": [],
+  "spawn": {
+    "explore": {
+      "active": true,
+      "mapOpen": false,
+      "pointerLocked": false,
+      "x": -144.5,
+      "y": -120,
+      "z": 0.05,
+      "groundZ": 0.05,
+      "clearance": 0,
+      "trunkColliderCount": 5104,
+      "grounded": true,
+      "animState": "idle",
+      "yawDeg": 0,
+      "characterYawDeg": 0,
+      "cameraPitchDeg": 13.8,
+      "cameraDistance": 5.8,
+      "speed": 0,
+      "collisionSource": "collision_walkable"
+    },
+    "dbg": {
+      "x": -144.5,
+      "y": -120,
+      "posZ": 0.05,
+      "groundZ": 0.05,
+      "grounded": true,
+      "footMinWorldY": 0.0527,
+      "footClearance": 0.0027,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    "metrics": {
+      "fps": 1,
+      "drawCalls": 93,
+      "triangles": 152212,
+      "loadTimeMs": 379,
+      "objectCount": 817,
+      "entityCount": 817,
+      "meshCount": 1609
+    }
+  },
+  "bigmap": {
+    "explore": {
+      "active": true,
+      "mapOpen": true,
+      "pointerLocked": false,
+      "x": -144.5,
+      "y": 33.18,
+      "z": 0.09,
+      "groundZ": 0.09,
+      "clearance": 0,
+      "trunkColliderCount": 5104,
+      "grounded": true,
+      "animState": "idle",
+      "yawDeg": 0,
+      "characterYawDeg": 0,
+      "cameraPitchDeg": 13.8,
+      "cameraDistance": 5.8,
+      "speed": 0,
+      "collisionSource": "collision_walkable"
+    },
+    "dbg": {
+      "x": -144.5,
+      "y": 33.18,
+      "posZ": 0.09,
+      "groundZ": 0.09,
+      "grounded": true,
+      "footMinWorldY": 0.0936,
+      "footClearance": 0.0036,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    "metrics": {
+      "fps": 0,
+      "drawCalls": 111,
+      "triangles": 213296,
+      "loadTimeMs": 379,
+      "objectCount": 817,
+      "entityCount": 817,
+      "meshCount": 1609
+    }
+  },
+  "surfaceGrounding": [
+    {
+      "name": "spawn_lawn",
+      "x": -144.5,
+      "y": -120,
+      "posZ": 0.05,
+      "groundZ": 0.05,
+      "grounded": true,
+      "footMinWorldY": 0.0512,
+      "footClearance": 0.0012,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    {
+      "name": "library_plaza",
+      "x": -144.5,
+      "y": 15,
+      "posZ": 0.035,
+      "groundZ": 0.035,
+      "grounded": true,
+      "footMinWorldY": 0.0352,
+      "footClearance": 0.0002,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    {
+      "name": "central_sidewalk",
+      "x": -193,
+      "y": 193.5,
+      "posZ": 0.035,
+      "groundZ": 0.035,
+      "grounded": true,
+      "footMinWorldY": 0.0347,
+      "footClearance": -0.0003,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 2.775
+    },
+    {
+      "name": "central_asphalt",
+      "x": -193,
+      "y": 199,
+      "posZ": 0.125,
+      "groundZ": 0.125,
+      "grounded": true,
+      "footMinWorldY": 0.1248,
+      "footClearance": -0.0002,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 2.29
+    },
+    {
+      "name": "central_median_or_curb",
+      "x": -193,
+      "y": 205.5,
+      "posZ": 0.085,
+      "groundZ": 0.085,
+      "grounded": true,
+      "footMinWorldY": 0.0854,
+      "footClearance": 0.0004,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 8.466
+    }
+  ],
+  "lawnJump": {
+    "jumpTriggered": true,
+    "before": {
+      "x": -144.5,
+      "y": -120,
+      "posZ": 0.05,
+      "groundZ": 0.05,
+      "grounded": true,
+      "footMinWorldY": 0.0541,
+      "footClearance": 0.0041,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    "peakZ": 0.978,
+    "airborneSeen": true,
+    "landed": {
+      "x": -144.5,
+      "y": -120,
+      "posZ": 0.05,
+      "groundZ": 0.05,
+      "grounded": true,
+      "footMinWorldY": 0.0056,
+      "footClearance": -0.0444,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    }
+  },
+  "zhishanStairs": {
+    "profile": [
+      {
+        "y": 366,
+        "z": 0.09
+      },
+      {
+        "y": 367,
+        "z": 0.09
+      },
+      {
+        "y": 368,
+        "z": 0.09
+      },
+      {
+        "y": 369,
+        "z": 0.09
+      },
+      {
+        "y": 370,
+        "z": 0.09
+      },
+      {
+        "y": 371,
+        "z": 0.09
+      },
+      {
+        "y": 372,
+        "z": 0.09
+      },
+      {
+        "y": 373,
+        "z": 0.09
+      },
+      {
+        "y": 374,
+        "z": 0.09
+      },
+      {
+        "y": 375,
+        "z": 0.05
+      },
+      {
+        "y": 376,
+        "z": 0.36
+      },
+      {
+        "y": 377,
+        "z": 0.36
+      },
+      {
+        "y": 378,
+        "z": 0.36
+      },
+      {
+        "y": 379,
+        "z": 0.36
+      },
+      {
+        "y": 380,
+        "z": 0.36
+      },
+      {
+        "y": 381,
+        "z": 0.672
+      },
+      {
+        "y": 382,
+        "z": 0.988
+      },
+      {
+        "y": 383,
+        "z": 1.15
+      },
+      {
+        "y": 384,
+        "z": 1.15
+      },
+      {
+        "y": 385,
+        "z": 1.15
+      },
+      {
+        "y": 386,
+        "z": 1.15
+      },
+      {
+        "y": 387,
+        "z": 1.15
+      },
+      {
+        "y": 388,
+        "z": 1.15
+      },
+      {
+        "y": 389,
+        "z": 1.15
+      },
+      {
+        "y": 390,
+        "z": 1.15
+      },
+      {
+        "y": 391,
+        "z": 1.15
+      }
+    ],
+    "maxZReached": 1.15,
+    "top": {
+      "x": -164.8,
+      "y": 389.105,
+      "posZ": 1.15,
+      "groundZ": 1.15,
+      "grounded": true,
+      "footMinWorldY": 1.1578,
+      "footClearance": 0.0078,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 21.225
+    },
+    "platformJump": {
+      "triggered": true,
+      "peakZ": 2.078,
+      "airborneSeen": true,
+      "landed": {
+        "x": -164.8,
+        "y": 389.105,
+        "posZ": 1.15,
+        "groundZ": 1.15,
+        "grounded": true,
+        "footMinWorldY": 1.0913,
+        "footClearance": -0.0587,
+        "trunkCount": 5104,
+        "obstacleCount": 274,
+        "nearestTrunkDist": 21.225
+      }
+    },
+    "afterDescend": {
+      "x": -164.8,
+      "y": 369.588,
+      "posZ": 0.09,
+      "groundZ": 0.09,
+      "grounded": true,
+      "footMinWorldY": 0.0926,
+      "footClearance": 0.0026,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 20.921
+    },
+    "traceCount": 36
+  },
+  "gymStairs": {
+    "profile": [
+      {
+        "x": 468,
+        "z": 0
+      },
+      {
+        "x": 470,
+        "z": 0
+      },
+      {
+        "x": 472,
+        "z": 0
+      },
+      {
+        "x": 474,
+        "z": 0
+      },
+      {
+        "x": 476,
+        "z": 0
+      },
+      {
+        "x": 478,
+        "z": 0
+      },
+      {
+        "x": 480,
+        "z": 0
+      },
+      {
+        "x": 482,
+        "z": 0
+      },
+      {
+        "x": 484,
+        "z": 0
+      },
+      {
+        "x": 486,
+        "z": 0
+      },
+      {
+        "x": 488,
+        "z": 0
+      },
+      {
+        "x": 490,
+        "z": 0
+      },
+      {
+        "x": 492,
+        "z": 0
+      },
+      {
+        "x": 494,
+        "z": 0
+      },
+      {
+        "x": 496,
+        "z": 0
+      },
+      {
+        "x": 498,
+        "z": 0
+      },
+      {
+        "x": 500,
+        "z": 0
+      },
+      {
+        "x": 502,
+        "z": 0
+      },
+      {
+        "x": 504,
+        "z": 0
+      },
+      {
+        "x": 506,
+        "z": 0
+      },
+      {
+        "x": 508,
+        "z": 0
+      },
+      {
+        "x": 510,
+        "z": 0
+      },
+      {
+        "x": 512,
+        "z": 0
+      },
+      {
+        "x": 514,
+        "z": 0
+      },
+      {
+        "x": 516,
+        "z": 0
+      },
+      {
+        "x": 518,
+        "z": 0
+      },
+      {
+        "x": 520,
+        "z": 2.8333
+      },
+      {
+        "x": 522,
+        "z": 3.4
+      },
+      {
+        "x": 524,
+        "z": 3.4
+      },
+      {
+        "x": 526,
+        "z": 3.4
+      },
+      {
+        "x": 528,
+        "z": 3.4
+      },
+      {
+        "x": 530,
+        "z": 3.4
+      },
+      {
+        "x": 532,
+        "z": 3.4
+      },
+      {
+        "x": 534,
+        "z": 3.4
+      }
+    ],
+    "startX": 516,
+    "maxZReached": 3.4,
+    "top": {
+      "x": 530.784,
+      "y": -6.5,
+      "posZ": 3.4,
+      "groundZ": 3.4,
+      "grounded": true,
+      "footMinWorldY": 3.4024,
+      "footClearance": 0.0024,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 999
+    },
+    "traceSamples": [
+      {
+        "step": 0,
+        "x": 516.576,
+        "posZ": 1.7,
+        "groundZ": 1.7,
+        "footClearance": 0.0068,
+        "grounded": true
+      },
+      {
+        "step": 5,
+        "x": 519.456,
+        "posZ": 2.7624,
+        "groundZ": 2.8333,
+        "footClearance": 0.0377,
+        "grounded": true
+      },
+      {
+        "step": 10,
+        "x": 522.336,
+        "posZ": 3.3989,
+        "groundZ": 3.4,
+        "footClearance": -0.0273,
+        "grounded": true
+      },
+      {
+        "step": 15,
+        "x": 525.216,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0006,
+        "grounded": true
+      },
+      {
+        "step": 20,
+        "x": 528.096,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0237,
+        "grounded": true
+      },
+      {
+        "step": 25,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": -0.0275,
+        "grounded": true
+      },
+      {
+        "step": 30,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0004,
+        "grounded": true
+      },
+      {
+        "step": 35,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0007,
+        "grounded": true
+      },
+      {
+        "step": 40,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0025,
+        "grounded": true
+      },
+      {
+        "step": 45,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.004,
+        "grounded": true
+      },
+      {
+        "step": 50,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0042,
+        "grounded": true
+      },
+      {
+        "step": 55,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0029,
+        "grounded": true
+      },
+      {
+        "step": 60,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.001,
+        "grounded": true
+      },
+      {
+        "step": 65,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": -0.0002,
+        "grounded": true
+      },
+      {
+        "step": 70,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0,
+        "grounded": true
+      },
+      {
+        "step": 74,
+        "x": 530.784,
+        "posZ": 3.4,
+        "groundZ": 3.4,
+        "footClearance": 0.0012,
+        "grounded": true
+      }
+    ]
+  },
+  "treeTrunk": {
+    "tree": {
+      "id": "veg:01909",
+      "species": "street_tree",
+      "x": -194.58,
+      "y": 196.53,
+      "height": 8.5
+    },
+    "headOnStart": {
+      "x": -194.58,
+      "y": 193.93,
+      "posZ": 0.035,
+      "groundZ": 0.035,
+      "grounded": true,
+      "footMinWorldY": 0.0393,
+      "footClearance": 0.0043,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 1.958
+    },
+    "headOnEnd": {
+      "x": -194.58,
+      "y": 195.883,
+      "posZ": 0.035,
+      "groundZ": 0.035,
+      "grounded": true,
+      "footMinWorldY": 0.0389,
+      "footClearance": 0.0039,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 0.005
+    },
+    "blockedBeforeCenter": true,
+    "slideStart": {
+      "x": -194.3,
+      "y": 194.53,
+      "posZ": 0.035,
+      "groundZ": 0.035,
+      "grounded": true,
+      "footMinWorldY": 0.0382,
+      "footClearance": 0.0032,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 1.377
+    },
+    "slideEnd": {
+      "x": -193.933,
+      "y": 203.733,
+      "posZ": 0.085,
+      "groundZ": 0.085,
+      "grounded": true,
+      "footMinWorldY": 0.0881,
+      "footClearance": 0.0031,
+      "trunkCount": 5104,
+      "obstacleCount": 274,
+      "nearestTrunkDist": 6.59
+    },
+    "lateralSlideDeltaX": 0.367,
+    "passedTreeY": true
+  },
+  "libraryWall": {
+    "x": -144.5,
+    "y": 33.18,
+    "posZ": 0.09,
+    "groundZ": 0.09,
+    "grounded": true,
+    "footMinWorldY": 0.0936,
+    "footClearance": 0.0036,
+    "trunkCount": 5104,
+    "obstacleCount": 274,
+    "nearestTrunkDist": 999
+  }
+}
