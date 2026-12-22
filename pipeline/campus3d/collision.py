@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -19,7 +20,8 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 
 SPECIAL = {
-    "osm:way/1315047648": {"role": "zhishan_pavilion", "z0": 1.7, "z1": 3.5},
+    "osm:way/1315047648": {"role": "zhishan_pavilion", "z0": 1.25, "z1": 3.5},
+    "osm:way/630686644": {"role": "jiulonghu_gym", "z0": 3.6, "z1": 5.5},
     "osm:way/300020032": {"role": "south_gate", "z0": 1.0, "z1": 3.0},
     "osm:way/300162244": {"role": "east_gate", "z0": 1.0, "z1": 3.0},
     "osm:way/300165432": {"role": "north_gate", "z0": 1.0, "z1": 3.0},
@@ -141,6 +143,63 @@ def polygon_of(feature) -> Polygon:
     return Polygon(feature["polygon"], feature.get("holes") or [])
 
 
+
+def _gym_podium_retaining_walls(footprint: Polygon) -> list[Polygon]:
+    """North & South retaining-wall arcs along the 3.4 m circular podium perimeter.
+
+    Leaves the West (-u) and East (+u) 26 m grand staircase entries (|v| <= 13.0 m)
+    completely open while blocking horizontal walk-in against the 3.4 m vertical
+    granite wall on the North and South sides.
+    """
+    mrr = footprint.minimum_rotated_rectangle
+    pts = np.asarray(list(mrr.exterior.coords)[:-1], dtype=np.float64)
+    e0 = pts[1] - pts[0]
+    e1 = pts[2] - pts[1]
+    l0 = float(np.linalg.norm(e0))
+    l1 = float(np.linalg.norm(e1))
+    if l0 >= l1:
+        u = e0 / l0
+        hv = l1 * 0.5
+    else:
+        u = e1 / l1
+        hv = l0 * 0.5
+    if u[0] < 0:
+        u = -u
+    v = np.array([-u[1], u[0]], dtype=np.float64)
+    origin = np.mean(pts, axis=0)
+
+    podium_r = min(40.5, hv * 0.58)
+    r_in = podium_r - 0.65
+    r_out = podium_r + 0.05
+    half_stair_v = 13.1
+    theta_open = math.asin(min(0.95, half_stair_v / podium_r))
+
+    arcs: list[Polygon] = []
+    for th0, th1 in (
+        (theta_open, math.pi - theta_open),
+        (math.pi + theta_open, 2.0 * math.pi - theta_open),
+    ):
+        thetas = np.linspace(th0, th1, 20)
+        outer_pts = [
+            (
+                float(origin[0] + r_out * math.cos(t) * u[0] + r_out * math.sin(t) * v[0]),
+                float(origin[1] + r_out * math.cos(t) * u[1] + r_out * math.sin(t) * v[1]),
+            )
+            for t in thetas
+        ]
+        inner_pts = [
+            (
+                float(origin[0] + r_in * math.cos(t) * u[0] + r_in * math.sin(t) * v[0]),
+                float(origin[1] + r_in * math.cos(t) * u[1] + r_in * math.sin(t) * v[1]),
+            )
+            for t in reversed(thetas)
+        ]
+        poly = Polygon(outer_pts + inner_pts)
+        if poly.is_valid and poly.area > 0.25:
+            arcs.append(poly)
+    return arcs
+
+
 def gate_passage(building: dict, solids: list[Polygon], footprint: Polygon):
     """Open area inside the gate span, after subtracting solid piers and gatehouses.
 
@@ -183,6 +242,8 @@ def build(scene_path: Path, glb_path: Path) -> dict:
 
         spec = SPECIAL[bid]
         solids = mesh_solids(gltf, blob, bid, spec["z0"], spec["z1"])
+        if spec["role"] == "jiulonghu_gym":
+            solids.extend(_gym_podium_retaining_walls(footprint))
         if not solids:
             raise RuntimeError(f"no walking-height solids for {bid}")
         for i, solid in enumerate(solids):
@@ -196,8 +257,9 @@ def build(scene_path: Path, glb_path: Path) -> dict:
                     "polygon": ring(solid),
                 }
             )
-        passage = None
-        if spec["role"] != "zhishan_pavilion":
+        is_gate = spec["role"].endswith("_gate")
+        gate_openings = []
+        if is_gate:
             gate_openings = gate_passage(building, solids, footprint)
             for i, passage in enumerate(gate_openings):
                 rec = polygon_record(passage)
@@ -227,7 +289,7 @@ def build(scene_path: Path, glb_path: Path) -> dict:
                 "solid_count": len(solids),
                 "solid_area_m2": round(solid_union.area, 2),
                 "collision_holes": holes,
-                "collision_passages": [polygon_record(p) for p in gate_openings] if spec["role"] != "zhishan_pavilion" else [],
+                "collision_passages": [polygon_record(p) for p in gate_openings] if is_gate else [],
                 "collision_solids": [ring(s) for s in solids],
             }
         )
@@ -275,7 +337,9 @@ def build(scene_path: Path, glb_path: Path) -> dict:
         "notes": [
             "不修改 campus_scene.glb / campus_scene.obj 的外形。",
             "普通建筑用原轮廓作为实心碰撞。",
-            "至善亭的 OSM 轮廓是广场，碰撞只用亭身四角立柱，广场和亭内开口可走。",
+            "至善亭的 OSM 轮廓是广场，碰撞使用 z=1.25~3.5 m 切片（四角立柱与角部花池台墩），十字台基、四向 5 级大台阶与亭内平台可走。",
+            "九龙湖体育馆碰撞使用 z=3.6~5.5 m 切片（中央核心筒与 4 座附楼）并补齐圆形台基南北侧无台阶挡墙，放行东西广场、东西 6 级入口大台阶与圆形环廊平台。",
+            "李文正图书馆当前模型基座覆盖轮廓内缩区（含南侧台阶凹槽），保持完整轮廓阻挡以防穿入 4.8 m 实心基座。",
             "南门、东门、北门的另一侧门楼在场景里被 suppress，不在 buildings 中；碰撞固体从已生成模型在步行高度的切片提取，包含两侧门楼和中间墙，车道保持可走。",
             "西门、东北门的结构轮廓跨过通道，碰撞只用门柱和门房，通道可走。",
             "水体不可走。可行走范围是校区边界，并并入校门通道多边形，允许走到门洞，不向外延伸出校。",
