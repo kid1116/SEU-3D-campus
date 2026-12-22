@@ -124,6 +124,8 @@ function bootstrap(): void {
       vegetation.buildFromSceneData(sceneManager.currentSceneData, viewport.camera);
     }
     explore.setSceneData(sceneManager.currentSceneData);
+    explore.setGroundObjects([sceneManager.root, roadDetails.root, ...viewport.scene.children.filter((o) => o.name === '__ground__' || (o as { geometry?: { type?: string } }).geometry?.type === 'PlaneGeometry')]);
+    explore.setTrunkColliders(vegetation.getTrunkColliders());
     explore.enter();
     enteredExploreOnce = true;
   };
@@ -134,6 +136,7 @@ function bootstrap(): void {
     if (ok) {
       roadDetailsFromGlb = true;
       sceneManager.setLayerVisible('roads', false);
+      explore.setGroundObjects([sceneManager.root, roadDetails.root, ...viewport.scene.children.filter((o) => o.name === '__ground__' || (o as { geometry?: { type?: string } }).geometry?.type === 'PlaneGeometry')]);
     }
   };
 
@@ -145,6 +148,7 @@ function bootstrap(): void {
       if (data && Array.isArray(data.instances) && data.instances.length > 0) {
         vegetationManifest = data;
         vegetation.buildFromManifest(data, viewport.camera);
+        explore.setTrunkColliders(vegetation.getTrunkColliders());
         const ex = explore.getState();
         updateRuntimeLod(viewport.camera, ex.active && !ex.mapOpen ? 'explore' : 'overview');
       }
@@ -433,6 +437,8 @@ function bootstrap(): void {
       explore.toggleMap();
     },
     getExploreState: () => ({ ...explore.getState(), collisionSource: explore.getCollisionSource() }),
+    getCollisionDebug: () => explore.getCollisionDebug(),
+    sampleGroundAt: (x: number, y: number, refZ?: number) => explore.sampleGroundAt(x, y, refZ),
     toggleSettings: (): void => ui.toggleSettings(),
     setSettingsOpen: (open: boolean): void => ui.setSettingsOpen(open),
     isSettingsOpen: (): boolean => ui.isSettingsOpen(),

@@ -37,6 +37,12 @@ export interface VegetationInstance {
   matrix: THREE.Matrix4;
 }
 
+export interface TrunkCollider {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface VegetationStats {
   totalInstances: number;
   trees: number;
@@ -651,6 +657,16 @@ export class CampusVegetationManager {
 
   public setVisible(visible: boolean): void {
     this.group.visible = visible;
+  }
+
+  public getTrunkColliders(): TrunkCollider[] {
+    const out: TrunkCollider[] = [];
+    for (const inst of this.instances) {
+      if (inst.kind === 'shrub') continue;
+      const radius = Math.max(0.16, Math.min(0.38, 0.22 * inst.scaleXZ));
+      out.push({ x: inst.x, y: inst.y, radius });
+    }
+    return out;
   }
 
   public getStats(): VegetationStats {

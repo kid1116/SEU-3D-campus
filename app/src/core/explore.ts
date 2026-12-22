@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { CampusSceneData, Point2D } from '../types/scene';
 import { CampusCharacter, type CharacterAnimState } from './character';
+import type { TrunkCollider } from './vegetation';
 
 export interface ExploreState {
   active: boolean;
@@ -10,6 +11,9 @@ export interface ExploreState {
   x: number;
   y: number;
   z: number;
+  groundZ: number;
+  clearance: number;
+  trunkColliderCount: number;
   grounded: boolean;
   animState: CharacterAnimState;
   yawDeg: number;
@@ -39,6 +43,9 @@ const RUN_SPEED = 7.2;
 const JUMP_VELOCITY = 6.8;
 const GRAVITY = 19.5;
 const PLAYER_RADIUS = 0.42;
+const MAX_STEP_HEIGHT = 0.60;
+const STEP_DOWN_SNAP = 0.35;
+const TRUNK_GRID_CELL = 16.0;
 
 const LOOK_SENSITIVITY = 0.0024;
 const DRAG_SENSITIVITY = 0.0045;
@@ -97,9 +104,24 @@ export class ExploreController {
 
   private posX = LIBRARY_LAWN_SPAWN_X;
   private posY = LIBRARY_LAWN_SPAWN_Y;
-  private posZ = 0; // 跳跃高度 (m)
+  private posZ = 0; // 角色脚底世界高度 (m)
+  private groundZ = 0; // 角色正下方实际地面高度 (m)
   private velZ = 0; // 垂直速度 (m/s)
   private grounded = true;
+
+  private groundObjects: THREE.Object3D[] = [];
+  private groundRaycaster = new THREE.Raycaster();
+  private readonly rayOrigin = new THREE.Vector3();
+  private readonly rayDir = new THREE.Vector3(0, -1, 0);
+  private readonly normalMatrix = new THREE.Matrix3();
+  private readonly worldNormal = new THREE.Vector3();
+  private lastGroundSampleX = NaN;
+  private lastGroundSampleY = NaN;
+  private lastGroundSampleRefZ = NaN;
+  private lastGroundSampleVal = 0;
+
+  private trunkColliders: TrunkCollider[] = [];
+  private trunkGrid = new Map<string, TrunkCollider[]>();
   private currentSpeed = 0;
 
   private dragging = false;
@@ -165,6 +187,83 @@ export class ExploreController {
     this.collisionSource = 'collision_walkable';
   }
 
+  public setGroundObjects(objects: THREE.Object3D[]): void {
+    this.groundObjects = objects;
+    this.invalidateGroundCache();
+    if (this.active) {
+      const g = this.sampleGroundHeight(this.posX, this.posY, Math.max(this.posZ, 1.5), true);
+      this.groundZ = g;
+      if (this.grounded) {
+        this.posZ = g;
+      }
+      this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw, this.groundZ, this.grounded);
+    }
+  }
+
+  public invalidateGroundCache(): void {
+    this.lastGroundSampleX = NaN;
+    this.lastGroundSampleY = NaN;
+    this.lastGroundSampleRefZ = NaN;
+  }
+
+  public setTrunkColliders(trunks: TrunkCollider[]): void {
+    this.trunkColliders = trunks;
+    this.trunkGrid.clear();
+    for (const t of trunks) {
+      const cx = Math.floor(t.x / TRUNK_GRID_CELL);
+      const cy = Math.floor(t.y / TRUNK_GRID_CELL);
+      const key = `${cx},${cy}`;
+      let bucket = this.trunkGrid.get(key);
+      if (!bucket) {
+        bucket = [];
+        this.trunkGrid.set(key, bucket);
+      }
+      bucket.push(t);
+    }
+    // 如果当前出生位置刚好与树干重叠，平滑推开到安全位置
+    if (this.active) {
+      const pushed = this.pushOutOfTrunks(this.posX, this.posY);
+      this.posX = pushed.x;
+      this.posY = pushed.y;
+    }
+  }
+
+  public getCollisionDebug(): {
+    x: number;
+    y: number;
+    posZ: number;
+    groundZ: number;
+    grounded: boolean;
+    footMinWorldY: number;
+    footClearance: number;
+    trunkCount: number;
+    obstacleCount: number;
+    nearestTrunkDist: number;
+  } {
+    const footMinWorldY = this.character.getFootMinWorldY();
+    let nearest = Infinity;
+    for (const t of this.queryNearbyTrunks(this.posX, this.posY, 16)) {
+      const d = Math.hypot(this.posX - t.x, this.posY - t.y) - (PLAYER_RADIUS + t.radius);
+      if (d < nearest) nearest = d;
+    }
+    return {
+      x: Number(this.posX.toFixed(3)),
+      y: Number(this.posY.toFixed(3)),
+      posZ: Number(this.posZ.toFixed(4)),
+      groundZ: Number(this.groundZ.toFixed(4)),
+      grounded: this.grounded,
+      footMinWorldY: Number(footMinWorldY.toFixed(4)),
+      footClearance: Number((footMinWorldY - this.groundZ).toFixed(4)),
+      trunkCount: this.trunkColliders.length,
+      obstacleCount: this.colliders.length,
+      nearestTrunkDist: Number.isFinite(nearest) ? Number(nearest.toFixed(3)) : 999,
+    };
+  }
+
+  public sampleGroundAt(x: number, y: number, refZ = 1.5): number {
+    return Number(this.sampleGroundHeight(x, y, refZ, true).toFixed(4));
+  }
+
   public getCollisionSource(): string {
     return this.collisionSource;
   }
@@ -202,7 +301,10 @@ export class ExploreController {
       pointerLocked: document.pointerLockElement === this.domElement,
       x: Number(this.posX.toFixed(2)),
       y: Number(this.posY.toFixed(2)),
-      z: Number(this.posZ.toFixed(2)),
+      z: Number(this.posZ.toFixed(3)),
+      groundZ: Number(this.groundZ.toFixed(3)),
+      clearance: Number(Math.max(0, this.posZ - this.groundZ).toFixed(3)),
+      trunkColliderCount: this.trunkColliders.length,
       grounded: this.grounded,
       animState: this.character.getAnimState(),
       yawDeg: Number((((this.cameraYaw * 180) / Math.PI) % 360).toFixed(1)),
@@ -235,7 +337,9 @@ export class ExploreController {
     const start = spawn ?? this.findSpawn(this.spawnX, this.spawnY, this.spawnYaw);
     this.posX = start.x;
     this.posY = start.y;
-    this.posZ = 0;
+    this.invalidateGroundCache();
+    this.groundZ = this.sampleGroundHeight(this.posX, this.posY, 1.5, true);
+    this.posZ = this.groundZ;
     this.velZ = 0;
     this.grounded = true;
     this.currentSpeed = 0;
@@ -245,7 +349,7 @@ export class ExploreController {
     this.targetCameraDist = DEFAULT_CAMERA_DIST;
     this.currentCameraDist = DEFAULT_CAMERA_DIST;
 
-    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw);
+    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw, this.groundZ, this.grounded);
     this.character.update({
       dt: 0.016,
       speed: 0,
@@ -361,14 +465,16 @@ export class ExploreController {
   public teleport(x: number, y: number, yaw?: number): void {
     this.posX = x;
     this.posY = y;
-    this.posZ = 0;
+    this.invalidateGroundCache();
+    this.groundZ = this.sampleGroundHeight(this.posX, this.posY, 2.0, true);
+    this.posZ = this.groundZ;
     this.velZ = 0;
     this.grounded = true;
     if (typeof yaw === 'number' && Number.isFinite(yaw)) {
       this.cameraYaw = yaw;
       this.characterYaw = yaw;
     }
-    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw);
+    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw, this.groundZ, this.grounded);
     if (this.active && !this.mapOpen) this.applyCamera();
   }
 
@@ -431,16 +537,34 @@ export class ExploreController {
       this.currentSpeed = 0;
     }
 
-    // 2. 跳跃与重力物理
+    // 2. 真实地面高度采样、上下台阶与跳跃重力物理
+    const sampledGround = this.sampleGroundHeight(this.posX, this.posY, this.posZ);
+    this.groundZ = sampledGround;
+
     if (this.hasKey(' ') && this.grounded) {
       this.velZ = JUMP_VELOCITY;
       this.grounded = false;
     }
-    if (!this.grounded || this.posZ > 0) {
+
+    if (this.grounded) {
+      const diff = this.groundZ - this.posZ;
+      if (diff >= -STEP_DOWN_SNAP && diff <= MAX_STEP_HEIGHT) {
+        // 平滑上下台阶/路缘/坡面
+        const follow = 1 - Math.exp(-26 * safeDt);
+        this.posZ = Math.abs(diff) < 0.004 ? this.groundZ : this.posZ + diff * follow;
+        this.velZ = 0;
+      } else if (diff < -STEP_DOWN_SNAP) {
+        // 走下较高落差时自然进入重力下落
+        this.grounded = false;
+        this.velZ = 0;
+      }
+    }
+
+    if (!this.grounded) {
       this.velZ -= GRAVITY * safeDt;
       this.posZ += this.velZ * safeDt;
-      if (this.posZ <= 0) {
-        this.posZ = 0;
+      if (this.velZ <= 0 && this.posZ <= this.groundZ + 0.015) {
+        this.posZ = this.groundZ;
         this.velZ = 0;
         this.grounded = true;
       }
@@ -453,15 +577,16 @@ export class ExploreController {
       1 - Math.exp(-12 * safeDt)
     );
 
-    // 4. 更新角色位姿与四态骨骼动画
-    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw);
+    // 4. 更新角色位姿与四态骨骼动画（脚底贴合实际 groundZ）
+    const jumpHeight = Math.max(0, this.posZ - this.groundZ);
+    this.character.setTransform(this.posX, this.posY, this.posZ, this.characterYaw, this.groundZ, this.grounded);
     this.character.update({
       dt: safeDt,
       speed: this.currentSpeed,
       isRunning,
       grounded: this.grounded,
       verticalVelocity: this.velZ,
-      jumpHeight: this.posZ,
+      jumpHeight,
     });
 
     // 5. 更新第三人称跟随镜头（带防穿建筑回弹）
@@ -476,6 +601,13 @@ export class ExploreController {
       this.posY = ny;
       return;
     }
+    // 若撞到圆形树干，沿切线方向平滑绕行滑动
+    const slid = this.pushOutOfTrunks(nx, ny);
+    if ((slid.x !== nx || slid.y !== ny) && !this.blocked(slid.x, slid.y)) {
+      this.posX = slid.x;
+      this.posY = slid.y;
+      return;
+    }
     if (!this.blocked(nx, this.posY)) {
       this.posX = nx;
       return;
@@ -483,6 +615,128 @@ export class ExploreController {
     if (!this.blocked(this.posX, ny)) {
       this.posY = ny;
     }
+  }
+
+  private queryNearbyTrunks(x: number, y: number, searchRadius = 2.0): TrunkCollider[] {
+    if (this.trunkColliders.length === 0) return [];
+    const span = Math.max(1, Math.ceil(searchRadius / TRUNK_GRID_CELL));
+    const cx = Math.floor(x / TRUNK_GRID_CELL);
+    const cy = Math.floor(y / TRUNK_GRID_CELL);
+    const out: TrunkCollider[] = [];
+    for (let ix = cx - span; ix <= cx + span; ix += 1) {
+      for (let iy = cy - span; iy <= cy + span; iy += 1) {
+        const bucket = this.trunkGrid.get(`${ix},${iy}`);
+        if (bucket) {
+          for (const t of bucket) out.push(t);
+        }
+      }
+    }
+    return out;
+  }
+
+  private hitsTrunk(x: number, y: number): boolean {
+    if (this.trunkColliders.length === 0) return false;
+    const cx = Math.floor(x / TRUNK_GRID_CELL);
+    const cy = Math.floor(y / TRUNK_GRID_CELL);
+    for (let ix = cx - 1; ix <= cx + 1; ix += 1) {
+      for (let iy = cy - 1; iy <= cy + 1; iy += 1) {
+        const bucket = this.trunkGrid.get(`${ix},${iy}`);
+        if (!bucket) continue;
+        for (const t of bucket) {
+          const minDist = PLAYER_RADIUS + t.radius;
+          const ddx = x - t.x;
+          const ddy = y - t.y;
+          if (ddx * ddx + ddy * ddy < minDist * minDist) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private pushOutOfTrunks(x: number, y: number): { x: number; y: number } {
+    let rx = x;
+    let ry = y;
+    const nearby = this.queryNearbyTrunks(x, y, 2.0);
+    for (let iter = 0; iter < 2; iter += 1) {
+      for (const t of nearby) {
+        const minDist = PLAYER_RADIUS + t.radius + 0.005;
+        const ddx = rx - t.x;
+        const ddy = ry - t.y;
+        const distSq = ddx * ddx + ddy * ddy;
+        if (distSq < minDist * minDist) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 1e-5) {
+            rx = t.x + (ddx / dist) * minDist;
+            ry = t.y + (ddy / dist) * minDist;
+          } else {
+            rx = t.x + minDist;
+          }
+        }
+      }
+    }
+    return { x: rx, y: ry };
+  }
+
+  private sampleGroundHeight(x: number, y: number, refZ: number, force = false): number {
+    if (
+      !force &&
+      Number.isFinite(this.lastGroundSampleX) &&
+      Math.hypot(x - this.lastGroundSampleX, y - this.lastGroundSampleY) < 0.02 &&
+      Math.abs(refZ - this.lastGroundSampleRefZ) < 0.08
+    ) {
+      return this.lastGroundSampleVal;
+    }
+
+    if (this.groundObjects.length === 0) {
+      return 0;
+    }
+
+    const ceiling = refZ + MAX_STEP_HEIGHT;
+    const rayStartY = ceiling + 0.45;
+    const rayFar = MAX_STEP_HEIGHT + 3.0;
+    // 中心 + 脚印四向微偏移采样，确保跨路缘/台阶时平稳过渡不悬空
+    const offsets: ReadonlyArray<[number, number]> = [
+      [0, 0],
+      [0.14, 0],
+      [-0.14, 0],
+      [0, 0.14],
+      [0, -0.14],
+    ];
+
+    let bestY = -Infinity;
+    for (const [ox, oy] of offsets) {
+      this.rayOrigin.set(x + ox, rayStartY, -(y + oy));
+      this.groundRaycaster.set(this.rayOrigin, this.rayDir);
+      this.groundRaycaster.near = 0;
+      this.groundRaycaster.far = rayFar;
+
+      const hits = this.groundRaycaster.intersectObjects(this.groundObjects, true);
+      for (const hit of hits) {
+        if (!isObjectChainVisible(hit.object)) continue;
+        if (hit.object.userData?.layer === 'water') continue;
+        if (hit.object.name.includes('vegetation') || hit.object.name.includes('sky') || hit.object.name.includes('outline')) continue;
+        if (hit.point.y > ceiling + 0.005) continue;
+
+        // 校验命中面为朝上的可行走表面，忽略垂直墙面
+        if (hit.face) {
+          this.normalMatrix.getNormalMatrix(hit.object.matrixWorld);
+          this.worldNormal.copy(hit.face.normal).applyMatrix3(this.normalMatrix).normalize();
+          if (Math.abs(this.worldNormal.y) < 0.55) continue;
+        }
+
+        if (hit.point.y > bestY) {
+          bestY = hit.point.y;
+        }
+        break; // intersectObjects 按距离从近到远排序，首个合法命中即该点最高可行走面
+      }
+    }
+
+    const resolved = Number.isFinite(bestY) ? bestY : 0;
+    this.lastGroundSampleX = x;
+    this.lastGroundSampleY = y;
+    this.lastGroundSampleRefZ = refZ;
+    this.lastGroundSampleVal = resolved;
+    return resolved;
   }
 
   private inPassage(x: number, y: number): boolean {
@@ -505,6 +759,7 @@ export class ExploreController {
       if (pointInPolygon(x, y, c.polygon)) return true;
       if (distanceToPolygon(x, y, c.polygon) < r) return true;
     }
+    if (this.hitsTrunk(x, y)) return true;
     return false;
   }
 
@@ -555,7 +810,7 @@ export class ExploreController {
     const safeHorizDist = this.resolveCameraDistance(horizDist, backEnuX, backEnuY);
     const camEnuX = this.posX + backEnuX * safeHorizDist;
     const camEnuY = this.posY + backEnuY * safeHorizDist;
-    const camHeight = Math.max(0.5, pivotY + vertOffset);
+    const camHeight = Math.max(this.groundZ + 0.45, pivotY + vertOffset);
 
     this.camera.position.set(camEnuX, camHeight, -camEnuY);
     this.camera.lookAt(this.posX, pivotY, -this.posY);
@@ -774,4 +1029,13 @@ function distanceToSegment(px: number, py: number, x1: number, y1: number, x2: n
   let t = ((px - x1) * dx + (py - y1) * dy) / len2;
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function isObjectChainVisible(obj: THREE.Object3D | null): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
 }

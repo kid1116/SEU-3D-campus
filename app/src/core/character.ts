@@ -159,6 +159,12 @@ export class CampusCharacter {
   public readonly root = new THREE.Group();
   private readonly bodyGroup = new THREE.Group();
   private readonly shadowMesh: THREE.Mesh;
+  private leftSoleMesh: THREE.Mesh | null = null;
+  private rightSoleMesh: THREE.Mesh | null = null;
+  private readonly soleBox = new THREE.Box3();
+  private lastGroundZ = 0;
+  private lastJumpOffset = 0;
+  private lastGrounded = true;
 
   private readonly pelvis = new THREE.Group();
   private readonly torso = new THREE.Group();
@@ -219,12 +225,13 @@ export class CampusCharacter {
     });
     this.shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), shadowMat);
     this.shadowMesh.rotation.x = -Math.PI / 2;
-    this.shadowMesh.position.y = 0.035;
+    this.shadowMesh.position.y = 0.012;
     this.shadowMesh.renderOrder = 2;
     this.root.add(this.shadowMesh);
 
     this.buildHumanoid();
     this.applyPose();
+    this.syncBodyHeightToSole();
   }
 
   public getAnimState(): CharacterAnimState {
@@ -235,16 +242,56 @@ export class CampusCharacter {
     this.root.visible = visible;
   }
 
-  public setTransform(posX: number, posY: number, jumpHeight: number, yaw: number): void {
-    this.root.position.set(posX, 0, -posY);
-    this.bodyGroup.position.y = Math.max(0, jumpHeight);
+  public setTransform(posX: number, posY: number, posZ: number, yaw: number, groundZ = 0, grounded = true): void {
+    const jumpOffset = Math.max(0, posZ - groundZ);
+    this.lastGroundZ = groundZ;
+    this.lastJumpOffset = jumpOffset;
+    this.lastGrounded = grounded;
+    this.root.position.set(posX, groundZ, -posY);
     this.bodyGroup.rotation.y = yaw;
+    this.syncBodyHeightToSole();
 
-    // 跳跃高度反馈到地面接触阴影
-    const shadowScale = THREE.MathUtils.clamp(1 - jumpHeight * 0.28, 0.45, 1);
+    // 跳跃高度反馈到地面接触阴影（始终贴合实际 groundZ）
+    const shadowScale = THREE.MathUtils.clamp(1 - jumpOffset * 0.28, 0.45, 1);
     this.shadowMesh.scale.set(shadowScale, shadowScale, 1);
     const mat = this.shadowMesh.material as THREE.MeshBasicMaterial;
-    mat.opacity = THREE.MathUtils.clamp(1 - jumpHeight * 0.38, 0.28, 1);
+    mat.opacity = THREE.MathUtils.clamp(1 - jumpOffset * 0.38, 0.28, 1);
+  }
+
+  public getFootMinWorldY(): number {
+    this.root.updateMatrixWorld(true);
+    let minY = Infinity;
+    for (const sole of [this.leftSoleMesh, this.rightSoleMesh]) {
+      if (!sole) continue;
+      this.soleBox.setFromObject(sole);
+      if (this.soleBox.min.y < minY) minY = this.soleBox.min.y;
+    }
+    return Number.isFinite(minY) ? minY : this.root.position.y;
+  }
+
+  private syncBodyHeightToSole(): void {
+    if (!this.leftSoleMesh && !this.rightSoleMesh) {
+      this.bodyGroup.position.y = this.lastJumpOffset + 0.008;
+      return;
+    }
+    this.bodyGroup.position.y = this.lastJumpOffset;
+    this.root.updateMatrixWorld(true);
+    let minWorldY = Infinity;
+    for (const sole of [this.leftSoleMesh, this.rightSoleMesh]) {
+      if (!sole) continue;
+      this.soleBox.setFromObject(sole);
+      if (this.soleBox.min.y < minWorldY) minWorldY = this.soleBox.min.y;
+    }
+    if (!Number.isFinite(minWorldY)) return;
+    const expectedWorldY = this.lastGroundZ + this.lastJumpOffset + 0.002;
+    const delta = expectedWorldY - minWorldY;
+    if (this.lastGrounded) {
+      // 接地时精确对齐最低鞋底至真实地面，消除陷入与悬空
+      this.bodyGroup.position.y += delta;
+    } else if (delta > 0) {
+      // 空中仅防止鞋底低于目标高度
+      this.bodyGroup.position.y += delta;
+    }
   }
 
   public update(input: CharacterUpdateInput): void {
@@ -579,7 +626,9 @@ export class CampusCharacter {
       knee.add(ankle);
       // 运动鞋面 + 白色厚鞋底 + 金色鞋舌装饰
       addPart(ankle, new THREE.BoxGeometry(0.095, 0.068, 0.215), shoeUpperMat, [0, -0.02, -0.04]);
-      addPart(ankle, new THREE.BoxGeometry(0.102, 0.028, 0.228), shoeSoleMat, [0, -0.058, -0.04]);
+      const soleMesh = addPart(ankle, new THREE.BoxGeometry(0.102, 0.028, 0.228), shoeSoleMat, [0, -0.058, -0.04]);
+      if (side === -1) this.leftSoleMesh = soleMesh;
+      else this.rightSoleMesh = soleMesh;
       addPart(ankle, new THREE.BoxGeometry(0.06, 0.024, 0.05), accentGoldMat, [0, 0.015, -0.07]);
     };
     buildLeg(-1, this.leftHip, this.leftKnee, this.leftAnkle);
